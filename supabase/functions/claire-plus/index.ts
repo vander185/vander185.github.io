@@ -673,7 +673,7 @@ async function tool(action: string, a: any) {
     if (a.confirme !== true) return { erreur: "Envoi annulé : il faut le oui explicite d'Ahmed pour utiliser cette confirmation." };
     const { data: confirmation } = await db.from("claire_confirmations").select("id").eq("id", confirmationId).eq("action", "email_envoyer").eq("payload_hash", digest).is("consumed_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
     if (!confirmation) return { erreur: "Confirmation expirée, déjà utilisée ou contenu modifié. Prépare à nouveau le message et redemande le oui d'Ahmed." };
-    const { data: consumed } = await db.from("claire_confirmations").update({ consumed_at: new Date().toISOString() }).eq("id", confirmationId).is("consumed_at", null).select("id").maybeSingle();
+    const { data: consumed } = await db.from("claire_confirmations").update({ consumed_at: new Date().toISOString() }).eq("id", confirmationId).eq("action", "email_envoyer").eq("payload_hash", digest).is("consumed_at", null).gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
     if (!consumed) return { erreur: "Cette confirmation a déjà été utilisée. Aucun nouvel envoi n'a été effectué." };
     const b64 = (x: string) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
     const raw = "To: " + to + "\r\nSubject: =?UTF-8?B?" + b64(subject || "(sans objet)") + "?=\r\n" + extra + "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" + b64(txt).replace(/.{76}/g, "$&\r\n");
