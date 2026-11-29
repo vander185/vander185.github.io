@@ -50,6 +50,7 @@ jobs:
               "Reply message-id strips header control characters": '.replace(/[\\r\\n\\x00-\\x1f\\x7f]/g, "")' in plus,
               "Email confirmation is consumed atomically before sending": 'update({ consumed_at:' in plus and '.is("consumed_at", null)' in plus,
               "OAuth state is consumed before token exchange": 'setCfg("oauth_state", "x|0")' in google and 'grant_type: "authorization_code"' in google,
+              "OAuth state consumption is atomic against concurrent callbacks": '.eq("k", "oauth_state").eq("v", `${st}|${t}`).select("k").maybeSingle()' in google and "if (consumeError || !consumed)" in google,
               "OAuth timestamps reject future and malformed issuance times": "age < 0" in google and "Number.isFinite(issuedAt)" in google and "age < 0" in plus,
               "Legacy Google authorization endpoint is disabled": 'path === "/start") return page(' in google and "410" in google,
               "Calendar availability paginates through Google results": 'url.searchParams.set("maxResults", "2500")' in google and "nextPageToken" in google,
