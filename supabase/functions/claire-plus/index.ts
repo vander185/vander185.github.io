@@ -287,7 +287,7 @@ async function tgWebhook(req: Request) {
   try {
     await traiterTelegramUpdate(u);
     const { error } = await db.from("claire_telegram_updates")
-      .update({ status: "processed", processed_at: new Date().toISOString(), locked_at: null, last_error: null })
+      .update({ status: "processed", payload: {}, processed_at: new Date().toISOString(), locked_at: null, last_error: null })
       .eq("update_id", updateId).eq("status", "processing");
     if (error) return json({ ok: false, erreur: "message traité mais accusé non enregistré" }, 503);
     return json({ ok: true });
