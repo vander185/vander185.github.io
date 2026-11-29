@@ -606,8 +606,9 @@ async function tool(action: string, a: any) {
     if (!q) return { erreur: "date et heure illisibles (format ISO attendu, ex. 2026-11-25T15:00:00+01:00)" };
     if (q.getTime() < Date.now() - 60000) return { erreur: "cette heure est déjà passée" };
     if (!(await cfg("wa_phone")) || !(await cfg("wa_key"))) return { erreur: "WhatsApp n'est pas configuré : relie WhatsApp dans les Réglages, ou utilise creer_rappel pour une notification sur le téléphone." };
-    const { data } = await db.from("claire_rappels").insert({ texte: t.slice(0, 500), quand: q.toISOString() }).select("id").single();
-    return { ok: true, id: data!.id, quand: dit(q), texte: t };
+    const { data, error } = await db.from("claire_rappels").insert({ texte: t.slice(0, 500), quand: q.toISOString() }).select("id").single();
+    if (error || !data) return { erreur: "Impossible d'enregistrer le rappel pour le moment. Réessaie dans un instant." };
+    return { ok: true, id: data.id, quand: dit(q), texte: t };
   }
   if (action === "whatsapp_moi") {   // message direct sur le WhatsApp d'Ahmed
     const t = String(a.texte || "").trim(); if (!t) return { erreur: "message vide" };
