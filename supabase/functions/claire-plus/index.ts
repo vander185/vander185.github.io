@@ -806,7 +806,7 @@ async function web(req: Request) {
     body.op = "get"; delete body.voix_id; delete body.prenom;
   }
   if (body.op === "brief_now" && tg) { const w: any = await tgBriefing(true); body.op = "get"; body.msg_tg = w?.ok ? "✅ Briefing envoyé sur Telegram." : "⚠️ " + (w?.erreur || "échec"); }
-  const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/reglages", { method: "POST", headers: { "content-type": "application/json", origin: ORIGIN }, body: JSON.stringify({ ...body, l: await cfg("link_key") }) });
+  const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/reglages", { method: "POST", headers: { "content-type": "application/json", "x-claire-key": (await cfg("tool_key")) || "" }, body: JSON.stringify(body) });
   const txt = await r.text();
   try { const j = JSON.parse(txt); j.tg = tg; j.tg_bot = !!(await cfg("tg_token")); j.consignes = await consignes(); j.langue = await langueDefaut(); j.preferences = await consignesTexte(); j.el = !!(await elKey()); j.alertes = (await cfg("alertes_on")) !== "0"; j.memoire_auto = (await cfg("memoire_auto")) !== "0"; j.prochain = await prochainRdv().catch(() => ""); j.mail = await token().then(() => !!cached?.scope?.includes("gmail.send")).catch(() => false); if (body.msg_tg) j.msg = body.msg_tg; return webOut(j, r.status === 403 ? 500 : r.status); }
   catch { return webOut(txt, r.status === 403 ? 500 : r.status); }
