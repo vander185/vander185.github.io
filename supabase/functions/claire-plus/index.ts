@@ -652,7 +652,7 @@ async function tool(action: string, a: any) {
       const H = (n: string) => (o.payload?.headers || []).find((h: any) => h.name.toLowerCase() === n)?.value || "";
       to = to || H("reply-to") || H("from");
       subject = subject || (/^re\s*:/i.test(H("subject")) ? H("subject") : "Re: " + H("subject"));
-      const mid = H("message-id");
+      const mid = H("message-id").replace(/[\\r\\n\\x00-\\x1f\\x7f]/g, "").trim();
       if (mid) extra = "In-Reply-To: " + mid + "\r\nReferences: " + mid + "\r\n";
       threadId = o.threadId;
     }
