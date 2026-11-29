@@ -1,4 +1,5 @@
 name: Claire 10.7 static checks
+# Triggered again after the TypeScript corrections.
 
 on:
   push:
