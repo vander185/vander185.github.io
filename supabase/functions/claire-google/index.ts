@@ -286,9 +286,10 @@ async function tool(action: string, a: any) {
 /* ---------- Réglages : API JSON pour la page vander185.github.io/claire/reglages.html ---------- */
 const CORS = { "access-control-allow-origin": "https://vander185.github.io", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", "vary": "origin" };
 async function reglages(req: Request) {
-  const link = await cfg("link_key"); const f = await req.json().catch(() => ({})) as any;
   const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
-  if (!link || !same(String(f.l || ""), link)) return out({ erreur: "Lien invalide." }, 403);
+  const key = await cfg("tool_key");
+  if (!key || !same(req.headers.get("x-claire-key") || "", key)) return out({ erreur: "non autorisé" }, 401);
+  const f = await req.json().catch(() => ({})) as any;
   let msg = "";
   const op = f.op;
   if (op === "wa") {
@@ -323,13 +324,7 @@ async function reglages(req: Request) {
 Deno.serve(async (req) => {
   const u = new URL(req.url); const path = u.pathname.replace(/^.*\/claire-google/, "");
   try {
-    if (path === "/start") {
-      const link = await cfg("link_key"); const cid = await cfg("client_id");
-      if (!link || !cid || !same(u.searchParams.get("l") || "", link)) return page("Lien invalide.", 403);
-      const state = crypto.randomUUID(); await setCfg("oauth_state", state + "|" + Date.now());
-      const p = new URLSearchParams({ client_id: cid, redirect_uri: BASE + "/callback", response_type: "code", scope: SCOPES, access_type: "offline", prompt: "consent", state, include_granted_scopes: "true" });
-      return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + p, 302);
-    }
+    if (path === "/start") return page("Cette ancienne adresse n’est plus active. Ouvre les réglages de Claire pour relier Google en toute sécurité.", 410);
     if (path === "/callback") {
       const [st, t] = ((await cfg("oauth_state")) || "|0").split("|");
       if (!u.searchParams.get("state") || !same(u.searchParams.get("state")!, st) || Date.now() - +t > 15 * 60000) return page("Ce lien a expiré : recommence depuis l'appli Claire.", 400);
