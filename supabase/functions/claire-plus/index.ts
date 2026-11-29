@@ -125,7 +125,7 @@ const AGENT_APP = "agent_4001m84p4jzxf819h92knvddbfqc";
 const nettoie = (t: string) => String(t || "").replace(/\[[^\]]{1,30}\]\s*/g, "").trim();
 /** une conversation texte avec l'agent Claire de l'appli ; renvoie ses réponses */
 async function claireTexte(msg: string): Promise<string> {
-  const cle = (await cfg("app_key")) || "aucune";
+  const cle = "APP_SESSION"; // la clé personnelle ne quitte jamais le serveur ; les webhooks restent protégés par x-claire-key
   const prenom = (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom;
   const pref = await consignesTexte().catch(() => "aucune");
   const signee = await urlSignee().catch(() => "");
