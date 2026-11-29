@@ -493,14 +493,21 @@ async function memoireAuto() {
   const last = Number((await cfg("memo_t")) || 0); if (Date.now() - last < 10 * 60000) return;
   const depuis = Number((await cfg("memo_depuis")) || Math.floor(Date.now() / 1000) - 3600);
   await db.from("claire_cfg").upsert({ k: "memo_t", v: String(Date.now()), updated_at: new Date().toISOString() });
-  const l = await (await fetch(`${EL}/convai/conversations?agent_id=${AGENT_APP}&page_size=30`, { headers: { "xi-api-key": key } })).json().catch(() => ({}));
+  const listResponse = await fetch(`${EL}/convai/conversations?agent_id=${AGENT_APP}&page_size=30`, { headers: { "xi-api-key": key } });
+  if (!listResponse.ok) throw new Error("liste des conversations ElevenLabs indisponible (" + listResponse.status + ")");
+  const l = await listResponse.json();
   let max = depuis;
-  for (const c of (l.conversations || []).filter((x: any) => x.start_time_unix_secs > depuis && x.status === "done")) {
-    const d = await (await fetch(`${EL}/convai/conversations/${c.conversation_id}`, { headers: { "xi-api-key": key } })).json().catch(() => null);
-    if (d) await memoriser(d).catch(() => 0);
+  const conversations = (l.conversations || []).filter((x: any) => x.start_time_unix_secs > depuis && x.status === "done").sort((a: any, b: any) => a.start_time_unix_secs - b.start_time_unix_secs);
+  for (const c of conversations) {
+    const response = await fetch(`${EL}/convai/conversations/${c.conversation_id}`, { headers: { "xi-api-key": key } });
+    if (!response.ok) throw new Error("détail conversation ElevenLabs indisponible (" + response.status + ")");
+    const d = await response.json();
+    await memoriser(d);
     max = Math.max(max, c.start_time_unix_secs);
+    const { error } = await db.from("claire_cfg").upsert({ k: "memo_depuis", v: String(max), updated_at: new Date().toISOString() });
+    if (error) throw new Error("curseur mémoire non sauvegardé");
   }
-  if (max > depuis) await db.from("claire_cfg").upsert({ k: "memo_depuis", v: String(max), updated_at: new Date().toISOString() });
+  return { ok: true, traitees: conversations.length };
 }
 
 /* ---------- alertes : prochain rendez-vous (avec l'itinéraire) et sauvegarde de la semaine, sur Telegram ---------- */
@@ -893,9 +900,21 @@ Deno.serve(async (req) => {
     const key = await cfg("tool_key");
     if (!key || !same(req.headers.get("x-claire-key") || "", key)) return json({ erreur: "non autorisé" }, 401);
     if (path === "/cron/rappels") {
-      await tgBriefing().catch(() => {}); await prieresCron().catch(() => {});
-      await alertesAgenda().catch(() => {}); await sauvegarde().catch(() => {}); await memoireAuto().catch(() => {});
-      return json(await cronRappels());
+      const taches: Record<string, unknown> = {};
+      for (const [nom, run] of [
+        ["briefing_telegram", () => tgBriefing()],
+        ["prieres", () => prieresCron()],
+        ["alertes_agenda", () => alertesAgenda()],
+        ["sauvegarde", () => sauvegarde()],
+        ["memoire_auto", () => memoireAuto()],
+      ] as [string, () => Promise<unknown>][]) {
+        try { taches[nom] = { ok: true, resultat: await run() }; }
+        catch (e) { taches[nom] = { ok: false, erreur: String((e as Error).message).slice(0, 180) }; }
+      }
+      try { taches.rappels = await cronRappels(); }
+      catch (e) { taches.rappels = { ok: false, erreur: String((e as Error).message).slice(0, 180) }; }
+      const erreurs = Object.entries(taches).filter(([, v]) => !(v as any)?.ok);
+      return json({ ok: erreurs.length === 0, taches, erreurs: erreurs.map(([k]) => k) }, erreurs.length ? 207 : 200);
     }
     if (path === "/tg/installer") return json(await tgInstaller());
     if (path === "/tg/test") { const a = await req.json().catch(() => ({})); return json({ reponse: await claireTexte(String(a.texte || "Bonjour")) }); }
