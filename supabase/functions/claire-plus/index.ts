@@ -129,10 +129,11 @@ async function claireTexte(msg: string): Promise<string> {
   const prenom = (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom;
   const pref = await consignesTexte().catch(() => "aucune");
   const signee = await urlSignee().catch(() => "");
+  if (!signee) return "⚠️ Connexion sécurisée indisponible : vérifie la clé ElevenLabs dans les réglages. Aucun accès public de secours n'est utilisé.";
   return await new Promise((resolve) => {
     const reps: string[] = []; let envoye = false, fini = false, outil = 0;
     let t: number | undefined;
-    const ws = new WebSocket(signee || `wss://api.elevenlabs.io/v1/convai/conversation?agent_id=${AGENT_APP}`);
+    const ws = new WebSocket(signee);
     const fin = (pourquoi = "") => { if (fini) return; fini = true; clearTimeout(t); clearTimeout(max); try { ws.close(); } catch { /* */ } resolve(reps.join("\n\n") || (pourquoi ? "⚠️ " + pourquoi : "🤔 Claire n'a pas répondu, réessaie.")); };
     const max = setTimeout(() => fin("Claire met trop de temps à répondre, réessaie."), 100000);
     const arme = (ms: number) => { clearTimeout(t); t = setTimeout(() => { if (!envoye) envoyer(); else if (outil > 0 || !reps.length) arme(4000); else fin(); }, ms); };
