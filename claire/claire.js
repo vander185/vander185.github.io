@@ -1350,10 +1350,10 @@ tk.appeler = async function (p) {
   if (!p.confirme) return "Contact trouvé : " + qui + ". Demande d'abord à Ahmed : « J'appelle " + c.nom + (wa ? (p.video ? " en vidéo sur WhatsApp" : " sur WhatsApp") : "") + " ? ». S'il dit oui, rappelle cet outil avec confirme=true et le même numero_ou_nom.";
   if (wa) {
     cxApresAppel(function () { td("https://wa.me/" + cxTel(num).replace("+", "")); });
-    return "J'ouvre WhatsApp avec " + c.nom + ". Ahmed doit vérifier le contact puis toucher l'icône d'appel pour lancer l'appel.";
+    return "APPEL NON LANCÉ : WhatsApp est ouvert avec " + c.nom + ". Ahmed doit vérifier le contact puis toucher lui-même l'icône d'appel.";
   }
   cxApresAppel(function () { td("tel:" + cxTel(num)); });
-  return "J'ouvre le composeur téléphonique pour " + qui + ". Ahmed doit vérifier le numéro et toucher Appeler.";
+  return "APPEL NON LANCÉ : le composeur est ouvert pour " + qui + ". Ahmed doit vérifier le numéro et toucher lui-même Appeler.";
 };
 tk.envoyer_whatsapp = async function (p) {
   if (Np()) return "Refusé : le téléphone est verrouillé. Dis à Ahmed de le déverrouiller.";
@@ -1364,7 +1364,7 @@ tk.envoyer_whatsapp = async function (p) {
   if (l.length > 1) return "Plusieurs contacts correspondent : " + cxListe(l) + ". Demande à Ahmed lequel, puis rappelle cet outil avec le nom complet ou le numéro.";
   var c = l[0], num = cxTel(cxNumPrincipal(c));
   setTimeout(function () { td("https://wa.me/" + num.replace("+", "") + "?text=" + encodeURIComponent(msg)); }, 600);
-  return "WhatsApp est ouvert sur la conversation avec " + c.nom + ", le message est écrit : Ahmed n'a plus qu'à toucher Envoyer (WhatsApp ne permet pas d'envoyer à sa place).";
+  return "MESSAGE NON ENVOYÉ : WhatsApp est ouvert sur la conversation avec " + c.nom + " et le texte est prêt. Ahmed doit vérifier puis toucher lui-même Envoyer.";
 };
 
 /* ---------- Claire+ : préparer les réponses reçues et les SMS, mode voiture ---------- */
@@ -1405,7 +1405,7 @@ tk.repondre_message = function (p) {
   var n = l[0], dernier = n.dernier || n.texte;
   if (!p.confirme) return "Dernier message de " + n.titre + " sur " + n.app + " : « " + dernier + " ». Relis à Ahmed la réponse « " + texte + " » et demande « Je l'envoie ? ». S'il dit oui, rappelle cet outil avec confirme=true, le même qui et le même texte.";
   cxApresAppel(function () { tk.ouvrir_app({ nom: n.app }); });
-  return "J'ai préparé la réponse : « " + texte + " ». J'ouvre " + n.app + " ; Ahmed doit vérifier la conversation puis toucher Envoyer lui-même.";
+  return "RÉPONSE NON ENVOYÉE : j'ai préparé « " + texte + " » et ouvert " + n.app + ". Ahmed doit vérifier la conversation puis toucher lui-même Envoyer.";
 };
 window.cxSmsResultat = function (r) { St(r === "envoye" ? "✅ SMS envoyé" : r === "refuse" ? "SMS non envoyé : autorisation refusée" : "Le SMS n'a pas pu partir", 6000); };
 tk.envoyer_sms = async function (p) {
@@ -1418,7 +1418,7 @@ tk.envoyer_sms = async function (p) {
   var c = l[0], num = cxTel(cxNumPrincipal(c));
   if (!p.confirme) return "Destinataire : " + c.nom + " (" + cxTelVu(num) + "). Relis le SMS complet à Ahmed et demande « J'envoie ? ». S'il dit oui, rappelle cet outil avec confirme=true et le même destinataire et le même texte.";
   cxApresAppel(function () { td("sms:" + num + "?body=" + encodeURIComponent(msg)); });
-  return "J'ouvre Messages avec le SMS prérempli pour " + c.nom + ". Ahmed doit vérifier le destinataire et le texte puis toucher Envoyer.";
+  return "SMS NON ENVOYÉ : Messages est ouvert avec le texte prêt pour " + c.nom + ". Ahmed doit vérifier le destinataire et le texte puis toucher lui-même Envoyer.";
 };
 
 tk.mode_voiture = function (p) {
