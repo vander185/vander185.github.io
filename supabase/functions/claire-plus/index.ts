@@ -500,23 +500,49 @@ async function memoriser(d: any): Promise<number> {
 async function memoireAuto() {
   const key = await elKey(); if (!key || (await cfg("memoire_auto")) === "0") return;
   const last = Number((await cfg("memo_t")) || 0); if (Date.now() - last < 10 * 60000) return;
-  const depuis = Number((await cfg("memo_depuis")) || Math.floor(Date.now() / 1000) - 3600);
-  await db.from("claire_cfg").upsert({ k: "memo_t", v: String(Date.now()), updated_at: new Date().toISOString() });
-  const listResponse = await fetch(`${EL}/convai/conversations?agent_id=${AGENT_APP}&page_size=30`, { headers: { "xi-api-key": key } });
-  if (!listResponse.ok) throw new Error("liste des conversations ElevenLabs indisponible (" + listResponse.status + ")");
-  const l = await listResponse.json();
-  let max = depuis;
-  const conversations = (l.conversations || []).filter((x: any) => x.start_time_unix_secs > depuis && x.status === "done").sort((a: any, b: any) => a.start_time_unix_secs - b.start_time_unix_secs);
-  for (const c of conversations) {
-    const response = await fetch(`${EL}/convai/conversations/${c.conversation_id}`, { headers: { "xi-api-key": key } });
-    if (!response.ok) throw new Error("détail conversation ElevenLabs indisponible (" + response.status + ")");
-    const d = await response.json();
-    await memoriser(d);
-    max = Math.max(max, c.start_time_unix_secs);
-    const { error } = await db.from("claire_cfg").upsert({ k: "memo_depuis", v: String(max), updated_at: new Date().toISOString() });
-    if (error) throw new Error("curseur mémoire non sauvegardé");
+  let max = Number((await cfg("memo_depuis")) || Math.floor(Date.now() / 1000) - 3600);
+  const marqueTemps = await db.from("claire_cfg").upsert({ k: "memo_t", v: String(Date.now()), updated_at: new Date().toISOString() });
+  if (marqueTemps.error) throw new Error("temporisation mémoire non sauvegardée");
+  let cursor = "", pages = 0, traitees = 0, bloque = false;
+  while (pages < 2 && !bloque) {
+    const url = new URL(`${EL}/convai/conversations`);
+    url.searchParams.set("agent_id", AGENT_APP);
+    url.searchParams.set("page_size", "100");
+    url.searchParams.set("sort_direction", "asc");
+    url.searchParams.set("call_start_after_unix", String(max));
+    if (cursor) url.searchParams.set("cursor", cursor);
+    const listResponse = await fetch(url, { headers: { "xi-api-key": key } });
+    if (!listResponse.ok) throw new Error("liste des conversations ElevenLabs indisponible (" + listResponse.status + ")");
+    const l = await listResponse.json();
+    pages++;
+    const conversations = (l.conversations || []).sort((a: any, b: any) => a.start_time_unix_secs - b.start_time_unix_secs);
+    for (const conversation of conversations) {
+      if (conversation.start_time_unix_secs <= max) continue;
+      if (conversation.status !== "done") {
+        if (conversation.status === "failed") {
+          max = conversation.start_time_unix_secs;
+          const { error } = await db.from("claire_cfg").upsert({ k: "memo_depuis", v: String(max), updated_at: new Date().toISOString() });
+          if (error) throw new Error("curseur mémoire non sauvegardé");
+          continue;
+        }
+        // Ne pas dépasser une conversation encore en cours : elle pourrait contenir une mémoire à conserver.
+        bloque = true;
+        break;
+      }
+      const response = await fetch(`${EL}/convai/conversations/${conversation.conversation_id}`, { headers: { "xi-api-key": key } });
+      if (!response.ok) throw new Error("détail conversation ElevenLabs indisponible (" + response.status + ")");
+      const d = await response.json();
+      await memoriser(d);
+      max = conversation.start_time_unix_secs;
+      const { error } = await db.from("claire_cfg").upsert({ k: "memo_depuis", v: String(max), updated_at: new Date().toISOString() });
+      if (error) throw new Error("curseur mémoire non sauvegardé");
+      traitees++;
+    }
+    if (bloque || !l.has_more) break;
+    if (!l.next_cursor || l.next_cursor === cursor) throw new Error("pagination ElevenLabs invalide : curseur suivant manquant");
+    cursor = l.next_cursor;
   }
-  return { ok: true, traitees: conversations.length };
+  return { ok: true, traitees, pages, en_attente: bloque };
 }
 
 /* ---------- alertes : prochain rendez-vous (avec l'itinéraire) et sauvegarde de la semaine, sur Telegram ---------- */
