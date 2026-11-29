@@ -208,6 +208,7 @@ async function tool(action: string, a: any) {
   if (action === "agenda_add") {
     const s = new Date(a.debut); if (isNaN(+s)) return { erreur: "date de début illisible" };
     const e = new Date(s.getTime() + (a.duree_minutes || 60) * 60000);
+    if (!a.par_telephone && a.confirme !== true) return { confirmation_requise: true, titre: String(a.titre || "Rendez-vous"), debut: dit(s), duree_minutes: a.duree_minutes || 60, lieu: a.lieu || "" };
     // pas de double réservation
     const clash = (await events(s, e)).filter((x: any) => x.start?.dateTime && x.transparency !== "transparent");
     if (clash.length && !a.forcer) return { erreur: `Ce créneau est déjà pris (${clash[0].summary || "rendez-vous"}). Propose un autre créneau avec creneaux_libres.` };
