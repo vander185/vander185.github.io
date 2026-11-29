@@ -74,6 +74,7 @@ jobs:
               "email confirmation table enables RLS": "enable row level security" in confirm,
               "email confirmation is server-only": "revoke all privileges on table public.claire_confirmations from anon, authenticated" in confirm and "grant all privileges on table public.claire_confirmations to service_role" in confirm,
               "email confirmation is short-lived and one-time capable": "consumed_at" in confirm and "expires_at" in confirm and "payload_hash" in confirm,
+              "reminder claim columns are staged": "add column if not exists processing_at" in Path("supabase/migrations/20261129220000_reminder_delivery_claims.sql").read_text(encoding="utf-8").lower() and "add column if not exists attempted_at" in Path("supabase/migrations/20261129220000_reminder_delivery_claims.sql").read_text(encoding="utf-8").lower(),
           }
           for name, ok in checks.items():
               print(("PASS" if ok else "FAIL") + " - " + name)
