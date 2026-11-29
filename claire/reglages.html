@@ -186,7 +186,7 @@ async function call(op, data = {}, btn) {
     if (!CODE) { $('#app').hidden = true; $('#lock').hidden = false; toast('Entre d’abord ton code personnel dans l’application Claire.'); return; }
     const r = await fetch(API2, { method: 'POST', headers: { 'content-type': 'application/json', 'x-claire-app': CODE }, body: JSON.stringify({ op, ...data }) });
     const j = await r.json();
-    if (r.status === 403 || r.status === 429) { try { localStorage.removeItem('claire_reglages_cache'); } catch (e) {} $('#app').hidden = true; $('#lock').hidden = false; if (L) try { localStorage.removeItem('claire_reglages'); } catch (e) {} if (j.erreur) toast(j.erreur, 5000); return; }
+    if (r.status === 403 || r.status === 429) { try { localStorage.removeItem('claire_reglages_cache'); } catch (e) {} $('#app').hidden = true; $('#lock').hidden = false; if (j.erreur) toast(j.erreur, 5000); return; }
     if (j.msg) toast(j.msg, j.msg.startsWith('⚠️') ? 6000 : 2800);
     draw(j);
     try { localStorage.setItem('claire_reglages_cache', JSON.stringify(j)); } catch (e) {}
@@ -310,11 +310,11 @@ document.addEventListener('click', e => {
 // téléphone verrouillé (appli Claire ouverte par-dessus l'écran de verrouillage) : les réglages restent fermés
 let verrou = false; try { verrou = !!(window.ClaireApp && window.ClaireApp.isLocked && window.ClaireApp.isLocked()); } catch (e) {}
 if (verrou) { $('#lock').innerHTML = '<p>🔒 Déverrouille ton téléphone pour ouvrir les réglages de Claire.</p><p><a href="./">← Retour à Claire</a></p>'; $('#lock').hidden = false; }
-else if (L || CODE) {
+else if (CODE) {
   // affichage immédiat avec les derniers réglages connus, puis mise à jour depuis le serveur
   let vu = false; try { const c = JSON.parse(localStorage.getItem('claire_reglages_cache') || 'null'); if (c) { draw(c); vu = true; } } catch (e) {}
   if (vu) $('#maj').hidden = false; else $('#chg').hidden = false;
-  call('get'); if (L && CODE) plus('get');
+  call('get');
 } else $('#lock').hidden = false;
 </script>
 </body>
