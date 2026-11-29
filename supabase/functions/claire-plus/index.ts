@@ -736,7 +736,7 @@ async function web(req: Request) {
   if (req.method !== "POST") return webOut({ erreur: "méthode" }, 405);
   // essais de code faux : 8 par heure et par adresse IP ; au-delà de 60 par heure au total, seules les adresses sans erreur peuvent essayer
   // (un inconnu ne peut donc plus bloquer Ahmed en tapant des codes faux)
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "?").split(",")[0].trim().slice(0, 64);
+  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "?").split(",")[0].trim().slice(0, 64);
   let f: { g: { n: number; t: number }; ips: Record<string, { n: number; t: number }> } = { g: { n: 0, t: Date.now() }, ips: {} };
   try { const o = JSON.parse((await cfg("web_fail")) || ""); if (o && o.g && o.ips) f = o; } catch { /* */ }
   const now = Date.now();
