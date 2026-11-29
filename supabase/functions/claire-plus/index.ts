@@ -342,7 +342,12 @@ async function tgBriefing(forcer = false) {
   if (b.appels_non_lus?.length) L.push(`\n📞 Appels à traiter (${b.appels_non_lus.length})\n` + b.appels_non_lus.map((a: any) => `• ${a.nom || "Inconnu"}${a.tel ? " " + telDit(a.tel) : ""} — ${a.motif || ""}${a.urgence === "haute" ? " ⚠️" : ""}`).join("\n"));
   if (b.emails_non_lus) L.push(`\n✉️ E-mails non lus : ${b.emails_non_lus.total}` + (b.emails_non_lus.emails?.length ? "\n" + b.emails_non_lus.emails.slice(0, 4).map((e: any) => `• ${e.de} — ${e.sujet}`).join("\n") : ""));
   L.push(`\nBonne journée ! — Claire`);
-  return await telegram(L.join("\n"));
+  const sent = await telegram(L.join("\n"));
+  if (!sent.ok) {
+    if (!forcer) await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+    throw new Error(sent.erreur || "briefing Telegram non envoyé");
+  }
+  return sent;
 }
 
 /* ---------- heures de prière (Bruxelles) : rappel sur Telegram avant chaque prière ---------- */
@@ -397,7 +402,12 @@ async function prieresCron() {
     if (fait.includes(k) || min < a || min > a + 4) continue;
     fait.push(k);
     await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
-    await telegram(`🕌 ${nom} dans ${r.avant} min, à ${t[k]}.\nPrépare-toi pour la prière.`);
+    const sent = await telegram(`🕌 ${nom} dans ${r.avant} min, à ${t[k]}.\nPrépare-toi pour la prière.`);
+    if (!sent.ok) {
+      fait = fait.filter((x) => x !== k);
+      await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
+      throw new Error(sent.erreur || "rappel de prière Telegram non envoyé");
+    }
   }
 }
 
@@ -523,10 +533,11 @@ async function alertesAgenda() {
   let vus: string[] = []; try { vus = JSON.parse((await cfg("alerte_vus")) || "[]"); } catch { /* */ }
   for (const e of (l.items || []).filter((x: any) => x.status !== "cancelled" && x.start?.dateTime)) {
     const cle = e.id + "@" + e.start.dateTime; if (vus.includes(cle)) continue;
-    vus.push(cle);
     const min = Math.round((Date.parse(e.start.dateTime) - Date.now()) / 60000);
     const lieu = e.location ? `\n📍 ${e.location}\n🧭 Itinéraire : https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.location)}` : "";
-    await telegram(`📅 Dans ${min} min (${dit(new Date(e.start.dateTime)).split(" à ")[1]}) : ${e.summary || "rendez-vous"}${lieu}`);
+    const sent = await telegram(`📅 Dans ${min} min (${dit(new Date(e.start.dateTime)).split(" à ")[1]}) : ${e.summary || "rendez-vous"}${lieu}`);
+    if (!sent.ok) throw new Error(sent.erreur || "alerte agenda Telegram non envoyée");
+    vus.push(cle);
   }
   await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
 }
@@ -535,7 +546,7 @@ async function sauvegarde(forcer = false) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", hour: "2-digit", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
   const { jour } = brux();
   if (!forcer && (p.weekday !== "Sun" || Number(p.hour) % 24 !== 20 || (await cfg("sauvegarde_last")) === jour)) return { ok: true, envoye: false };
-  await db.from("claire_cfg").upsert({ k: "sauvegarde_last", v: jour, updated_at: new Date().toISOString() });
+  if (!forcer) await db.from("claire_cfg").upsert({ k: "sauvegarde_last", v: jour, updated_at: new Date().toISOString() });
   const [me, co, ap, ra] = await Promise.all([
     db.from("claire_memoire").select("texte,sujet,created_at").order("created_at"),
     db.from("claire_contacts").select("nom,tel,vip,note").order("nom"),
@@ -543,7 +554,9 @@ async function sauvegarde(forcer = false) {
     db.from("claire_rappels").select("texte,quand").eq("envoye", false).order("quand"),
   ]);
   const out = { sauvegarde_du: jour, memoire: me.data || [], contacts: co.data || [], consignes: await consignes(), langue_par_defaut: await langueDefaut(), appels: ap.data || [], rappels_a_venir: ra.data || [] };
-  return await tgDocument(`claire-sauvegarde-${jour}.json`, JSON.stringify(out, null, 1), `💾 Sauvegarde de la semaine : ${out.memoire.length} souvenirs, ${out.contacts.length} contacts, ${out.consignes.length} consignes, ${out.appels.length} appels.`);
+  const sent = await tgDocument(`claire-sauvegarde-${jour}.json`, JSON.stringify(out, null, 1), `💾 Sauvegarde de la semaine : ${out.memoire.length} souvenirs, ${out.contacts.length} contacts, ${out.consignes.length} consignes, ${out.appels.length} appels.`);
+  if (!sent.ok && !forcer) await db.from("claire_cfg").delete().eq("k", "sauvegarde_last").eq("v", jour);
+  return sent;
 }
 
 /* ---------- briefing à voix haute (au réveil) ---------- */
@@ -898,7 +911,7 @@ Deno.serve(async (req) => {
     const key = await cfg("tool_key");
     if (!key || !same(req.headers.get("x-claire-key") || "", key)) return json({ erreur: "non autorisé" }, 401);
     if (path === "/cron/rappels") {
-      await tgRelier().catch(() => {}); await tgBriefing().catch(() => {}); await prieresCron().catch(() => {});
+      await tgBriefing().catch(() => {}); await prieresCron().catch(() => {});
       await alertesAgenda().catch(() => {}); await sauvegarde().catch(() => {}); await memoireAuto().catch(() => {});
       return json(await cronRappels());
     }
