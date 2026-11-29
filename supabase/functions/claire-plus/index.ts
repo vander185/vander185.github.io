@@ -77,7 +77,6 @@ async function prevenir(text: string) {
   if ((await cfg("tg_token")) && (await cfg("tg_chat"))) return await telegram(text.replace(/\*/g, ""));
   return await whatsapp(text);
 }
-async function canalPret() { return !!((await cfg("tg_chat")) || (await cfg("wa_key"))); }
 
 /* relier Telegram : code temporaire à usage unique, valable dix minutes */
 async function tgRelier() {
@@ -610,7 +609,7 @@ async function tool(action: string, a: any) {
     const { data } = await db.from("claire_rappels").insert({ texte: t.slice(0, 500), quand: q.toISOString() }).select("id").single();
     return { ok: true, id: data!.id, quand: dit(q), texte: t };
   }
-  if (action === "whatsapp_moi") {   // message à Ahmed lui-même : Telegram s'il est relié, sinon WhatsApp
+  if (action === "whatsapp_moi") {   // message direct sur le WhatsApp d'Ahmed
     const t = String(a.texte || "").trim(); if (!t) return { erreur: "message vide" };
     return await whatsapp("🤖 " + (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom + " :\n" + t);
   }
