@@ -69,7 +69,7 @@ h2{letter-spacing:.01em}
       <li>Copie la clé (elle commence par sk_) et colle-la ici.</li>
     </ol>
     <input type="text" id="elkey" placeholder="sk_…" autocomplete="off" spellcheck="false" autocapitalize="off" style="margin-top:8px">
-    <div class="btns"><button id="saveEl">Enregistrer la clé</button><button class="s" id="delEl" hidden>Retirer</button></div>
+    <div class="btns"><button id="saveEl">Enregistrer la clé</button></div><p class="mut">La protection ne peut pas être désactivée ici. Pour changer la clé, enregistre simplement la nouvelle.</p>
     </details>
   </div>
   <div class="c">
@@ -238,7 +238,6 @@ function drawPlus(j) {
   if (j.el === undefined) return;
   $('#plusbox').hidden = false;
   $('#elst').innerHTML = j.el ? '✅ <b>Clé enregistrée</b> : vocaux Telegram, réponses à voix haute, mémoire automatique et protection actifs.' : 'Pour comprendre tes vocaux Telegram, te répondre à voix haute, retenir tout seul ce qui compte, et protéger Claire (seule ton appli pourra lui parler).';
-  $('#delEl').hidden = !j.el;
   if (!drawPlus.fait) { drawPlus.fait = 1; $('#elform').open = !j.el; $('#elform').querySelector('summary').textContent = j.el ? 'Changer la clé' : 'Ajouter la clé'; prGet(); }
   $('#opt_alertes').checked = !!j.alertes; $('#opt_memo').checked = !!j.memoire_auto;
   $('#mailbox').hidden = !!j.mail; $('#mailst').hidden = !j.mail;
