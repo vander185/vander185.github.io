@@ -714,13 +714,31 @@ function erreurGoogle(e: unknown) {
 }
 
 async function cronRappels() {
-  const { data } = await db.from("claire_rappels").select("id,texte,quand").eq("envoye", false).lte("quand", new Date().toISOString()).order("quand").limit(10);
+  const now = new Date(), iso = now.toISOString();
+  const retryBefore = new Date(now.getTime() - 15 * 60000).toISOString();
+  const staleBefore = new Date(now.getTime() - 10 * 60000).toISOString();
+  const { data } = await db.from("claire_rappels").select("id,texte,quand").eq("envoye", false)
+    .lte("quand", iso).or(`attempted_at.is.null,attempted_at.lt.${retryBefore}`).order("quand").limit(10);
   let n = 0;
   for (const r of data || []) {
-    const late = Date.now() - Date.parse(r.quand) > 6 * 3600e3;   // trop vieux (serveur arrêté) : on ne spamme pas
-    const w = late ? { ok: false, erreur: "trop en retard" } : await prevenir(`⏰ *Rappel de Claire*\n${r.texte}`);
-    await db.from("claire_rappels").update({ envoye: true, envoye_at: new Date().toISOString(), erreur: w.ok ? null : (w as any).erreur }).eq("id", r.id);
-    if (w.ok) n++;
+    // Réservation atomique : deux exécutions cron ne peuvent pas envoyer le même rappel en parallèle.
+    const { data: claim } = await db.from("claire_rappels").update({ processing_at: iso, attempted_at: iso })
+      .eq("id", r.id).eq("envoye", false)
+      .or(`processing_at.is.null,processing_at.lt.${staleBefore}`).select("id").maybeSingle();
+    if (!claim) continue;
+    const late = now.getTime() - Date.parse(r.quand) > 6 * 3600e3;
+    if (late) {
+      await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: "trop en retard" }).eq("id", r.id);
+      continue;
+    }
+    const w = await prevenir(`⏰ *Rappel de Claire*\n${r.texte}`);
+    if (w.ok) {
+      await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: null }).eq("id", r.id);
+      n++;
+    } else {
+      // Un échec temporaire reste en attente ; nouvelle tentative après 15 minutes.
+      await db.from("claire_rappels").update({ processing_at: null, erreur: (w as any).erreur || "envoi impossible" }).eq("id", r.id);
+    }
   }
   return { ok: true, envoyes: n };
 }
