@@ -192,7 +192,7 @@ async function outilTel(nom: string, p: any): Promise<unknown> {
     }
     if (nom === "creer_rappel") {
       const r: any = await tool("rappel_whatsapp", { texte: p.texte, quand: p.quand });
-      return r.ok ? `Rappel programmé pour ${r.quand} : il arrivera sur Telegram.` : "Erreur : " + r.erreur;
+      return r.ok ? `Rappel programmé pour ${r.quand} : il arrivera sur WhatsApp.` : "Erreur : " + r.erreur;
     }
     if (nom === "envoyer_whatsapp") {
       const num = String(p.numero_ou_nom || "").replace(/[^\d+]/g, "").replace(/^0(?=4)/, "+32").replace(/^\+/, "");
@@ -606,13 +606,13 @@ async function tool(action: string, a: any) {
     if (!t) return { erreur: "texte du rappel manquant" };
     if (!q) return { erreur: "date et heure illisibles (format ISO attendu, ex. 2026-11-25T15:00:00+01:00)" };
     if (q.getTime() < Date.now() - 60000) return { erreur: "cette heure est déjà passée" };
-    if (!(await canalPret())) return { erreur: "Ni Telegram ni WhatsApp ne sont reliés : utilise plutôt creer_rappel (rappel sur le téléphone) et dis-le à Ahmed." };
+    if (!(await cfg("wa_phone")) || !(await cfg("wa_key"))) return { erreur: "WhatsApp n'est pas configuré : relie WhatsApp dans les Réglages, ou utilise creer_rappel pour une notification sur le téléphone." };
     const { data } = await db.from("claire_rappels").insert({ texte: t.slice(0, 500), quand: q.toISOString() }).select("id").single();
     return { ok: true, id: data!.id, quand: dit(q), texte: t };
   }
   if (action === "whatsapp_moi") {   // message à Ahmed lui-même : Telegram s'il est relié, sinon WhatsApp
     const t = String(a.texte || "").trim(); if (!t) return { erreur: "message vide" };
-    return await prevenir("🤖 " + (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom + " :\n" + t);
+    return await whatsapp("🤖 " + (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom + " :\n" + t);
   }
   if (action === "rappels_whatsapp_lister") {
     const { data } = await db.from("claire_rappels").select("id,texte,quand").eq("envoye", false).order("quand").limit(20);
@@ -731,7 +731,7 @@ async function cronRappels() {
       await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: "trop en retard" }).eq("id", r.id);
       continue;
     }
-    const w = await prevenir(`⏰ *Rappel de Claire*\n${r.texte}`);
+    const w = await whatsapp(`⏰ *Rappel de Claire*\n${r.texte}`);
     if (w.ok) {
       await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: null }).eq("id", r.id);
       n++;
