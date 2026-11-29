@@ -534,7 +534,7 @@ function cxEtat() {
   else if (cxFaux) p.push(cxIco("key", "key", "Code refusé", "warn", "Ton code personnel a été refusé : touche pour le corriger"));
   else {
     p.push(cxS.google ? cxIco("info", "google", "Google", "ok", "Google relié : agenda et e-mails accessibles") : cxIco("reg", "google", "Google", "warn", "Google à relier : touche pour ouvrir les réglages"));
-    p.push(cxS.tg ? cxIco("info", "tg", "Telegram", "ok", "Telegram relié : tu reçois tes messages de Claire") : cxS.wa ? cxIco("info", "wa", "WhatsApp", "ok", "WhatsApp relié") : cxS.tgBot ? cxIco("tg", "tg", "Telegram", "warn", "Telegram : envoie ton code à ton robot") : cxIco("reg", "tg", "Messages", "warn", "Messages à relier : touche pour ouvrir les réglages"));
+    p.push(cxS.tg ? cxIco("info", "tg", "Telegram", "ok", "Telegram relié : tu reçois tes messages de Claire") : cxS.wa ? cxIco("info", "wa", "WhatsApp", "ok", "WhatsApp relié") : cxS.tgBot ? cxIco("tg", "tg", "Telegram", "warn", "Telegram : génère un code temporaire dans les réglages") : cxIco("reg", "tg", "Messages", "warn", "Messages à relier : touche pour ouvrir les réglages"));
     var n = (cxS.appels || []).filter(function (a) { return a.urgence === "haute"; }).length;
     if (n) p.push(cxIco("appels", "urg", "Urgent", "hot", n + " appel" + (n > 1 ? "s" : "") + " urgent" + (n > 1 ? "s" : ""), n));
   }
