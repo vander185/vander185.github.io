@@ -71,7 +71,7 @@ jobs:
               "Rate limit prefers Cloudflare client address": 'req.headers.get("cf-connecting-ip")' in plus,
               "Settings page uses personal app header, not legacy link token": "'x-claire-app'" in page and "link_key" not in page,
               "Scheduled cron reports individual task failures": 'erreurs: erreurs.map(([k]) => k)' in plus and '"briefing_telegram"' in plus and '"memoire_auto"' in plus,
-              "Automatic memory cursor advances only after successful paginated processing": 'page_size", "100"' in plus and 'sort_direction", "asc"' in plus and 'if (!l.has_more) break;' in plus and 'if (!l.next_cursor || l.next_cursor === cursor)' in plus and 'if (lectureErreur) throw new Error("lecture mémoire impossible' in plus and 'if (error) throw new Error("enregistrement mémoire impossible' in plus and 'await memoriser(d);' in plus and 'if (error) throw new Error("curseur mémoire non sauvegardé")' in plus,
+              "Automatic memory cursor advances only after successful paginated processing": 'page_size", "100"' in plus and 'sort_direction", "asc"' in plus and 'if (bloque || !l.has_more) break;' in plus and 'if (!l.next_cursor || l.next_cursor === cursor)' in plus and 'if (lectureErreur) throw new Error("lecture mémoire impossible' in plus and 'if (error) throw new Error("enregistrement mémoire impossible' in plus and 'await memoriser(d);' in plus and 'if (error) throw new Error("curseur mémoire non sauvegardé")' in plus,
               "WhatsApp briefing releases daily marker after failed delivery": 'delete().eq("k", "briefing_last").eq("v", today)' in google and 'if (!w.ok)' in google,
           }
           for name, ok in checks.items():
