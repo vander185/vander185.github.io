@@ -28,6 +28,27 @@ jobs:
         run: deno check supabase/functions/claire-plus/index.ts supabase/functions/claire-google/index.ts
       - name: Check Claire client JavaScript
         run: node --check claire/claire.js
+      - name: Verify Claire security boundaries
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          plus = Path("supabase/functions/claire-plus/index.ts").read_text(encoding="utf-8")
+          google = Path("supabase/functions/claire-google/index.ts").read_text(encoding="utf-8")
+          page = Path("claire/reglages.html").read_text(encoding="utf-8")
+          client = Path("claire/claire.js").read_text(encoding="utf-8")
+          checks = {
+              "Google settings requires the internal server key": 'req.headers.get("x-claire-key")' in google and 'cfg("tool_key")' in google,
+              "Claire Plus sends the internal key to Google": '"x-claire-key": (await cfg("tool_key")) || ""' in plus,
+              "Settings page no longer calls the legacy Google endpoint": "claire-google/reglages" not in page,
+              "Browser client does not query Claire tables directly": "rest/v1" not in client,
+              "Telegram pairing requires an exact code match": "norm(texte) === code" in plus,
+              "Conversation token flow fails closed": "return Promise.resolve(null)" in client,
+          }
+          for name, ok in checks.items():
+              print(("PASS" if ok else "FAIL") + " - " + name)
+          if not all(checks.values()):
+              raise SystemExit(1)
+          PY
       - name: Check settings-page inline JavaScript
         shell: bash
         run: |
