@@ -97,7 +97,7 @@ async function creneaux(a: any) {
   const s0 = local(start);
   const nbJ = Math.max(1, Math.min(14, Number(a.nombre_jours) || (a.jour ? 1 : 5)));
   const from = zoned(s0.y, s0.m, s0.d), to = new Date(from.getTime() + (nbJ + 1) * 864e5);
-  const busy = (await events(from, to)).filter((e: any) => e.start?.dateTime && e.transparency !== "transparent").map((e: any) => [Date.parse(e.start.dateTime), Date.parse(e.end.dateTime)]);
+  const busy: [number, number][] = (await events(from, to)).filter((e: any) => e.start?.dateTime && e.end?.dateTime && e.transparency !== "transparent").map((e: any): [number, number] => [Date.parse(e.start.dateTime), Date.parse(e.end.dateTime)]);
   const out: { debut: string; dit: string }[] = []; const max = Math.max(1, Math.min(8, Number(a.nombre) || 4));
   for (let k = 0; k < nbJ + 3 && out.length < max; k++) {
     const day = local(new Date(from.getTime() + k * 864e5 + 3 * 36e5)); const h = H[String(day.wd)]; if (!h) continue;
@@ -354,7 +354,8 @@ Deno.serve(async (req) => {
       const mins = l.h * 60 + l.mi - (bh * 60 + bm);
       if (mins < 0 || mins > 40 || (await cfg("briefing_last")) === today) return json({ ok: true, envoye: false });
       await setCfg("briefing_last", today);
-      return json({ ok: true, envoye: true, ...(await whatsapp(briefingTexte(await briefingData()))) });
+      const w = await whatsapp(briefingTexte(await briefingData()));
+      return json({ ...w, envoye: !!w.ok });
     }
     if (path.startsWith("/tool/") && req.method === "POST") {
       const key = await cfg("tool_key");
