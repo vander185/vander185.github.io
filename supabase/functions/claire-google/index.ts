@@ -72,9 +72,40 @@ function bodyText(p: any): string {
   return "";
 }
 const utf8 = (s: string) => { try { return decodeURIComponent(escape(s)); } catch { return s; } };
+function eventBounds(e: any): [number, number] | null {
+  if (e.start?.dateTime && e.end?.dateTime) {
+    const start = Date.parse(e.start.dateTime), end = Date.parse(e.end.dateTime);
+    return Number.isFinite(start) && Number.isFinite(end) && end > start ? [start, end] : null;
+  }
+  // Les événements « toute la journée » utilisent des dates locales et une fin exclusive.
+  if (e.start?.date && e.end?.date) {
+    const instant = (value: string) => {
+      const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+      return m ? zoned(Number(m[1]), Number(m[2]), Number(m[3])).getTime() : NaN;
+    };
+    const start = instant(e.start.date), end = instant(e.end.date);
+    return Number.isFinite(start) && Number.isFinite(end) && end > start ? [start, end] : null;
+  }
+  return null;
+}
 async function events(from: Date, to: Date) {
-  const l = await g("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=100&timeZone=" + TZ + "&timeMin=" + from.toISOString() + "&timeMax=" + to.toISOString());
-  return (l.items || []).filter((e: any) => e.status !== "cancelled");
+  const url = new URL("https://www.googleapis.com/calendar/v3/calendars/primary/events");
+  url.searchParams.set("singleEvents", "true");
+  url.searchParams.set("orderBy", "startTime");
+  url.searchParams.set("maxResults", "2500");
+  url.searchParams.set("timeZone", TZ);
+  url.searchParams.set("timeMin", from.toISOString());
+  url.searchParams.set("timeMax", to.toISOString());
+  const all: any[] = [];
+  for (let page = 0; page < 5; page++) {
+    const pageUrl = new URL(url);
+    if (page > 0) pageUrl.searchParams.set("pageToken", (all as any).nextPageToken);
+    const result = await g(pageUrl.toString());
+    all.push(...(result.items || []).filter((e: any) => e.status !== "cancelled"));
+    if (!result.nextPageToken) break;
+    (all as any).nextPageToken = result.nextPageToken;
+  }
+  return all;
 }
 async function unread(n = 5) {
   const l = await g("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=" + n + "&q=" + encodeURIComponent("in:inbox is:unread -category:promotions -category:social"));
@@ -97,7 +128,7 @@ async function creneaux(a: any) {
   const s0 = local(start);
   const nbJ = Math.max(1, Math.min(14, Number(a.nombre_jours) || (a.jour ? 1 : 5)));
   const from = zoned(s0.y, s0.m, s0.d), to = new Date(from.getTime() + (nbJ + 1) * 864e5);
-  const busy: [number, number][] = (await events(from, to)).filter((e: any) => e.start?.dateTime && e.end?.dateTime && e.transparency !== "transparent").map((e: any): [number, number] => [Date.parse(e.start.dateTime), Date.parse(e.end.dateTime)]);
+  const busy: [number, number][] = (await events(from, to)).filter((e: any) => e.transparency !== "transparent").map(eventBounds).filter((x: [number, number] | null): x is [number, number] => !!x);
   const out: { debut: string; dit: string }[] = []; const max = Math.max(1, Math.min(8, Number(a.nombre) || 4));
   for (let k = 0; k < nbJ + 3 && out.length < max; k++) {
     const day = local(new Date(from.getTime() + k * 864e5 + 3 * 36e5)); const h = H[String(day.wd)]; if (!h) continue;
@@ -207,15 +238,18 @@ async function tool(action: string, a: any) {
   }
   if (action === "agenda_add") {
     const s = new Date(a.debut); if (isNaN(+s)) return { erreur: "date de début illisible" };
-    const e = new Date(s.getTime() + (a.duree_minutes || 60) * 60000);
-    // pas de double réservation
-    const clash = (await events(s, e)).filter((x: any) => x.start?.dateTime && x.transparency !== "transparent");
-    if (clash.length && !a.forcer) return { erreur: `Ce créneau est déjà pris (${clash[0].summary || "rendez-vous"}). Propose un autre créneau avec creneaux_libres.` };
+    const dur = Math.max(15, Math.min(240, Math.round(Number(a.duree_minutes) || 60)));
+    const e = new Date(s.getTime() + dur * 60000);
+    // Pas de double réservation, y compris les événements « toute la journée ».
+    const clash = (await events(s, e)).filter((x: any) => x.transparency !== "transparent").find((x: any) => {
+      const bounds = eventBounds(x); return !!bounds && s.getTime() < bounds[1] && e.getTime() > bounds[0];
+    });
+    if (clash && !a.forcer) return { erreur: `Ce créneau est déjà pris (${clash.summary || "rendez-vous"}). Propose un autre créneau avec creneaux_libres.` };
     if (!a.par_telephone && a.confirme !== true) return { confirmation_requise: true, titre: String(a.titre || "Rendez-vous"), debut: dit(s), duree_minutes: a.duree_minutes || 60, lieu: a.lieu || "" };
     const desc = [a.note, a.tel ? "Tél. : " + telDit(normTel(a.tel)) : "", "Ajouté par Claire"].filter(Boolean).join("\n");
     const ev = await g("https://www.googleapis.com/calendar/v3/calendars/primary/events", { method: "POST", body: JSON.stringify({ summary: a.titre, location: a.lieu || undefined, description: desc, start: { dateTime: s.toISOString(), timeZone: TZ }, end: { dateTime: e.toISOString(), timeZone: TZ }, reminders: { useDefault: true } }) });
     if (a.par_telephone) await whatsapp(`📅 *Nouveau rendez-vous pris par Claire*\n${a.titre}\n${dit(s)} (${a.duree_minutes || 60} min)${a.tel ? "\nTél. : " + telDit(normTel(a.tel)) : ""}${a.note ? "\n" + a.note : ""}`);
-    return { ok: true, titre: ev.summary, debut: ev.start?.dateTime, dit: dit(s) };
+    return { ok: true, titre: ev.summary, debut: ev.start?.dateTime, duree_minutes: dur, dit: dit(s) };
   }
   if (action === "creneaux_libres") return await creneaux(a);
 
