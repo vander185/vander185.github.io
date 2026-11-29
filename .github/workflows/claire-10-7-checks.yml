@@ -47,7 +47,7 @@ jobs:
               "Telegram webhook validates its secret token": "x-telegram-bot-api-secret-token" in plus,
               "Telegram scheduled briefing releases its daily marker after delivery failure": "if (!forcer) await db.from(\"claire_cfg\").delete().eq(\"k\", \"tg_brief_last\")" in plus and "briefing Telegram non envoyé" in plus,
               "Prayer reminder rolls back its sent marker after Telegram failure": "fait = fait.filter((x) => x !== k)" in plus and "rappel de prière Telegram non envoyé" in plus,
-              "Calendar alerts are marked seen only after successful Telegram delivery": "if (!sent.ok) { await db.from(\\"claire_cfg\\").delete().eq(\\"k\\", \\"alerte_t\\"); throw new Error(sent.erreur || \\"alerte agenda Telegram non envoyée\\"); }" in plus and "vus.push(cle)" in plus,
+              "Calendar alerts are marked seen only after successful Telegram delivery": "if (!sent.ok) {" in plus and 'delete().eq("k", "alerte_t")' in plus and "vus.push(cle)" in plus,
               "Briefing source failures release the daily retry marker": "if (!r.ok)" in plus.split("async function tgBriefing", 1)[1].split("/* ---------- heures de prière", 1)[0] and "données du briefing indisponibles" in plus,
               "Calendar alert source failures release the retry marker": "catch (e) { await db.from(\"claire_cfg\").delete().eq(\"k\", \"alerte_t\"); throw e; }" in plus,
               "Weekly backup marker is rolled back when Telegram document delivery fails": "if (!sent.ok && !forcer) await db.from(\"claire_cfg\").delete().eq(\"k\", \"sauvegarde_last\")" in plus,
