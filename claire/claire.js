@@ -1341,7 +1341,7 @@ function cxApresAppel(lancer) {
 }
 tk.appeler = async function (p) {
   if (Np()) return "Refusé : le téléphone est verrouillé. Dis à Ahmed de le déverrouiller pour appeler.";
-  var q = String(p.numero_ou_nom || "").trim(), wa = p.via === "whatsapp", A = window.ClaireApp;
+  var q = String(p.numero_ou_nom || "").trim(), wa = p.via === "whatsapp";
   if (!q) return "Erreur : qui faut-il appeler ? Demande le nom ou le numéro.";
   var r = await cxTrouver(q), l = r.liste;
   if (!l.length) return cxPasTrouve(q, r);
@@ -1349,20 +1349,11 @@ tk.appeler = async function (p) {
   var c = l[0], num = cxNumPrincipal(c), qui = c.nom + (c.numeros.length > 1 ? " (" + (c.numeros.find(function (x) { return x.num === num; }).type || "numéro") + " " + cxTelVu(num) + ")" : "");
   if (!p.confirme) return "Contact trouvé : " + qui + ". Demande d'abord à Ahmed : « J'appelle " + c.nom + (wa ? (p.video ? " en vidéo sur WhatsApp" : " sur WhatsApp") : "") + " ? ». S'il dit oui, rappelle cet outil avec confirme=true et le même numero_ou_nom.";
   if (wa) {
-    if (c.wa_voix || c.wa_video) {
-      var id = String(p.video && c.wa_video ? c.wa_video : c.wa_voix || c.wa_video);
-      cxApresAppel(function () { if (!A.appelWhatsApp(id, !!p.video && !!c.wa_video)) td("https://wa.me/" + cxTel(num).replace("+", "")); });
-      return "Appel WhatsApp lancé vers " + c.nom + ". Dis seulement « J'appelle " + c.nom + " sur WhatsApp », en quelques mots : la conversation va se fermer.";
-    }
     cxApresAppel(function () { td("https://wa.me/" + cxTel(num).replace("+", "")); });
-    return "Je ne peux pas lancer l'appel WhatsApp directement pour ce contact : j'ouvre sa conversation WhatsApp. Dis à Ahmed de toucher l'icône du téléphone en haut, en une phrase : la conversation va se fermer.";
+    return "J'ouvre WhatsApp avec " + c.nom + ". Ahmed doit vérifier le contact puis toucher l'icône d'appel pour lancer l'appel.";
   }
-  if (A && A.appelerDirect) {
-    cxApresAppel(function () { A.appelerDirect(cxTel(num)); });
-    return "Appel de " + qui + " lancé. Dis seulement « J'appelle " + c.nom + " », en quelques mots : la conversation va se fermer. (La toute première fois, le téléphone demande l'autorisation de passer des appels : Ahmed doit toucher Autoriser.)";
-  }
-  setTimeout(function () { td("tel:" + cxTel(num)); }, 600);
-  return "Le téléphone est prêt à appeler " + qui + " : Ahmed doit toucher Appeler.";
+  cxApresAppel(function () { td("tel:" + cxTel(num)); });
+  return "J'ouvre le composeur téléphonique pour " + qui + ". Ahmed doit vérifier le numéro et toucher Appeler.";
 };
 tk.envoyer_whatsapp = async function (p) {
   if (Np()) return "Refusé : le téléphone est verrouillé. Dis à Ahmed de le déverrouiller.";
@@ -1413,27 +1404,23 @@ tk.repondre_message = function (p) {
   if (Object.keys(noms).length > 1) return "Plusieurs conversations correspondent : " + Object.keys(noms).slice(0, 5).join(" ; ") + ". Demande à Ahmed laquelle, puis rappelle l'outil avec le nom exact.";
   var n = l[0], dernier = n.dernier || n.texte;
   if (!p.confirme) return "Dernier message de " + n.titre + " sur " + n.app + " : « " + dernier + " ». Relis à Ahmed la réponse « " + texte + " » et demande « Je l'envoie ? ». S'il dit oui, rappelle cet outil avec confirme=true, le même qui et le même texte.";
-  var r = A.repondreNotif(n.cle, texte);
-  if (r === "ok") { St("✅ Réponse envoyée à " + n.titre, 5000); return "Réponse envoyée à " + n.titre + " sur " + n.app + "."; }
-  if (r === "introuvable") return "La notification de " + n.titre + " a disparu (message ouvert ou effacé) : je ne peux plus y répondre directement. Propose envoyer_whatsapp ou envoyer_sms.";
-  return "Erreur : la réponse n'a pas pu partir. Propose envoyer_whatsapp ou envoyer_sms.";
+  cxApresAppel(function () { tk.ouvrir_app({ nom: n.app }); });
+  return "J'ai préparé la réponse : « " + texte + " ». J'ouvre " + n.app + " ; Ahmed doit vérifier la conversation puis toucher Envoyer lui-même.";
 };
 window.cxSmsResultat = function (r) { St(r === "envoye" ? "✅ SMS envoyé" : r === "refuse" ? "SMS non envoyé : autorisation refusée" : "Le SMS n'a pas pu partir", 6000); };
 tk.envoyer_sms = async function (p) {
   if (Np()) return "Refusé : le téléphone est verrouillé. Dis à Ahmed de le déverrouiller pour envoyer un SMS.";
-  var q = String(p.numero_ou_nom || "").trim(), msg = String(p.message || "").trim(), A = window.ClaireApp;
+  var q = String(p.numero_ou_nom || "").trim(), msg = String(p.message || "").trim();
   if (!q || !msg) return "Erreur : il faut le destinataire et le texte du SMS.";
   var r = await cxTrouver(q), l = r.liste;
   if (!l.length) return cxPasTrouve(q, r);
   if (l.length > 1) return "Plusieurs contacts correspondent : " + cxListe(l) + ". Demande à Ahmed lequel, puis rappelle cet outil avec le nom complet ou le numéro.";
   var c = l[0], num = cxTel(cxNumPrincipal(c));
-  if (!p.confirme) return "Destinataire : " + c.nom + " (" + cxTelVu(num) + "). Relis le SMS à Ahmed et demande « J'envoie à " + c.nom + " : … ? ». S'il dit oui, rappelle cet outil avec confirme=true.";
-  if (!A || !A.envoyerSms) { setTimeout(function () { td("sms:" + num + "?body=" + encodeURIComponent(msg)); }, 600); return "Le SMS est prêt dans Messages : Ahmed doit toucher Envoyer."; }
-  var e = A.envoyerSms(num, msg);
-  if (e === "envoye") { St("✅ SMS envoyé à " + c.nom, 5000); return "SMS envoyé à " + c.nom + "."; }
-  if (e === "autorisation") return "Le téléphone demande l'autorisation d'envoyer des SMS (une seule fois) : dis à Ahmed de toucher Autoriser, le SMS partira tout de suite après.";
-  return "Erreur : le SMS n'a pas pu partir (pas de réseau ou pas de carte SIM ?).";
+  if (!p.confirme) return "Destinataire : " + c.nom + " (" + cxTelVu(num) + "). Relis le SMS complet à Ahmed et demande « J'envoie ? ». S'il dit oui, rappelle cet outil avec confirme=true et le même destinataire et le même texte.";
+  cxApresAppel(function () { td("sms:" + num + "?body=" + encodeURIComponent(msg)); });
+  return "J'ouvre Messages avec le SMS prérempli pour " + c.nom + ". Ahmed doit vérifier le destinataire et le texte puis toucher Envoyer.";
 };
+
 tk.mode_voiture = function (p) {
   var A = window.ClaireApp;
   if (!A || !A.setVoiture) return "Erreur : le mode voiture ne marche que dans l'appli Claire pour Android (version 10.6 ou plus récente).";
