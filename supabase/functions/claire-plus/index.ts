@@ -777,24 +777,17 @@ async function web(req: Request) {
   if (body.op === "sauvegarde") { const w: any = await sauvegarde(true); body.op = "get"; body.msg_tg = w?.ok ? "✅ Sauvegarde envoyée sur Telegram." : "⚠️ " + (w?.erreur || "échec"); }
   if (body.op === "el_key") {
     const k = String(body.cle || "").trim(); const now = new Date().toISOString();
-    let protege = "";
-    if (!k) {   // sans clé : l'appli reprend la connexion publique
-      const old = await elKey();
-      if (old) await authAgent(old, false).catch(() => false);
-      await db.from("claire_cfg").delete().eq("k", "el_key");
-    } else {
-      const t = await fetch(`${EL}/convai/conversation/token?agent_id=${AGENT_APP}`, { headers: { "xi-api-key": k } }).catch(() => null);
-      if (!t) return webOut({ erreur: "ElevenLabs ne répond pas pour l'instant. Réessaie dans une minute." }, 502);
-      if (!t.ok) {   // clé fausse, ou clé limitée sans les droits nécessaires : on dit lequel
-        const d = ((await t.json().catch(() => ({}))) as any).detail || {}, quoi = String(d.status || d.code || "") + " " + String(d.message || "");
-        return webOut({ erreur: /permission/i.test(quoi) ? "Cette clé est limitée et n'a pas tous les droits (" + String(d.message || "").slice(0, 140) + "). Recrée-la en laissant « Restrict Key » désactivé." : /invalid/i.test(quoi) ? "Cette clé ElevenLabs n'existe pas : vérifie que tu l'as copiée en entier (sk_ + 48 caractères)." : "ElevenLabs refuse cette clé (" + (String(d.message || "").slice(0, 140) || t.status) + ")." }, 400);
-      }
-      const protectionActive = await authAgent(k, true).catch(() => false);
-      if (!protectionActive) return webOut({ erreur: "Impossible d'activer la protection de Claire. Utilise une clé ElevenLabs autorisée à modifier les paramètres de l'agent ; aucune nouvelle clé n'a été enregistrée." }, 502);
-      await db.from("claire_cfg").upsert({ k: "el_key", v: k, updated_at: now });
-      protege = " Claire est maintenant protégée : seule ton appli peut lui parler.";
+    if (!k) return webOut({ erreur: "La clé sécurisée ne peut pas être retirée : cela rendrait Claire accessible publiquement. Remplace-la par une nouvelle clé autorisée." }, 400);
+    const t = await fetch(`${EL}/convai/conversation/token?agent_id=${AGENT_APP}`, { headers: { "xi-api-key": k } }).catch(() => null);
+    if (!t) return webOut({ erreur: "ElevenLabs ne répond pas pour l'instant. Réessaie dans une minute." }, 502);
+    if (!t.ok) {
+      const d = ((await t.json().catch(() => ({}))) as any).detail || {}, quoi = String(d.status || d.code || "") + " " + String(d.message || "");
+      return webOut({ erreur: /permission/i.test(quoi) ? "Cette clé est limitée et n'a pas tous les droits (" + String(d.message || "").slice(0, 140) + "). Recrée-la en laissant « Restrict Key » désactivé." : /invalid/i.test(quoi) ? "Cette clé ElevenLabs n'existe pas : vérifie que tu l'as copiée en entier (sk_ + 48 caractères)." : "ElevenLabs refuse cette clé (" + (String(d.message || "").slice(0, 140) || t.status) + ")." }, 400);
     }
-    body.op = "get"; delete body.cle; body.msg_tg = k ? "✅ Clé ElevenLabs enregistrée." + protege : "Clé ElevenLabs retirée.";
+    const protectionActive = await authAgent(k, true).catch(() => false);
+    if (!protectionActive) return webOut({ erreur: "Impossible d'activer la protection de Claire. Utilise une clé ElevenLabs autorisée à modifier les paramètres de l'agent ; aucune nouvelle clé n'a été enregistrée." }, 502);
+    await db.from("claire_cfg").upsert({ k: "el_key", v: k, updated_at: now });
+    body.op = "get"; delete body.cle; body.msg_tg = "✅ Clé ElevenLabs enregistrée. Claire reste protégée.";
   }
   if (body.op === "opt") {   // interrupteurs : alertes de rendez-vous, mémoire automatique
     const now = new Date().toISOString();
