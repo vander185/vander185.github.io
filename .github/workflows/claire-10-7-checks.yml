@@ -54,7 +54,7 @@ jobs:
               "Calendar availability paginates through Google results": 'url.searchParams.set("maxResults", "2500")' in google and "nextPageToken" in google,
               "Calendar availability blocks all-day events": "function eventBounds(e: any)" in google and "e.start?.date && e.end?.date" in google,
               "Calendar booking checks all event types": "const bounds = eventBounds(x)" in google and "s.getTime() < bounds[1]" in google,
-              "Reminder delivery uses atomic claims and retry backoff": "processing_at: iso" in plus and "attempted_at.lt." in plus and "if (!claim) continue;" in plus,
+              "Reminder delivery uses atomic claims, retry backoff and insert error handling": "processing_at: iso" in plus and "attempted_at.lt." in plus and "if (!claim) continue;" in plus and "if (error || !data)" in plus,
               "WhatsApp reminders require WhatsApp and send through WhatsApp": '"wa_phone"' in plus and '"wa_key"' in plus and "const w = await whatsapp(" in plus and "const w = await prevenir(" not in plus.split("async function cronRappels()", 1)[1].split("/* ---------- /web", 1)[0],
               "WhatsApp direct-message action uses WhatsApp": 'if (action === "whatsapp_moi")' in plus and 'return await whatsapp("🤖 "' in plus,
               "Rate limit prefers Cloudflare client address": 'req.headers.get("cf-connecting-ip")' in plus,
