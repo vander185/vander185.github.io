@@ -12,7 +12,7 @@
 // - /claire-plus/hook/tg                : messages reçus par le robot Telegram -> discussion écrite avec Claire
 // - prière : rappel Telegram avant chaque prière (cron), outil « priere » pour les horaires et réglages
 // - /claire-plus/hook/init              : début d'un appel téléphonique -> voix et prénom choisis dans l'appli
-// Telegram : Ahmed relie son chat en envoyant son code personnel au robot ; il remplace alors WhatsApp.
+// Telegram : liaison par code temporaire à usage unique, généré depuis les réglages.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -79,7 +79,7 @@ async function prevenir(text: string) {
 }
 async function canalPret() { return !!((await cfg("tg_chat")) || (await cfg("wa_key"))); }
 
-/* relier Telegram : Ahmed envoie son code personnel au robot ; seul ce chat est accepté */
+/* relier Telegram : code temporaire à usage unique, valable dix minutes */
 async function tgRelier() {
   const tk = await cfg("tg_token"); if (!tk || (await cfg("tg_chat")) || (await cfg("tg_secret"))) return;
   const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
