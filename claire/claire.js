@@ -1287,8 +1287,8 @@ tk.rappel_lieu = async function (p) {
   // la couleur du liseré des anneaux suit l'humeur (variables héritées du rond)
 })();
 
-/* ---------- Claire+ : appeler (téléphone ou WhatsApp) et écrire sur WhatsApp, avec le répertoire du téléphone ----------
-   Claire cherche le contact (appli + répertoire du téléphone), fait confirmer à Ahmed, puis l'appel part tout seul. */
+/* ---------- Claire+ : préparer appels et messages, avec le répertoire du téléphone ----------
+   Claire identifie le contact et demande le oui ; Ahmed garde le dernier toucher dans le composeur ou l'application. */
 function cxSimple(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
 async function cxAutoriseContacts() {
   var A = window.ClaireApp;
@@ -1367,7 +1367,7 @@ tk.envoyer_whatsapp = async function (p) {
   return "WhatsApp est ouvert sur la conversation avec " + c.nom + ", le message est écrit : Ahmed n'a plus qu'à toucher Envoyer (WhatsApp ne permet pas d'envoyer à sa place).";
 };
 
-/* ---------- Claire+ : répondre aux messages reçus, SMS directs, mode voiture ---------- */
+/* ---------- Claire+ : préparer les réponses reçues et les SMS, mode voiture ---------- */
 var cxPremier = null, cxVoitureT = 0;
 function cxVoitureOn() { try { return !!(window.ClaireApp && window.ClaireApp.voiture && window.ClaireApp.voiture()); } catch (e) { return false; } }
 /** mode voiture : un message vient d'arriver, Claire le lit et propose de répondre */
