@@ -239,11 +239,11 @@ async function traiterTelegramUpdate(u: any) {
     } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", chat);
     return;
   }
-  if (/^\\/(start|aide|help)\\b/i.test(texte)) {
+  if (/^\/(start|aide|help)\b/i.test(texte)) {
     await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat);
     return;
   }
-  if (/^\\/nouveau\\b/i.test(texte)) {
+  if (/^\/nouveau\b/i.test(texte)) {
     await db.from("claire_cfg").delete().eq("k", "tg_hist");
     await telegram("🆕 C'est noté, on repart de zéro.", chat);
     return;
