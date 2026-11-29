@@ -72,6 +72,11 @@ async function telegram(text: string, chat?: string) {
     return j.ok ? { ok: true } : { ok: false, erreur: "Telegram a refusé : " + String(j.description || r.status).slice(0, 120) };
   } catch (e) { return { ok: false, erreur: "Telegram injoignable : " + String((e as Error).message).slice(0, 100) }; }
 }
+async function telegramObligatoire(text: string, chat?: string) {
+  const result = await telegram(text, chat);
+  if (!result.ok) throw new Error(result.erreur || "envoi Telegram impossible");
+  return result;
+}
 /** envoie un message à Ahmed : Telegram s'il est relié, sinon WhatsApp (CallMeBot) */
 async function prevenir(text: string) {
   if ((await cfg("tg_token")) && (await cfg("tg_chat"))) return await telegram(text.replace(/\*/g, ""));
@@ -219,8 +224,7 @@ async function tgDiscuter(texte: string, chat: string, vocal = false) {
     msg += texte;
     const rep = await claireTexte(msg);
     clearInterval(iv);
-    const sent = await telegram(vocal ? `🎙️ « ${texte.slice(0, 300)} »\n\n${rep}` : rep, chat);
-    if (!sent.ok) throw new Error(sent.erreur || "réponse Telegram non envoyée");
+    await telegramObligatoire(vocal ? `🎙️ « ${texte.slice(0, 300)} »\n\n${rep}` : rep, chat);
     if (vocal) { const mp3 = await parler(rep).catch(() => null); if (mp3) await tgVoix(chat, mp3); }
     h.l.push({ a: texte.slice(0, 500), c: rep.slice(0, 800) }); h.l = h.l.slice(-6); h.t = Date.now();
     await db.from("claire_cfg").upsert({ k: "tg_hist", v: JSON.stringify(h), updated_at: new Date().toISOString() });
@@ -236,17 +240,17 @@ async function traiterTelegramUpdate(u: any) {
       await db.from("claire_cfg").upsert([{ k: "tg_chat", v: chat, updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
       const tk = await cfg("tg_token");
       await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, message_id: m.message_id }) }).catch(() => {});
-      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", chat);
-    } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", chat);
+      await telegramObligatoire("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", chat);
+    } else await telegramObligatoire(lie ? "🔒 Ce robot est privé." : "🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", chat);
     return;
   }
   if (/^\/(start|aide|help)\b/i.test(texte)) {
-    await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat);
+    await telegramObligatoire("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat);
     return;
   }
   if (/^\/nouveau\b/i.test(texte)) {
     await db.from("claire_cfg").delete().eq("k", "tg_hist");
-    await telegram("🆕 C'est noté, on repart de zéro.", chat);
+    await telegramObligatoire("🆕 C'est noté, on repart de zéro.", chat);
     return;
   }
   if (!texte && (m.voice || m.audio || m.video_note)) {
@@ -254,7 +258,7 @@ async function traiterTelegramUpdate(u: any) {
     return;
   }
   if (!texte) {
-    await telegram(m.photo || m.document ? "📷 Pour lire une photo ou un document, ouvre l'appli Claire et touche le trombone 📎 : je le lis et je te l'explique." : "Écris-moi en texte ou envoie un vocal 🙂", chat);
+    await telegramObligatoire(m.photo || m.document ? "📷 Pour lire une photo ou un document, ouvre l'appli Claire et touche le trombone 📎 : je le lis et je te l'explique." : "Écris-moi en texte ou envoie un vocal 🙂", chat);
     return;
   }
   await tgDiscuter(texte, chat);
@@ -432,15 +436,15 @@ async function tgDocument(nom: string, contenu: string, legende: string) {
 /** un message vocal reçu sur Telegram : transcription, réponse écrite + réponse à voix haute */
 async function tgVocal(m: any, chat: string) {
   const tk = await cfg("tg_token"), fid = (m.voice || m.audio || m.video_note)?.file_id;
-  if (!(await elKey())) { await telegram("🎙️ Pour que je comprenne tes vocaux, ajoute ta clé ElevenLabs dans les Réglages de Claire (rubrique « Clé ElevenLabs »).", chat); return; }
+  if (!(await elKey())) { await telegramObligatoire("🎙️ Pour que je comprenne tes vocaux, ajoute ta clé ElevenLabs dans les Réglages de Claire (rubrique « Clé ElevenLabs »).", chat); return; }
   await fetch(`https://api.telegram.org/bot${tk}/sendChatAction`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, action: "typing" }) }).catch(() => {});
   const fj = await (await fetch(`https://api.telegram.org/bot${tk}/getFile?file_id=${encodeURIComponent(fid)}`)).json();
-  if (!fj.ok) { await telegram("⚠️ Je n'ai pas pu récupérer ton vocal.", chat); return; }
+  if (!fj.ok) { await telegramObligatoire("⚠️ Je n'ai pas pu récupérer ton vocal.", chat); return; }
   const audio = await (await fetch(`https://api.telegram.org/file/bot${tk}/${fj.result.file_path}`)).blob();
   let texte = "";
   try { texte = await transcrire(audio, (fj.result.file_path.split("/").pop() || "vocal.ogg")); }
-  catch (e) { const er = String((e as Error).message); await telegram(er === "cle_refusee" ? "⚠️ Ta clé ElevenLabs est refusée : vérifie-la dans les Réglages de Claire." : "⚠️ Je n'ai pas réussi à écouter ton vocal.", chat); return; }
-  if (!texte) { await telegram("🎙️ Je n'ai rien entendu dans ce vocal.", chat); return; }
+  catch (e) { const er = String((e as Error).message); await telegramObligatoire(er === "cle_refusee" ? "⚠️ Ta clé ElevenLabs est refusée : vérifie-la dans les Réglages de Claire." : "⚠️ Je n'ai pas réussi à écouter ton vocal.", chat); return; }
+  if (!texte) { await telegramObligatoire("🎙️ Je n'ai rien entendu dans ce vocal.", chat); return; }
   await tgDiscuter(texte, chat, true);
 }
 
