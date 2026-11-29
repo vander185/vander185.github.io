@@ -364,8 +364,11 @@ Deno.serve(async (req) => {
       const [st, t] = ((await cfg("oauth_state")) || "|0").split("|");
       const issuedAt = Number(t), age = Date.now() - issuedAt;
       if (!u.searchParams.get("state") || !same(u.searchParams.get("state")!, st) || !Number.isFinite(issuedAt) || issuedAt <= 0 || age < 0 || age > 15 * 60000) return page("Ce lien a expiré : recommence depuis l'appli Claire.", 400);
-      // Consomme immédiatement l'état OAuth : il ne peut servir qu'une seule fois, même si Google renvoie une erreur.
-      await setCfg("oauth_state", "x|0");
+      // Consommation atomique : deux callbacks simultanés ne peuvent pas réutiliser le même état OAuth.
+      const { data: consumed, error: consumeError } = await db.from("claire_cfg")
+        .update({ v: "x|0", updated_at: new Date().toISOString() })
+        .eq("k", "oauth_state").eq("v", `${st}|${t}`).select("k").maybeSingle();
+      if (consumeError || !consumed) return page("Ce lien a déjà été utilisé ou a expiré : recommence depuis l'appli Claire.", 400);
       if (u.searchParams.get("error")) return page("Autorisation annulée.", 400);
       const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ code: u.searchParams.get("code")!, client_id: (await cfg("client_id"))!, client_secret: (await cfg("client_secret"))!, redirect_uri: BASE + "/callback", grant_type: "authorization_code" }) });
       const j = await r.json(); if (!j.refresh_token) return page("Google n'a pas donné l'accès. Réessaie depuis l'appli Claire.", 400);
