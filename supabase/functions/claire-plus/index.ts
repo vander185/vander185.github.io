@@ -88,7 +88,7 @@ async function tgRelier() {
   for (const u of j.result || []) {
     last = Math.max(last, u.update_id);
     const m = u.message; if (!m || m.chat?.type !== "private") continue;
-    if (norm(m.text).includes(code)) {
+    if (norm(m.text) === code) {
       await db.from("claire_cfg").upsert({ k: "tg_chat", v: String(m.chat.id), updated_at: new Date().toISOString() });
       await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram.\n\nTu recevras ici :\n• le résumé de chaque appel pris par Claire\n• tes rappels\n• ton briefing du matin\n• ce que tu demandes à Claire de t'envoyer\n\nTu peux effacer le message avec ton code.", String(m.chat.id));
       break;
@@ -233,7 +233,7 @@ async function tgWebhook(req: Request) {
   const chat = String(m.chat.id), lie = await cfg("tg_chat"), texte = String(m.text || m.caption || "").trim();
   if (!lie || chat !== lie) {
     const code = norm(await cfg("app_key"));
-    if (!lie && code && norm(texte).includes(code)) {
+    if (!lie && code && norm(texte) === code) {
       await db.from("claire_cfg").upsert({ k: "tg_chat", v: chat, updated_at: new Date().toISOString() });
       await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Tu peux maintenant m'écrire ici.", chat);
     } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Envoie ton code personnel (celui de l'appli Claire) pour relier ce chat.", chat);
@@ -409,6 +409,8 @@ async function authAgent(key: string, on: boolean) {
 }
 async function jetonAppli() {
   const key = await elKey(); if (!key) return {};
+  // Ne délivre aucun jeton si l'authentification obligatoire de l'agent ne peut pas être activée.
+  if (!await authAgent(key, true).catch(() => false)) return {};
   const [a, b] = await Promise.all([
     fetch(`${EL}/convai/conversation/token?agent_id=${AGENT_APP}`, { headers: { "xi-api-key": key } }).then((r) => r.ok ? r.json() : {}).catch(() => ({})),
     urlSignee().catch(() => ""),
@@ -746,8 +748,10 @@ async function web(req: Request) {
         const d = ((await t.json().catch(() => ({}))) as any).detail || {}, quoi = String(d.status || d.code || "") + " " + String(d.message || "");
         return webOut({ erreur: /permission/i.test(quoi) ? "Cette clé est limitée et n'a pas tous les droits (" + String(d.message || "").slice(0, 140) + "). Recrée-la en laissant « Restrict Key » désactivé." : /invalid/i.test(quoi) ? "Cette clé ElevenLabs n'existe pas : vérifie que tu l'as copiée en entier (sk_ + 48 caractères)." : "ElevenLabs refuse cette clé (" + (String(d.message || "").slice(0, 140) || t.status) + ")." }, 400);
       }
+      const protectionActive = await authAgent(k, true).catch(() => false);
+      if (!protectionActive) return webOut({ erreur: "Impossible d'activer la protection de Claire. Utilise une clé ElevenLabs autorisée à modifier les paramètres de l'agent ; aucune nouvelle clé n'a été enregistrée." }, 502);
       await db.from("claire_cfg").upsert({ k: "el_key", v: k, updated_at: now });
-      protege = (await authAgent(k, true).catch(() => false)) ? " Claire est maintenant protégée : seule ton appli peut lui parler." : " (Protection de l'agent : à activer plus tard, la clé n'a pas le droit de modifier l'agent.)";
+      protege = " Claire est maintenant protégée : seule ton appli peut lui parler.";
     }
     body.op = "get"; delete body.cle; body.msg_tg = k ? "✅ Clé ElevenLabs enregistrée." + protege : "Clé ElevenLabs retirée.";
   }
