@@ -240,7 +240,7 @@ async function traiterTelegramUpdate(u: any) {
     return;
   }
   if (/^\\/(start|aide|help)\\b/i.test(texte)) {
-    await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\\n\\n/nouveau : repartir de zéro.", chat);
+    await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat);
     return;
   }
   if (/^\\/nouveau\\b/i.test(texte)) {
