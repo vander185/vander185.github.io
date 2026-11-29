@@ -71,6 +71,8 @@ jobs:
           confirm = Path("supabase/migrations/20261129210000_email_confirmations.sql").read_text(encoding="utf-8").lower()
           checks = {
               "client roles lose table privileges": "revoke all privileges on table" in lock and "from anon, authenticated" in lock,
+              "Claire tables explicitly deny anon and authenticated roles": "create policy claire_deny_client_access" in lock and "using (false) with check (false)" in lock,
+              "Email confirmation challenges explicitly deny client roles": "create policy claire_confirmations_deny_client_access" in confirm and "using (false)" in confirm,
               "client roles lose sequence privileges": "revoke all privileges on sequence" in lock,
               "email confirmation table enables RLS": "enable row level security" in confirm,
               "email confirmation is server-only": "revoke all privileges on table public.claire_confirmations from anon, authenticated" in confirm and "grant all privileges on table public.claire_confirmations to service_role" in confirm,
