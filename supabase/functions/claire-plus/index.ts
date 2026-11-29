@@ -83,30 +83,6 @@ async function prevenir(text: string) {
   return await whatsapp(text);
 }
 
-/* relier Telegram : code temporaire à usage unique, valable dix minutes */
-async function tgRelier() {
-  const tk = await cfg("tg_token"); if (!tk || (await cfg("tg_chat")) || (await cfg("tg_secret"))) return;
-  const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
-  if (!code) return;
-  const j = await (await fetch(`https://api.telegram.org/bot${tk}/getUpdates?timeout=0&allowed_updates=%5B%22message%22%5D`)).json().catch(() => ({}));
-  let last = 0;
-  for (const u of j.result || []) {
-    last = Math.max(last, u.update_id);
-    const m = u.message; if (!m || m.chat?.type !== "private") continue;
-    if (norm(m.text) === code) {
-      await db.from("claire_cfg").upsert([{ k: "tg_chat", v: String(m.chat.id), updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
-      await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: m.chat.id, message_id: m.message_id }) }).catch(() => {});
-      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", String(m.chat.id));
-      break;
-    } else if (m.text && !m.text.startsWith("/start")) {
-      await telegram("🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", String(m.chat.id));
-    } else {
-      await telegram("👋 Pour relier Claire, génère d'abord un code temporaire dans Réglages > Telegram.", String(m.chat.id));
-    }
-  }
-  if (last) await fetch(`https://api.telegram.org/bot${tk}/getUpdates?offset=${last + 1}&timeout=0`).catch(() => {});
-}
-
 /* ---------- voix et prénom choisis dans l'appli ---------- */
 const VOIX_CLAIRE = "NEjemlRxgWmL5ZGJetsB";
 const VOIX: Record<string, string> = { [VOIX_CLAIRE]: "Claire", gP52hjM48hyNoVCbizxO: "Sam", n24Kl6ZWrQlkVB6peOGu: "Adam", sCxRkJWiniGABTB4AaNW: "Noah" };
