@@ -634,6 +634,7 @@ async function tool(action: string, a: any) {
     return { ok: true, fait: fait || "liste", langue_par_defaut: await langueDefaut(), consignes: l, note: "Ces consignes s'appliquent dès maintenant et à chaque nouvelle conversation (appli et Telegram)." };
   }
   if (action === "email_envoyer") {   // envoie un e-mail depuis le Gmail d'Ahmed (après sa confirmation)
+    if (a.confirme !== true) return { erreur: "Envoi bloqué : il faut une confirmation explicite d'Ahmed après relecture du destinataire, de l'objet et du texte." };
     const a2 = String(a.a || "").trim(), suj = String(a.sujet || "").trim(), txt = String(a.texte || "").trim();
     if (!txt) return { erreur: "texte de l'e-mail manquant" };
     let to = a2, subject = suj, extra = "", threadId: string | undefined;
