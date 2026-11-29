@@ -648,10 +648,13 @@ async function tool(action: string, a: any) {
     if (!txt || txt.length > 12000) return { erreur: "texte de l'e-mail manquant ou trop long" };
     let to = a2, subject = suj, extra = "", threadId: string | undefined;
     if (a.repondre_a_id) {
-      const o = await g(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(a.repondre_a_id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=Reply-To`);
+      const o = await g("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + encodeURIComponent(a.repondre_a_id) + "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=Reply-To");
       const H = (n: string) => (o.payload?.headers || []).find((h: any) => h.name.toLowerCase() === n)?.value || "";
-      to = to || H("reply-to") || H("from"); subject = subject || (/^re\s*:/i.test(H("subject")) ? H("subject") : "Re: " + H("subject"));
-      const mid = H("message-id"); if (mid) extra = `In-Reply-To: ${mid}\r\nReferences: ${mid}\r\n`; threadId = o.threadId;
+      to = to || H("reply-to") || H("from");
+      subject = subject || (/^re\s*:/i.test(H("subject")) ? H("subject") : "Re: " + H("subject"));
+      const mid = H("message-id");
+      if (mid) extra = "In-Reply-To: " + mid + "\r\nReferences: " + mid + "\r\n";
+      threadId = o.threadId;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { erreur: "adresse e-mail du destinataire manquante ou invalide (cherche-la avec chercher_contact ou demande-la)" };
     const payload = JSON.stringify({ to: to.toLowerCase(), subject: subject || "(sans objet)", text: txt, reply: a.repondre_a_id || "" });
@@ -673,31 +676,15 @@ async function tool(action: string, a: any) {
     const { data: consumed } = await db.from("claire_confirmations").update({ consumed_at: new Date().toISOString() }).eq("id", confirmationId).is("consumed_at", null).select("id").maybeSingle();
     if (!consumed) return { erreur: "Cette confirmation a déjà été utilisée. Aucun nouvel envoi n'a été effectué." };
     const b64 = (x: string) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
-    const raw = `To: ${to}\r\nSubject: =?UTF-8?B?${b64(subject || "(sans objet)")}?=\r\n${extra}MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64(txt).replace(/.{76}/g, "  if (action === "email_envoyer") {   // envoie un e-mail depuis le Gmail d'Ahmed (après sa confirmation)
-    if (a.confirme !== true) return { erreur: "Envoi bloqué : il faut une confirmation explicite d'Ahmed après relecture du destinataire, de l'objet et du texte." };
-    const a2 = String(a.a || "").trim(), suj = String(a.sujet || "").trim(), txt = String(a.texte || "").trim();
-    if (!txt) return { erreur: "texte de l'e-mail manquant" };
-    let to = a2, subject = suj, extra = "", threadId: string | undefined;
-    if (a.repondre_a_id) {
-      const o = await g(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(a.repondre_a_id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=Reply-To`);
-      const H = (n: string) => (o.payload?.headers || []).find((h: any) => h.name.toLowerCase() === n)?.value || "";
-      to = to || H("reply-to") || H("from"); subject = subject || (/^re\s*:/i.test(H("subject")) ? H("subject") : "Re: " + H("subject"));
-      const mid = H("message-id"); if (mid) extra = `In-Reply-To: ${mid}\r\nReferences: ${mid}\r\n`; threadId = o.threadId;
+    const raw = "To: " + to + "\r\nSubject: =?UTF-8?B?" + b64(subject || "(sans objet)") + "?=\r\n" + extra + "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" + b64(txt).replace(/.{76}/g, "$&\r\n");
+    const envoi = () => g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), threadId }) });
+    try {
+      let r; try { r = await envoi(); } catch (e) { if (!/google_403/.test(String((e as Error).message))) throw e; cached = null; r = await envoi(); }
+      return { ok: true, envoye_a: to, sujet: subject, id: r.id };
+    } catch (e) {
+      const m = String((e as Error).message);
+      return { erreur: /403|insufficient|scope/i.test(m) ? "Claire n'a pas encore le droit d'envoyer des e-mails : Ahmed doit relier Google une nouvelle fois (Réglages > Relier Google) et accepter l'envoi d'e-mails." : "Gmail a refusé : " + m.slice(0, 140) };
     }
-    if (!/@/.test(to)) return { erreur: "adresse e-mail du destinataire manquante ou invalide (cherche-la avec chercher_contact ou demande-la)" };
-    const b64 = (x: string) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
-    const raw = `To: ${to}\r\nSubject: =?UTF-8?B?${b64(subject || "(sans objet)")}?=\r\n${extra}MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64(txt).replace(/.{76}/g, "$&\r\n")}`;
-    const envoi = () => g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), threadId }) });
-    try {
-      let r; try { r = await envoi(); } catch (e) { if (!/google_403/.test(String((e as Error).message))) throw e; cached = null; r = await envoi(); }
-      return { ok: true, envoye_a: to, sujet: subject, id: r.id };
-    } catch (e) { const m = String((e as Error).message); return { erreur: /403|insufficient|scope/i.test(m) ? "Claire n'a pas encore le droit d'envoyer des e-mails : Ahmed doit relier Google une nouvelle fois (Réglages > Relier Google) et accepter l'envoi d'e-mails." : "Gmail a refusé : " + m.slice(0, 140) }; }
-  }\r\n")}`;
-    const envoi = () => g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), threadId }) });
-    try {
-      let r; try { r = await envoi(); } catch (e) { if (!/google_403/.test(String((e as Error).message))) throw e; cached = null; r = await envoi(); }
-      return { ok: true, envoye_a: to, sujet: subject, id: r.id };
-    } catch (e) { const m = String((e as Error).message); return { erreur: /403|insufficient|scope/i.test(m) ? "Claire n'a pas encore le droit d'envoyer des e-mails : Ahmed doit relier Google une nouvelle fois (Réglages > Relier Google) et accepter l'envoi d'e-mails." : "Gmail a refusé : " + m.slice(0, 140) }; }
   }
   if (action === "rdv_telephone") {   // rendez-vous pris par un appelant : vérifié ici, sans jamais dévoiler l'agenda d'Ahmed
     const s = date(a.debut); if (!s) return { erreur: "Date de début illisible : utilise la valeur « debut » donnée par creneaux_libres." };
