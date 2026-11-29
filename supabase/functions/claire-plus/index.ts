@@ -82,20 +82,22 @@ async function canalPret() { return !!((await cfg("tg_chat")) || (await cfg("wa_
 /* relier Telegram : Ahmed envoie son code personnel au robot ; seul ce chat est accepté */
 async function tgRelier() {
   const tk = await cfg("tg_token"); if (!tk || (await cfg("tg_chat")) || (await cfg("tg_secret"))) return;
-  const code = norm(await cfg("app_key")); if (!code) return;
+  const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
+  if (!code) return;
   const j = await (await fetch(`https://api.telegram.org/bot${tk}/getUpdates?timeout=0&allowed_updates=%5B%22message%22%5D`)).json().catch(() => ({}));
   let last = 0;
   for (const u of j.result || []) {
     last = Math.max(last, u.update_id);
     const m = u.message; if (!m || m.chat?.type !== "private") continue;
     if (norm(m.text) === code) {
-      await db.from("claire_cfg").upsert({ k: "tg_chat", v: String(m.chat.id), updated_at: new Date().toISOString() });
-      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram.\n\nTu recevras ici :\n• le résumé de chaque appel pris par Claire\n• tes rappels\n• ton briefing du matin\n• ce que tu demandes à Claire de t'envoyer\n\nTu peux effacer le message avec ton code.", String(m.chat.id));
+      await db.from("claire_cfg").upsert([{ k: "tg_chat", v: String(m.chat.id), updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
+      await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: m.chat.id, message_id: m.message_id }) }).catch(() => {});
+      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", String(m.chat.id));
       break;
     } else if (m.text && !m.text.startsWith("/start")) {
-      await telegram("🔒 Pour relier ce chat à Claire, envoie ton code personnel (celui de l'appli Claire).", String(m.chat.id));
+      await telegram("🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", String(m.chat.id));
     } else {
-      await telegram("👋 Bonjour ! Envoie-moi ton code personnel (celui de l'appli Claire, bouton 🔑) pour relier ce chat.", String(m.chat.id));
+      await telegram("👋 Pour relier Claire, génère d'abord un code temporaire dans Réglages > Telegram.", String(m.chat.id));
     }
   }
   if (last) await fetch(`https://api.telegram.org/bot${tk}/getUpdates?offset=${last + 1}&timeout=0`).catch(() => {});
@@ -233,11 +235,13 @@ async function tgWebhook(req: Request) {
   await db.from("claire_cfg").upsert({ k: "tg_last", v: String(u.update_id || 0), updated_at: new Date().toISOString() });
   const chat = String(m.chat.id), lie = await cfg("tg_chat"), texte = String(m.text || m.caption || "").trim();
   if (!lie || chat !== lie) {
-    const code = norm(await cfg("app_key"));
+    const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
     if (!lie && code && norm(texte) === code) {
-      await db.from("claire_cfg").upsert({ k: "tg_chat", v: chat, updated_at: new Date().toISOString() });
-      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Tu peux maintenant m'écrire ici.", chat);
-    } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Envoie ton code personnel (celui de l'appli Claire) pour relier ce chat.", chat);
+      await db.from("claire_cfg").upsert([{ k: "tg_chat", v: chat, updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
+      const tk = await cfg("tg_token");
+      await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, message_id: m.message_id }) }).catch(() => {});
+      await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", chat);
+    } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", chat);
     return json({ ok: true });
   }
   if (/^\/(start|aide|help)\b/i.test(texte)) { await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat); return json({ ok: true }); }
@@ -765,6 +769,13 @@ async function web(req: Request) {
   const tg = !!(await cfg("tg_chat"));
   if (body.op === "prieres") return webOut(await prieresSemaine());
   if (body.op === "jeton") return webOut(await jetonAppli());
+  if (body.op === "tg_pair") {
+    if (await cfg("tg_chat")) return webOut({ erreur: "Telegram est déjà relié." }, 409);
+    if (!(await cfg("tg_token"))) return webOut({ erreur: "Le robot Telegram n'est pas configuré." }, 409);
+    const code = crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
+    await db.from("claire_cfg").upsert({ k: "tg_pair", v: code + "|" + (Date.now() + 10 * 60000), updated_at: new Date().toISOString() });
+    return webOut({ tg_pair_code: code, expire_dans_secondes: 600 });
+  }
   if (body.op === "google_lien") {   // relier Google à nouveau, avec en plus le droit d'envoyer des e-mails
     const t = crypto.randomUUID().replace(/-/g, "");
     await db.from("claire_cfg").upsert({ k: "google_tok", v: t + "|" + Date.now(), updated_at: new Date().toISOString() });
