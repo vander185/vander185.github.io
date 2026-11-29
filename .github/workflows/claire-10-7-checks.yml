@@ -51,7 +51,7 @@ jobs:
               "OAuth state is consumed before token exchange": 'setCfg("oauth_state", "x|0")' in google and 'grant_type: "authorization_code"' in google,
               "Legacy Google authorization endpoint is disabled": 'path === "/start") return page(' in google and "410" in google,
               "Rate limit prefers Cloudflare client address": 'req.headers.get("cf-connecting-ip")' in plus,
-              "Settings page uses personal app header, not legacy link token": '"x-claire-app"' in page and "link_key" not in page,
+              "Settings page uses personal app header, not legacy link token": "'x-claire-app'" in page and "link_key" not in page,
           }
           for name, ok in checks.items():
               print(("PASS" if ok else "FAIL") + " - " + name)
