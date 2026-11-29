@@ -8,7 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const BASE = Deno.env.get("SUPABASE_URL")! + "/functions/v1/claire-google";
-const SCOPES = "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.events";
+const SCOPES = "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events";
 const TZ = "Europe/Brussels";
 
 async function cfg(k: string) { const { data } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle(); return data?.v ?? null; }
