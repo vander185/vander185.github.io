@@ -332,6 +332,8 @@ Deno.serve(async (req) => {
     if (path === "/callback") {
       const [st, t] = ((await cfg("oauth_state")) || "|0").split("|");
       if (!u.searchParams.get("state") || !same(u.searchParams.get("state")!, st) || Date.now() - +t > 15 * 60000) return page("Ce lien a expiré : recommence depuis l'appli Claire.", 400);
+      // Consomme immédiatement l'état OAuth : il ne peut servir qu'une seule fois, même si Google renvoie une erreur.
+      await setCfg("oauth_state", "x|0");
       if (u.searchParams.get("error")) return page("Autorisation annulée.", 400);
       const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ code: u.searchParams.get("code")!, client_id: (await cfg("client_id"))!, client_secret: (await cfg("client_secret"))!, redirect_uri: BASE + "/callback", grant_type: "authorization_code" }) });
       const j = await r.json(); if (!j.refresh_token) return page("Google n'a pas donné l'accès. Réessaie depuis l'appli Claire.", 400);
