@@ -1,0 +1,48 @@
+name: Claire 10.7 static checks
+
+on:
+  push:
+    branches:
+      - claire-10-7-security-fixes
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "claire/**"
+      - "supabase/functions/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/claire-10-7-checks.yml"
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: deno check supabase/functions/claire-plus/index.ts supabase/functions/claire-google/index.ts
+      - name: Check Claire client JavaScript
+        run: node --check claire/claire.js
+      - name: Check settings-page inline JavaScript
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("claire/reglages.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, flags=re.I | re.S)
+          out = Path("/tmp/claire-inline")
+          out.mkdir(exist_ok=True)
+          for i, script in enumerate(scripts):
+              if script.strip():
+                  (out / f"script-{i}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {sum(bool(s.strip()) for s in scripts)} inline scripts")
+          PY
+          for file in /tmp/claire-inline/*.js; do
+            [ -e "$file" ] || continue
+            node --check "$file"
+          done
