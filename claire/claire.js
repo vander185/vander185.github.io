@@ -545,7 +545,7 @@ ne("#etat").addEventListener("click", function (e) {
   if (!b) return;
   if (b.dataset.go === "key") ne("#key").click();
   else if (b.dataset.go === "reg") location.href = "reglages.html";
-  else if (b.dataset.go === "tg") St("Dans Telegram, ouvre ton robot Claire et envoie-lui ton code personnel. Ensuite rouvre l'appli.", 7e3);
+  else if (b.dataset.go === "tg") location.href = "reglages.html";
   else if (b.dataset.go === "info") St(b.dataset.info, 3500);
   else { Qn = "appels"; cd(); ne(".panel").scrollIntoView({ behavior: "smooth" }); }
 });
