@@ -381,11 +381,13 @@ async function prieresCron() {
     const [h, m] = t[k].split(":").map(Number), a = h * 60 + m - r.avant;
     if (fait.includes(k) || min < a || min > a + 4) continue;
     fait.push(k);
-    await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
+    const marque = await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
+    if (marque.error) throw new Error("marqueur du rappel de prière non sauvegardé");
     const sent = await telegram(`🕌 ${nom} dans ${r.avant} min, à ${t[k]}.\nPrépare-toi pour la prière.`);
     if (!sent.ok) {
       fait = fait.filter((x) => x !== k);
-      await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
+      const rollback = await db.from("claire_cfg").upsert({ k: "priere_envoye", v: JSON.stringify({ jour, l: fait }), updated_at: new Date().toISOString() });
+      if (rollback.error) throw new Error("échec Telegram et rollback du rappel de prière impossible");
       throw new Error(sent.erreur || "rappel de prière Telegram non envoyé");
     }
   }
@@ -514,7 +516,8 @@ async function memoireAuto() {
 async function alertesAgenda() {
   if ((await cfg("alertes_on")) === "0" || !(await cfg("tg_chat")) || !(await cfg("refresh_token"))) return;
   const last = Number((await cfg("alerte_t")) || 0); if (Date.now() - last < 5 * 60000) return;
-  await db.from("claire_cfg").upsert({ k: "alerte_t", v: String(Date.now()), updated_at: new Date().toISOString() });
+  const marque = await db.from("claire_cfg").upsert({ k: "alerte_t", v: String(Date.now()), updated_at: new Date().toISOString() });
+  if (marque.error) throw new Error("marqueur des alertes agenda non sauvegardé");
   const from = new Date(Date.now() + 30 * 60000), to = new Date(Date.now() + 50 * 60000);
   let l: any;
   try { l = await g(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=10&timeMin=${from.toISOString()}&timeMax=${to.toISOString()}`); }
@@ -527,7 +530,8 @@ async function alertesAgenda() {
     const sent = await telegram(`📅 Dans ${min} min (${dit(new Date(e.start.dateTime)).split(" à ")[1]}) : ${e.summary || "rendez-vous"}${lieu}`);
     if (!sent.ok) { await db.from("claire_cfg").delete().eq("k", "alerte_t"); throw new Error(sent.erreur || "alerte agenda Telegram non envoyée"); }
     vus.push(cle);
-    await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
+    const memorise = await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
+    if (memorise.error) throw new Error("alerte envoyée mais marqueur de déduplication non sauvegardé");
   }
 }
 async function sauvegarde(forcer = false) {
@@ -535,16 +539,24 @@ async function sauvegarde(forcer = false) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", hour: "2-digit", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
   const { jour } = brux();
   if (!forcer && (p.weekday !== "Sun" || Number(p.hour) % 24 !== 20 || (await cfg("sauvegarde_last")) === jour)) return { ok: true, envoye: false };
-  if (!forcer) await db.from("claire_cfg").upsert({ k: "sauvegarde_last", v: jour, updated_at: new Date().toISOString() });
+  if (!forcer) {
+    const marque = await db.from("claire_cfg").upsert({ k: "sauvegarde_last", v: jour, updated_at: new Date().toISOString() });
+    if (marque.error) throw new Error("marqueur de sauvegarde non sauvegardé");
+  }
   const [me, co, ap, ra] = await Promise.all([
     db.from("claire_memoire").select("texte,sujet,created_at").order("created_at"),
     db.from("claire_contacts").select("nom,tel,vip,note").order("nom"),
     db.from("claire_appels").select("created_at,nom,tel,motif,message,action,urgence,rdv").order("created_at", { ascending: false }).limit(200),
     db.from("claire_rappels").select("texte,quand").eq("envoye", false).order("quand"),
   ]);
+  const erreurLecture = me.error || co.error || ap.error || ra.error;
+  if (erreurLecture) throw new Error("lecture incomplète des données de sauvegarde : " + erreurLecture.message.slice(0, 120));
   const out = { sauvegarde_du: jour, memoire: me.data || [], contacts: co.data || [], consignes: await consignes(), langue_par_defaut: await langueDefaut(), appels: ap.data || [], rappels_a_venir: ra.data || [] };
   const sent = await tgDocument(`claire-sauvegarde-${jour}.json`, JSON.stringify(out, null, 1), `💾 Sauvegarde de la semaine : ${out.memoire.length} souvenirs, ${out.contacts.length} contacts, ${out.consignes.length} consignes, ${out.appels.length} appels.`);
-  if (!sent.ok && !forcer) await db.from("claire_cfg").delete().eq("k", "sauvegarde_last").eq("v", jour);
+  if (!sent.ok && !forcer) {
+    const rollback = await db.from("claire_cfg").delete().eq("k", "sauvegarde_last").eq("v", jour);
+    if (rollback.error) throw new Error("échec d'envoi et rollback du marqueur de sauvegarde impossible");
+  }
   return sent;
 }
 
@@ -767,27 +779,32 @@ async function cronRappels() {
   const now = new Date(), iso = now.toISOString();
   const retryBefore = new Date(now.getTime() - 15 * 60000).toISOString();
   const staleBefore = new Date(now.getTime() - 10 * 60000).toISOString();
-  const { data } = await db.from("claire_rappels").select("id,texte,quand").eq("envoye", false)
+  const { data, error: lectureErreur } = await db.from("claire_rappels").select("id,texte,quand").eq("envoye", false)
     .lte("quand", iso).or(`attempted_at.is.null,attempted_at.lt.${retryBefore}`).order("quand").limit(10);
+  if (lectureErreur) throw new Error("lecture des rappels impossible : " + lectureErreur.message.slice(0, 120));
   let n = 0;
   for (const r of data || []) {
     // Réservation atomique : deux exécutions cron ne peuvent pas envoyer le même rappel en parallèle.
-    const { data: claim } = await db.from("claire_rappels").update({ processing_at: iso, attempted_at: iso })
+    const { data: claim, error: claimErreur } = await db.from("claire_rappels").update({ processing_at: iso, attempted_at: iso })
       .eq("id", r.id).eq("envoye", false)
       .or(`processing_at.is.null,processing_at.lt.${staleBefore}`).select("id").maybeSingle();
+    if (claimErreur) throw new Error("réservation du rappel impossible : " + claimErreur.message.slice(0, 120));
     if (!claim) continue;
     const late = now.getTime() - Date.parse(r.quand) > 6 * 3600e3;
     if (late) {
-      await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: "trop en retard" }).eq("id", r.id);
+      const termine = await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: "trop en retard" }).eq("id", r.id);
+      if (termine.error) throw new Error("mise à jour du rappel en retard impossible");
       continue;
     }
     const w = await whatsapp(`⏰ *Rappel de Claire*\n${r.texte}`);
     if (w.ok) {
-      await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: null }).eq("id", r.id);
+      const termine = await db.from("claire_rappels").update({ envoye: true, envoye_at: iso, processing_at: null, erreur: null }).eq("id", r.id);
+      if (termine.error) throw new Error("WhatsApp a répondu positivement mais le statut du rappel n'a pas été enregistré");
       n++;
     } else {
       // Un échec temporaire reste en attente ; nouvelle tentative après 15 minutes.
-      await db.from("claire_rappels").update({ processing_at: null, erreur: (w as any).erreur || "envoi impossible" }).eq("id", r.id);
+      const reessai = await db.from("claire_rappels").update({ processing_at: null, erreur: (w as any).erreur || "envoi impossible" }).eq("id", r.id);
+      if (reessai.error) throw new Error("échec WhatsApp et remise en attente du rappel impossible");
     }
   }
   return { ok: true, envoyes: n };
@@ -908,8 +925,12 @@ Deno.serve(async (req) => {
         ["sauvegarde", () => sauvegarde()],
         ["memoire_auto", () => memoireAuto()],
       ] as [string, () => Promise<unknown>][]) {
-        try { taches[nom] = { ok: true, resultat: await run() }; }
-        catch (e) { taches[nom] = { ok: false, erreur: String((e as Error).message).slice(0, 180) }; }
+        try {
+          const resultat = await run();
+          taches[nom] = resultat && typeof resultat === "object" && (resultat as any).ok === false
+            ? { ok: false, resultat, erreur: (resultat as any).erreur || "tâche non terminée" }
+            : { ok: true, resultat };
+        } catch (e) { taches[nom] = { ok: false, erreur: String((e as Error).message).slice(0, 180) }; }
       }
       try { taches.rappels = await cronRappels(); }
       catch (e) { taches.rappels = { ok: false, erreur: String((e as Error).message).slice(0, 180) }; }
