@@ -80,7 +80,7 @@ function eventBounds(e: any): [number, number] | null {
   // Les événements « toute la journée » utilisent des dates locales et une fin exclusive.
   if (e.start?.date && e.end?.date) {
     const instant = (value: string) => {
-      const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
       return m ? zoned(Number(m[1]), Number(m[2]), Number(m[3])).getTime() : NaN;
     };
     const start = instant(e.start.date), end = instant(e.end.date);
