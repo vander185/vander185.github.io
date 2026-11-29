@@ -208,10 +208,10 @@ async function tool(action: string, a: any) {
   if (action === "agenda_add") {
     const s = new Date(a.debut); if (isNaN(+s)) return { erreur: "date de début illisible" };
     const e = new Date(s.getTime() + (a.duree_minutes || 60) * 60000);
-    if (!a.par_telephone && a.confirme !== true) return { confirmation_requise: true, titre: String(a.titre || "Rendez-vous"), debut: dit(s), duree_minutes: a.duree_minutes || 60, lieu: a.lieu || "" };
     // pas de double réservation
     const clash = (await events(s, e)).filter((x: any) => x.start?.dateTime && x.transparency !== "transparent");
     if (clash.length && !a.forcer) return { erreur: `Ce créneau est déjà pris (${clash[0].summary || "rendez-vous"}). Propose un autre créneau avec creneaux_libres.` };
+    if (!a.par_telephone && a.confirme !== true) return { confirmation_requise: true, titre: String(a.titre || "Rendez-vous"), debut: dit(s), duree_minutes: a.duree_minutes || 60, lieu: a.lieu || "" };
     const desc = [a.note, a.tel ? "Tél. : " + telDit(normTel(a.tel)) : "", "Ajouté par Claire"].filter(Boolean).join("\n");
     const ev = await g("https://www.googleapis.com/calendar/v3/calendars/primary/events", { method: "POST", body: JSON.stringify({ summary: a.titre, location: a.lieu || undefined, description: desc, start: { dateTime: s.toISOString(), timeZone: TZ }, end: { dateTime: e.toISOString(), timeZone: TZ }, reminders: { useDefault: true } }) });
     if (a.par_telephone) await whatsapp(`📅 *Nouveau rendez-vous pris par Claire*\n${a.titre}\n${dit(s)} (${a.duree_minutes || 60} min)${a.tel ? "\nTél. : " + telDit(normTel(a.tel)) : ""}${a.note ? "\n" + a.note : ""}`);
