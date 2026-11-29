@@ -97,13 +97,14 @@ async function events(from: Date, to: Date) {
   url.searchParams.set("timeMin", from.toISOString());
   url.searchParams.set("timeMax", to.toISOString());
   const all: any[] = [];
+  let pageToken = "";
   for (let page = 0; page < 5; page++) {
     const pageUrl = new URL(url);
-    if (page > 0) pageUrl.searchParams.set("pageToken", (all as any).nextPageToken);
+    if (pageToken) pageUrl.searchParams.set("pageToken", pageToken);
     const result = await g(pageUrl.toString());
     all.push(...(result.items || []).filter((e: any) => e.status !== "cancelled"));
-    if (!result.nextPageToken) break;
-    (all as any).nextPageToken = result.nextPageToken;
+    pageToken = result.nextPageToken || "";
+    if (!pageToken) break;
   }
   return all;
 }
