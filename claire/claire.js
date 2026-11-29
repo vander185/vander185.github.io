@@ -1357,14 +1357,16 @@ tk.appeler = async function (p) {
 };
 tk.envoyer_whatsapp = async function (p) {
   if (Np()) return "Refusé : le téléphone est verrouillé. Dis à Ahmed de le déverrouiller.";
-  var q = String(p.numero_ou_nom || "").trim(), msg = p.message || "";
-  if (!q) { setTimeout(function () { td("https://wa.me/?text=" + encodeURIComponent(msg)); }, 600); return "WhatsApp est ouvert avec le message prêt : Ahmed choisit le contact puis touche Envoyer."; }
+  var q = String(p.numero_ou_nom || "").trim(), msg = String(p.message || "").trim();
+  if (!msg) return "Erreur : quel message faut-il préparer ?";
+  if (!p.confirme) return "Message WhatsApp à préparer" + (q ? " pour " + q : "") + " : « " + msg + " ». Relis-le à Ahmed et attends son oui avant d'ouvrir WhatsApp.";
+  if (!q) { cxApresAppel(function () { td("https://wa.me/?text=" + encodeURIComponent(msg)); }); return "MESSAGE NON ENVOYÉ : WhatsApp s'ouvre avec le texte prêt. Ahmed choisit le contact, vérifie et touche lui-même Envoyer."; }
   var r = await cxTrouver(q), l = r.liste;
   if (!l.length) return cxPasTrouve(q, r);
   if (l.length > 1) return "Plusieurs contacts correspondent : " + cxListe(l) + ". Demande à Ahmed lequel, puis rappelle cet outil avec le nom complet ou le numéro.";
   var c = l[0], num = cxTel(cxNumPrincipal(c));
-  setTimeout(function () { td("https://wa.me/" + num.replace("+", "") + "?text=" + encodeURIComponent(msg)); }, 600);
-  return "MESSAGE NON ENVOYÉ : WhatsApp est ouvert sur la conversation avec " + c.nom + " et le texte est prêt. Ahmed doit vérifier puis toucher lui-même Envoyer.";
+  cxApresAppel(function () { td("https://wa.me/" + num.replace("+", "") + "?text=" + encodeURIComponent(msg)); });
+  return "MESSAGE NON ENVOYÉ : WhatsApp s'ouvre sur la conversation avec " + c.nom + " et le texte est prêt. Ahmed doit vérifier puis toucher lui-même Envoyer.";
 };
 
 /* ---------- Claire+ : préparer les réponses reçues et les SMS, mode voiture ---------- */
