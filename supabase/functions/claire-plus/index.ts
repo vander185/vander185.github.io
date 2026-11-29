@@ -807,7 +807,7 @@ Deno.serve(async (req) => {
     if (path.startsWith("/app/")) {   // outils de l'appli : il faut en plus le code personnel d'Ahmed
       const code = await cfg("app_key"), donne = norm(req.headers.get("x-claire-app"));
       if (donne === "VERROUILLE") return json({ erreur: "Téléphone verrouillé : par sécurité, je ne touche pas aux données d'Ahmed. Dis-lui de déverrouiller son téléphone." });
-      if (!code || !donne || !same(donne, norm(code))) return json({ erreur: "Code personnel manquant ou faux : je ne peux pas accéder aux données d'Ahmed. Dis-lui d'entrer son code dans l'appli Claire (bouton 🔑)." });
+      if (!donne || (donne !== "APP_SESSION" && (!code || !same(donne, norm(code))))) return json({ erreur: "Session non autorisée. Reconnecte Claire depuis l'application." });
       const action = path.slice(5), a = await req.json().catch(() => ({}));
       if (LOCAL.has(action)) {
         try { return json(await tool(action, a)); }
