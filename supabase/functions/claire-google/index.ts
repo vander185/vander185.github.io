@@ -362,7 +362,8 @@ Deno.serve(async (req) => {
     if (path === "/start") return page("Cette ancienne adresse n’est plus active. Ouvre les réglages de Claire pour relier Google en toute sécurité.", 410);
     if (path === "/callback") {
       const [st, t] = ((await cfg("oauth_state")) || "|0").split("|");
-      if (!u.searchParams.get("state") || !same(u.searchParams.get("state")!, st) || Date.now() - +t > 15 * 60000) return page("Ce lien a expiré : recommence depuis l'appli Claire.", 400);
+      const issuedAt = Number(t), age = Date.now() - issuedAt;
+      if (!u.searchParams.get("state") || !same(u.searchParams.get("state")!, st) || !Number.isFinite(issuedAt) || issuedAt <= 0 || age < 0 || age > 15 * 60000) return page("Ce lien a expiré : recommence depuis l'appli Claire.", 400);
       // Consomme immédiatement l'état OAuth : il ne peut servir qu'une seule fois, même si Google renvoie une erreur.
       await setCfg("oauth_state", "x|0");
       if (u.searchParams.get("error")) return page("Autorisation annulée.", 400);
