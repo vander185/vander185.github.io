@@ -219,7 +219,8 @@ async function tgDiscuter(texte: string, chat: string, vocal = false) {
     msg += texte;
     const rep = await claireTexte(msg);
     clearInterval(iv);
-    await telegram(vocal ? `🎙️ « ${texte.slice(0, 300)} »\n\n${rep}` : rep, chat);
+    const sent = await telegram(vocal ? `🎙️ « ${texte.slice(0, 300)} »\n\n${rep}` : rep, chat);
+    if (!sent.ok) throw new Error(sent.erreur || "réponse Telegram non envoyée");
     if (vocal) { const mp3 = await parler(rep).catch(() => null); if (mp3) await tgVoix(chat, mp3); }
     h.l.push({ a: texte.slice(0, 500), c: rep.slice(0, 800) }); h.l = h.l.slice(-6); h.t = Date.now();
     await db.from("claire_cfg").upsert({ k: "tg_hist", v: JSON.stringify(h), updated_at: new Date().toISOString() });
@@ -270,7 +271,7 @@ async function tgWebhook(req: Request) {
     .upsert({ update_id: updateId, payload: u, status: "queued" }, { onConflict: "update_id", ignoreDuplicates: true });
   if (insertError) return json({ ok: false, erreur: "file Telegram indisponible" }, 503);
 
-  const staleBefore = new Date(Date.now() - 2 * 60000).toISOString();
+  const staleBefore = new Date(Date.now() - 10 * 60000).toISOString();
   const { data: claim, error: claimError } = await db.from("claire_telegram_updates")
     .update({ status: "processing", locked_at: new Date().toISOString(), last_error: null })
     .eq("update_id", updateId)
