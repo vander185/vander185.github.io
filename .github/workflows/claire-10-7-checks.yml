@@ -45,7 +45,7 @@ jobs:
               "Conversation token flow fails closed": "return Promise.resolve(null)" in client,
               "ElevenLabs app authentication is enabled before token issue": "authAgent(key, true)" in plus and "if (!await authAgent(key, true)" in plus,
               "Telegram webhook validates its secret token": "x-telegram-bot-api-secret-token" in plus,
-              "Telegram webhook persists updates before acknowledging and retries failures": "claire_telegram_updates" in plus and "ignoreDuplicates: true" in plus and "status: \"queued\"" in plus and "status: \"processed\"" in plus and "return json({ ok: false, erreur: \"traitement Telegram temporairement impossible\" }, 503)" in plus,
+              "Telegram webhook persists updates before acknowledging and retries failures": "claire_telegram_updates" in plus and "ignoreDuplicates: true" in plus and "status: \"queued\"" in plus and "status: \"processed\"" in plus and "10 * 60000" in plus and "if (!sent.ok) throw new Error" in plus and "return json({ ok: false, erreur: \"traitement Telegram temporairement impossible\" }, 503)" in plus,
               "Post-call webhook validates its dedicated secret": 'req.headers.get("x-claire-hook")' in plus,
               "Email confirmation binds content and expires": "payload_hash:" in plus and "expires_at:" in plus,
               "Reply message-id strips header control characters": '.replace(/[\\r\\n\\x00-\\x1f\\x7f]/g, "")' in plus,
