@@ -263,7 +263,11 @@ async function tgWebhook(req: Request) {
     if (error || existing?.status !== "processed") return json({ ok: false, erreur: "message déjà en cours de traitement" }, 503);
     return json({ ok: true, duplicate: true });
   }
-  await db.from("claire_telegram_updates").update({ attempts: Number(claim.attempts || 0) + 1 }).eq("update_id", updateId).eq("status", "processing");
+  const { error: attemptsError } = await db.from("claire_telegram_updates").update({ attempts: Number(claim.attempts || 0) + 1 }).eq("update_id", updateId).eq("status", "processing");
+  if (attemptsError) {
+    await db.from("claire_telegram_updates").update({ status: "queued", locked_at: null, last_error: "compteur de tentatives non sauvegardé" }).eq("update_id", updateId).eq("status", "processing");
+    return json({ ok: false, erreur: "compteur de tentatives indisponible" }, 503);
+  }
   try {
     await traiterTelegramUpdate(u);
     const { error } = await db.from("claire_telegram_updates")
@@ -481,11 +485,14 @@ async function memoriser(d: any): Promise<number> {
   const r = d.analysis?.data_collection_results?.a_retenir; const val = String((r && typeof r === "object" ? r.value : r) ?? "").trim();
   if (!val || /^(rien|aucun|aucune|none|null|n\/a|-)\b/i.test(val)) return 0;
   const faits = val.split(/\n|;|•/).map((x) => x.replace(/^[\s\-–*\d.)]+/, "").trim()).filter((x) => x.length > 8 && !/^(rien|aucun)/i.test(x)).slice(0, 6);
-  const { data: ex } = await db.from("claire_memoire").select("texte").order("created_at", { ascending: false }).limit(300);
+  const { data: ex, error: lectureErreur } = await db.from("claire_memoire").select("texte").order("created_at", { ascending: false }).limit(300);
+  if (lectureErreur) throw new Error("lecture mémoire impossible : " + lectureErreur.message.slice(0, 120));
   const deja = (ex || []).map((x) => x.texte as string); let n = 0;
   for (const f of faits) {
     if (deja.some((t) => proche(t, f))) continue;
-    await db.from("claire_memoire").insert({ texte: f.slice(0, 500), sujet: "auto" }); deja.push(f); n++;
+    const { error } = await db.from("claire_memoire").insert({ texte: f.slice(0, 500), sujet: "auto" });
+    if (error) throw new Error("enregistrement mémoire impossible : " + error.message.slice(0, 120));
+    deja.push(f); n++;
   }
   return n;
 }
