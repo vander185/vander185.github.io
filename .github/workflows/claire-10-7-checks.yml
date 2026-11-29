@@ -43,6 +43,15 @@ jobs:
               "Browser client does not query Claire tables directly": "rest/v1" not in client,
               "Telegram pairing requires an exact code match": "norm(texte) === code" in plus,
               "Conversation token flow fails closed": "return Promise.resolve(null)" in client,
+              "ElevenLabs app authentication is enabled before token issue": "authAgent(key, true)" in plus and "if (!await authAgent(key, true)" in plus,
+              "Telegram webhook validates its secret token": "x-telegram-bot-api-secret-token" in plus,
+              "Post-call webhook validates its dedicated secret": 'req.headers.get("x-claire-hook")' in plus,
+              "Email confirmation binds content and expires": '"payload_hash"' in plus and '"expires_at"' in plus,
+              "Email confirmation is consumed atomically before sending": 'update({ consumed_at:' in plus and '.is("consumed_at", null)' in plus,
+              "OAuth state is consumed before token exchange": 'setCfg("oauth_state", "x|0")' in google and 'grant_type: "authorization_code"' in google,
+              "Legacy Google authorization endpoint is disabled": 'path === "/start") return page(' in google and "410" in google,
+              "Rate limit prefers Cloudflare client address": 'req.headers.get("cf-connecting-ip")' in plus,
+              "Settings page uses personal app header, not legacy link token": '"x-claire-app"' in page and "link_key" not in page,
           }
           for name, ok in checks.items():
               print(("PASS" if ok else "FAIL") + " - " + name)
