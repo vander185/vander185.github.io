@@ -22,6 +22,31 @@ const CAL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 async function cfg(k: string) { const { data } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle(); return data?.v ?? null; }
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 function same(a: string, b: string) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+async function appSessionToken() {
+  const secret = await cfg("app_key");
+  if (!secret) return "";
+  const issued = Date.now(), expires = issued + 5 * 60000, nonce = crypto.randomUUID();
+  const payload = `${issued}.${expires}.${nonce}`;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+  const sig = btoa(String.fromCharCode(...signature)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return payload + "." + sig;
+}
+async function appSessionValide(token: string) {
+  const parts = token.split(".");
+  if (parts.length !== 4) return false;
+  const [issuedText, expiresText, nonce, signature] = parts;
+  const issued = Number(issuedText), expires = Number(expiresText), now = Date.now();
+  if (!Number.isSafeInteger(issued) || !Number.isSafeInteger(expires) || !/^[0-9a-f-]{36}$/i.test(nonce) || expires - issued !== 5 * 60000 || issued > now || expires <= now || now - issued > 5 * 60000) return false;
+  const secret = await cfg("app_key");
+  if (!secret) return false;
+  const payload = `${issued}.${expires}.${nonce}`;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const expected = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+  const sig = btoa(String.fromCharCode(...expected)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return same(signature, sig);
+}
+
 
 /* ---------- heure de Bruxelles, pour parler naturellement ---------- */
 const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -107,7 +132,8 @@ const AGENT_APP = "agent_4001m84p4jzxf819h92knvddbfqc";
 const nettoie = (t: string) => String(t || "").replace(/\[[^\]]{1,30}\]\s*/g, "").trim();
 /** une conversation texte avec l'agent Claire de l'appli ; renvoie ses réponses */
 async function claireTexte(msg: string): Promise<string> {
-  const cle = "APP_SESSION"; // la clé personnelle ne quitte jamais le serveur ; les webhooks restent protégés par x-claire-key
+  const cle = await appSessionToken(); // jeton HMAC éphémère, lié au code personnel et valable cinq minutes
+  if (!cle) return "⚠️ Session sécurisée indisponible : reconnecte Claire depuis l'application.";
   const prenom = (await voixChoisie().catch(() => ({ prenom: "Claire" }))).prenom;
   const pref = await consignesTexte().catch(() => "aucune");
   const signee = await urlSignee().catch(() => "");
@@ -463,7 +489,8 @@ async function jetonAppli() {
     fetch(`${EL}/convai/conversation/token?agent_id=${AGENT_APP}`, { headers: { "xi-api-key": key } }).then((r) => r.ok ? r.json() : {}).catch(() => ({})),
     urlSignee().catch(() => ""),
   ]);
-  return { token: (a as any).token || "", signed_url: b };
+  const session_token = await appSessionToken();
+  return { token: (a as any).token || "", signed_url: b, session_token };
 }
 
 /* ---------- mémoire automatique : à la fin de chaque conversation, ce qui mérite d'être retenu ---------- */
@@ -976,7 +1003,7 @@ Deno.serve(async (req) => {
     if (path.startsWith("/app/")) {   // outils de l'appli : il faut en plus le code personnel d'Ahmed
       const code = await cfg("app_key"), donne = norm(req.headers.get("x-claire-app"));
       if (donne === "VERROUILLE") return json({ erreur: "Téléphone verrouillé : par sécurité, je ne touche pas aux données d'Ahmed. Dis-lui de déverrouiller son téléphone." });
-      if (!donne || (donne !== "APP_SESSION" && (!code || !same(donne, norm(code))))) return json({ erreur: "Session non autorisée. Reconnecte Claire depuis l'application." });
+      if (!donne || !await appSessionValide(donne)) return json({ erreur: "Session expirée ou non autorisée. Reconnecte Claire depuis l'application." }, 401);
       const action = path.slice(5), a = await req.json().catch(() => ({}));
       if (LOCAL.has(action)) {
         try { return json(await tool(action, a)); }
