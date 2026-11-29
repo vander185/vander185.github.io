@@ -225,13 +225,9 @@ async function tgDiscuter(texte: string, chat: string, vocal = false) {
     await db.from("claire_cfg").upsert({ k: "tg_hist", v: JSON.stringify(h), updated_at: new Date().toISOString() });
   } finally { clearInterval(iv); }
 }
-async function tgWebhook(req: Request) {
-  const sec = await cfg("tg_secret");
-  if (!sec || !same(req.headers.get("x-telegram-bot-api-secret-token") || "", sec)) return json({ ok: false }, 401);
-  const u = await req.json().catch(() => ({}));
-  const m = u.message; if (!m || m.chat?.type !== "private") return json({ ok: true });
-  const last = Number((await cfg("tg_last")) || 0); if (u.update_id && u.update_id <= last) return json({ ok: true });
-  await db.from("claire_cfg").upsert({ k: "tg_last", v: String(u.update_id || 0), updated_at: new Date().toISOString() });
+async function traiterTelegramUpdate(u: any) {
+  const m = u.message;
+  if (!m || m.chat?.type !== "private") return;
   const chat = String(m.chat.id), lie = await cfg("tg_chat"), texte = String(m.text || m.caption || "").trim();
   if (!lie || chat !== lie) {
     const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
@@ -241,19 +237,66 @@ async function tgWebhook(req: Request) {
       await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, message_id: m.message_id }) }).catch(() => {});
       await telegram("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", chat);
     } else await telegram(lie ? "🔒 Ce robot est privé." : "🔒 Code incorrect ou expiré. Génère un nouveau code dans Réglages > Telegram.", chat);
-    return json({ ok: true });
+    return;
   }
-  if (/^\/(start|aide|help)\b/i.test(texte)) { await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\n\n/nouveau : repartir de zéro.", chat); return json({ ok: true }); }
-  if (/^\/nouveau\b/i.test(texte)) { await db.from("claire_cfg").delete().eq("k", "tg_hist"); await telegram("🆕 C'est noté, on repart de zéro.", chat); return json({ ok: true }); }
+  if (/^\\/(start|aide|help)\\b/i.test(texte)) {
+    await telegram("👋 Écris-moi ce que tu veux, comme dans l'appli : « Qu'est-ce que j'ai demain ? », « Rappelle-moi d'appeler Karim à 17h », « J'ai des nouveaux e-mails ? »…\\n\\n/nouveau : repartir de zéro.", chat);
+    return;
+  }
+  if (/^\\/nouveau\\b/i.test(texte)) {
+    await db.from("claire_cfg").delete().eq("k", "tg_hist");
+    await telegram("🆕 C'est noté, on repart de zéro.", chat);
+    return;
+  }
   if (!texte && (m.voice || m.audio || m.video_note)) {
-    const v = tgVocal(m, chat).catch(async (e) => { await telegram("⚠️ Problème avec le vocal : " + String((e as Error).message).slice(0, 120), chat); });
-    try { EdgeRuntime.waitUntil(v); } catch { await v; }
-    return json({ ok: true });
+    await tgVocal(m, chat);
+    return;
   }
-  if (!texte) { await telegram(m.photo || m.document ? "📷 Pour lire une photo ou un document, ouvre l'appli Claire et touche le trombone 📎 : je le lis et je te l'explique." : "Écris-moi en texte ou envoie un vocal 🙂", chat); return json({ ok: true }); }
-  const travail = tgDiscuter(texte, chat).catch(async (e) => { await telegram("⚠️ Problème : " + String((e as Error).message).slice(0, 150), chat); });
-  try { EdgeRuntime.waitUntil(travail); } catch { await travail; }
-  return json({ ok: true });
+  if (!texte) {
+    await telegram(m.photo || m.document ? "📷 Pour lire une photo ou un document, ouvre l'appli Claire et touche le trombone 📎 : je le lis et je te l'explique." : "Écris-moi en texte ou envoie un vocal 🙂", chat);
+    return;
+  }
+  await tgDiscuter(texte, chat);
+}
+async function tgWebhook(req: Request) {
+  const sec = await cfg("tg_secret");
+  if (!sec || !same(req.headers.get("x-telegram-bot-api-secret-token") || "", sec)) return json({ ok: false }, 401);
+  const u = await req.json().catch(() => null);
+  const updateId = Number(u?.update_id);
+  if (!u || !Number.isSafeInteger(updateId) || updateId <= 0) return json({ ok: false, erreur: "mise à jour invalide" }, 400);
+
+  // Inbox durable : Telegram n'obtient le succès qu'après traitement et accusé en base.
+  const { error: insertError } = await db.from("claire_telegram_updates")
+    .upsert({ update_id: updateId, payload: u, status: "queued" }, { onConflict: "update_id", ignoreDuplicates: true });
+  if (insertError) return json({ ok: false, erreur: "file Telegram indisponible" }, 503);
+
+  const staleBefore = new Date(Date.now() - 2 * 60000).toISOString();
+  const { data: claim, error: claimError } = await db.from("claire_telegram_updates")
+    .update({ status: "processing", locked_at: new Date().toISOString(), last_error: null })
+    .eq("update_id", updateId)
+    .or(`status.eq.queued,and(status.eq.processing,locked_at.lt.${staleBefore})`)
+    .select("attempts").maybeSingle();
+  if (claimError) return json({ ok: false, erreur: "impossible de réserver le message" }, 503);
+  if (!claim) {
+    const { data: existing, error } = await db.from("claire_telegram_updates").select("status").eq("update_id", updateId).maybeSingle();
+    if (error || existing?.status !== "processed") return json({ ok: false, erreur: "message déjà en cours de traitement" }, 503);
+    return json({ ok: true, duplicate: true });
+  }
+  await db.from("claire_telegram_updates").update({ attempts: Number(claim.attempts || 0) + 1 }).eq("update_id", updateId).eq("status", "processing");
+  try {
+    await traiterTelegramUpdate(u);
+    const { error } = await db.from("claire_telegram_updates")
+      .update({ status: "processed", processed_at: new Date().toISOString(), locked_at: null, last_error: null })
+      .eq("update_id", updateId).eq("status", "processing");
+    if (error) return json({ ok: false, erreur: "message traité mais accusé non enregistré" }, 503);
+    return json({ ok: true });
+  } catch (e) {
+    const reason = String((e as Error).message || e).slice(0, 300);
+    await db.from("claire_telegram_updates")
+      .update({ status: "queued", locked_at: null, last_error: reason })
+      .eq("update_id", updateId).eq("status", "processing");
+    return json({ ok: false, erreur: "traitement Telegram temporairement impossible" }, 503);
+  }
 }
 async function tgInstaller() {
   const tk = await cfg("tg_token"); if (!tk) return { ok: false, erreur: "pas de token" };
