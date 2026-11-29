@@ -584,12 +584,14 @@ async function tool(action: string, a: any) {
       patch.start = { dateTime: s.toISOString(), timeZone: TZ }; patch.end = { dateTime: e.toISOString(), timeZone: TZ };
     }
     if (!Object.keys(patch).length) return { erreur: "rien à modifier" };
+    if (a.confirme !== true) return { confirmation_requise: true, rendez_vous: ev.summary || "Rendez-vous", avant: quandDit(ev), changements: { titre: patch.summary, lieu: patch.location, debut: patch.start?.dateTime, fin: patch.end?.dateTime } };
     const up = await g(`${CAL}/${encodeURIComponent(a.id)}`, { method: "PATCH", body: JSON.stringify(patch) });
     return { ok: true, titre: up.summary, quand: quandDit(up), avant: quandDit(ev) };
   }
   if (action === "agenda_annuler") {
     if (!a.id) return { erreur: "id du rendez-vous manquant : utilise d'abord agenda_chercher." };
     const ev = await g(`${CAL}/${encodeURIComponent(a.id)}`);
+    if (a.confirme !== true) return { confirmation_requise: true, rendez_vous: ev.summary || "Rendez-vous", quand: quandDit(ev) };
     await g(`${CAL}/${encodeURIComponent(a.id)}`, { method: "DELETE" });
     return { ok: true, annule: ev.summary || "rendez-vous", etait: quandDit(ev) };
   }
@@ -612,6 +614,9 @@ async function tool(action: string, a: any) {
     return { nombre: data?.length || 0, rappels: (data || []).map((r) => ({ id: r.id, texte: r.texte, quand: dit(new Date(r.quand)) })) };
   }
   if (action === "rappel_whatsapp_annuler") {
+    const { data: rappel } = await db.from("claire_rappels").select("id,texte,quand").eq("id", Number(a.id)).eq("envoye", false).maybeSingle();
+    if (!rappel) return { erreur: "rappel introuvable ou déjà envoyé" };
+    if (a.confirme !== true) return { confirmation_requise: true, rappel: rappel.texte, quand: dit(new Date(rappel.quand)) };
     const { data } = await db.from("claire_rappels").delete().eq("id", Number(a.id)).eq("envoye", false).select("texte");
     return data?.length ? { ok: true, annule: data[0].texte } : { erreur: "rappel introuvable ou déjà envoyé" };
   }
@@ -633,7 +638,34 @@ async function tool(action: string, a: any) {
     if (a.ajouter || a.retirer !== undefined) await db.from("claire_cfg").upsert({ k: "consignes", v: JSON.stringify(l), updated_at: now });
     return { ok: true, fait: fait || "liste", langue_par_defaut: await langueDefaut(), consignes: l, note: "Ces consignes s'appliquent dès maintenant et à chaque nouvelle conversation (appli et Telegram)." };
   }
-  if (action === "email_envoyer") {   // envoie un e-mail depuis le Gmail d'Ahmed (après sa confirmation)
+  if (action === "email_envoyer") {   // envoi en deux temps avec défi à usage unique côté serveur
+    const a2 = String(a.a || "").trim(), suj = String(a.sujet || "").trim(), txt = String(a.texte || "").trim();
+    if (!txt || txt.length > 12000) return { erreur: "texte de l'e-mail manquant ou trop long" };
+    let to = a2, subject = suj, extra = "", threadId: string | undefined;
+    if (a.repondre_a_id) {
+      const o = await g(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(a.repondre_a_id)}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Message-ID&metadataHeaders=Reply-To`);
+      const H = (n: string) => (o.payload?.headers || []).find((h: any) => h.name.toLowerCase() === n)?.value || "";
+      to = to || H("reply-to") || H("from"); subject = subject || (/^re\s*:/i.test(H("subject")) ? H("subject") : "Re: " + H("subject"));
+      const mid = H("message-id"); if (mid) extra = `In-Reply-To: ${mid}\r\nReferences: ${mid}\r\n`; threadId = o.threadId;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { erreur: "adresse e-mail du destinataire manquante ou invalide (cherche-la avec chercher_contact ou demande-la)" };
+    const payload = JSON.stringify({ to: to.toLowerCase(), subject: subject || "(sans objet)", text: txt, reply: a.repondre_a_id || "" });
+    const digestBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+    const digest = Array.from(new Uint8Array(digestBytes)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const confirmationId = String(a.confirmation_id || "").trim();
+    if (a.confirme !== true || !confirmationId) {
+      const id = crypto.randomUUID();
+      const expires = new Date(Date.now() + 5 * 60000).toISOString();
+      const { error } = await db.from("claire_confirmations").insert({ id, action: "email_envoyer", payload_hash: digest, expires_at: expires });
+      if (error) return { erreur: "Impossible de préparer la confirmation. Aucun e-mail n'a été envoyé." };
+      return { confirmation_requise: true, confirmation_id: id, expire_dans_secondes: 300, destinataire: to, sujet: subject || "(sans objet)", texte: txt };
+    }
+    const { data: confirmation } = await db.from("claire_confirmations").select("id").eq("id", confirmationId).eq("action", "email_envoyer").eq("payload_hash", digest).is("consumed_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
+    if (!confirmation) return { erreur: "Confirmation expirée, déjà utilisée ou contenu modifié. Prépare à nouveau le message et redemande le oui d'Ahmed." };
+    const { data: consumed } = await db.from("claire_confirmations").update({ consumed_at: new Date().toISOString() }).eq("id", confirmationId).is("consumed_at", null).select("id").maybeSingle();
+    if (!consumed) return { erreur: "Cette confirmation a déjà été utilisée. Aucun nouvel envoi n'a été effectué." };
+    const b64 = (x: string) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
+    const raw = `To: ${to}\r\nSubject: =?UTF-8?B?${b64(subject || "(sans objet)")}?=\r\n${extra}MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64(txt).replace(/.{76}/g, "  if (action === "email_envoyer") {   // envoie un e-mail depuis le Gmail d'Ahmed (après sa confirmation)
     if (a.confirme !== true) return { erreur: "Envoi bloqué : il faut une confirmation explicite d'Ahmed après relecture du destinataire, de l'objet et du texte." };
     const a2 = String(a.a || "").trim(), suj = String(a.sujet || "").trim(), txt = String(a.texte || "").trim();
     if (!txt) return { erreur: "texte de l'e-mail manquant" };
@@ -647,6 +679,12 @@ async function tool(action: string, a: any) {
     if (!/@/.test(to)) return { erreur: "adresse e-mail du destinataire manquante ou invalide (cherche-la avec chercher_contact ou demande-la)" };
     const b64 = (x: string) => btoa(String.fromCharCode(...new TextEncoder().encode(x)));
     const raw = `To: ${to}\r\nSubject: =?UTF-8?B?${b64(subject || "(sans objet)")}?=\r\n${extra}MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${b64(txt).replace(/.{76}/g, "$&\r\n")}`;
+    const envoi = () => g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), threadId }) });
+    try {
+      let r; try { r = await envoi(); } catch (e) { if (!/google_403/.test(String((e as Error).message))) throw e; cached = null; r = await envoi(); }
+      return { ok: true, envoye_a: to, sujet: subject, id: r.id };
+    } catch (e) { const m = String((e as Error).message); return { erreur: /403|insufficient|scope/i.test(m) ? "Claire n'a pas encore le droit d'envoyer des e-mails : Ahmed doit relier Google une nouvelle fois (Réglages > Relier Google) et accepter l'envoi d'e-mails." : "Gmail a refusé : " + m.slice(0, 140) }; }
+  }\r\n")}`;
     const envoi = () => g("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw: b64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), threadId }) });
     try {
       let r; try { r = await envoi(); } catch (e) { if (!/google_403/.test(String((e as Error).message))) throw e; cached = null; r = await envoi(); }
