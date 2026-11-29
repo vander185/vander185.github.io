@@ -335,6 +335,10 @@ async function tgBriefing(forcer = false) {
     await db.from("claire_cfg").upsert({ k: "tg_brief_last", v: jour, updated_at: new Date().toISOString() });
   }
   const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/tool/briefing", { method: "POST", headers: { "x-claire-key": (await cfg("tool_key"))!, "content-type": "application/json" }, body: "{}" });
+  if (!r.ok) {
+    if (!forcer) await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+    throw new Error("données du briefing indisponibles (" + r.status + ")");
+  }
   const b = await r.json().catch(() => ({}));
   const L = [`☀️ Bonjour Ahmed ! Ton briefing du ${b.date || "jour"}`];
   if (b.meteo) L.push(`\n🌤 Météo Bruxelles : ${b.meteo.ciel}, ${b.meteo.min}° à ${b.meteo.max}°${b.meteo.pluie_pourcent >= 30 ? `, pluie ${b.meteo.pluie_pourcent} % ☔` : ""}`);
@@ -529,17 +533,19 @@ async function alertesAgenda() {
   const last = Number((await cfg("alerte_t")) || 0); if (Date.now() - last < 5 * 60000) return;
   await db.from("claire_cfg").upsert({ k: "alerte_t", v: String(Date.now()), updated_at: new Date().toISOString() });
   const from = new Date(Date.now() + 30 * 60000), to = new Date(Date.now() + 50 * 60000);
-  const l = await g(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=10&timeMin=${from.toISOString()}&timeMax=${to.toISOString()}`);
+  let l: any;
+  try { l = await g(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=10&timeMin=${from.toISOString()}&timeMax=${to.toISOString()}`); }
+  catch (e) { await db.from("claire_cfg").delete().eq("k", "alerte_t"); throw e; }
   let vus: string[] = []; try { vus = JSON.parse((await cfg("alerte_vus")) || "[]"); } catch { /* */ }
   for (const e of (l.items || []).filter((x: any) => x.status !== "cancelled" && x.start?.dateTime)) {
     const cle = e.id + "@" + e.start.dateTime; if (vus.includes(cle)) continue;
     const min = Math.round((Date.parse(e.start.dateTime) - Date.now()) / 60000);
     const lieu = e.location ? `\n📍 ${e.location}\n🧭 Itinéraire : https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.location)}` : "";
     const sent = await telegram(`📅 Dans ${min} min (${dit(new Date(e.start.dateTime)).split(" à ")[1]}) : ${e.summary || "rendez-vous"}${lieu}`);
-    if (!sent.ok) throw new Error(sent.erreur || "alerte agenda Telegram non envoyée");
+    if (!sent.ok) { await db.from("claire_cfg").delete().eq("k", "alerte_t"); throw new Error(sent.erreur || "alerte agenda Telegram non envoyée"); }
     vus.push(cle);
+    await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
   }
-  await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
 }
 async function sauvegarde(forcer = false) {
   if (!(await cfg("tg_chat"))) return { ok: false, erreur: "Telegram non relié" };
