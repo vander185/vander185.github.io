@@ -14,3 +14,8 @@ create index if not exists claire_confirmations_expiry_idx on public.claire_conf
 alter table public.claire_confirmations enable row level security;
 revoke all privileges on table public.claire_confirmations from anon, authenticated;
 grant all privileges on table public.claire_confirmations to service_role;
+create policy claire_confirmations_deny_client_access
+  on public.claire_confirmations
+  for all to anon, authenticated
+  using (false)
+  with check (false);
