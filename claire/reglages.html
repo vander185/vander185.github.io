@@ -171,14 +171,11 @@ h2{letter-spacing:.01em}
 </div>
 <script>
 'use strict';
-const API = 'https://vmhznuivhwwfphmypsic.supabase.co/functions/v1/claire-google/reglages';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const JOURS = [[1, 'Lundi'], [2, 'Mardi'], [3, 'Mercredi'], [4, 'Jeudi'], [5, 'Vendredi'], [6, 'Samedi'], [0, 'Dimanche']];
-let L = '', CODE = '';
-try { const h = new URLSearchParams(location.hash.slice(1)).get('l'); if (h) { localStorage.setItem('claire_reglages', h); history.replaceState(null, '', location.pathname); } L = localStorage.getItem('claire_reglages') || ''; } catch (e) { L = new URLSearchParams(location.hash.slice(1)).get('l') || ''; }
-// sans lien personnel : le code personnel entré dans l'appli Claire suffit
-try { CODE = JSON.parse(localStorage.getItem('claire_cle') || '""') || ''; } catch (e) {}
+let CODE = '';
+try { localStorage.removeItem('claire_reglages'); CODE = JSON.parse(localStorage.getItem('claire_cle') || '""') || ''; } catch (e) {}
 const API2 = 'https://vmhznuivhwwfphmypsic.supabase.co/functions/v1/claire-plus/web/reglages';
 const telVu = t => { t = String(t || '').replace(/[^\d+]/g, ''); if (t.startsWith('+32')) t = '0' + t.slice(3); return t.replace(/^(04\d\d)(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4').replace(/^(0[2-9])(\d{3})(\d\d)(\d\d)$/, '$1 $2 $3 $4'); };
 const rien = a => !a || /^(rien|aucune?|non|-)\.?$/i.test(String(a).trim());
@@ -186,8 +183,8 @@ function toast(t, ms = 2800) { const e = $('#toast'); e.textContent = t; e.style
 async function call(op, data = {}, btn) {
   if (btn) btn.disabled = true;
   try {
-    const r = L ? await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ l: L, op, ...data }) })
-      : await fetch(API2, { method: 'POST', headers: { 'content-type': 'application/json', 'x-claire-app': CODE }, body: JSON.stringify({ op, ...data }) });
+    if (!CODE) { $('#app').hidden = true; $('#lock').hidden = false; toast('Entre d’abord ton code personnel dans l’application Claire.'); return; }
+    const r = await fetch(API2, { method: 'POST', headers: { 'content-type': 'application/json', 'x-claire-app': CODE }, body: JSON.stringify({ op, ...data }) });
     const j = await r.json();
     if (r.status === 403 || r.status === 429) { try { localStorage.removeItem('claire_reglages_cache'); } catch (e) {} $('#app').hidden = true; $('#lock').hidden = false; if (L) try { localStorage.removeItem('claire_reglages'); } catch (e) {} if (j.erreur) toast(j.erreur, 5000); return; }
     if (j.msg) toast(j.msg, j.msg.startsWith('⚠️') ? 6000 : 2800);
