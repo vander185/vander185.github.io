@@ -134,7 +134,7 @@ async function claireTexte(msg: string): Promise<string> {
   if (!signee) return "⚠️ Connexion sécurisée indisponible : vérifie la clé ElevenLabs dans les réglages. Aucun accès public de secours n'est utilisé.";
   return await new Promise((resolve) => {
     const reps: string[] = []; let envoye = false, fini = false, outil = 0;
-    let t: number | undefined;
+    let t: ReturnType<typeof setTimeout> | undefined;
     const ws = new WebSocket(signee);
     const fin = (pourquoi = "") => { if (fini) return; fini = true; clearTimeout(t); clearTimeout(max); try { ws.close(); } catch { /* */ } resolve(reps.join("\n\n") || (pourquoi ? "⚠️ " + pourquoi : "🤔 Claire n'a pas répondu, réessaie.")); };
     const max = setTimeout(() => fin("Claire met trop de temps à répondre, réessaie."), 100000);
