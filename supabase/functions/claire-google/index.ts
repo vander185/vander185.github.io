@@ -388,8 +388,17 @@ Deno.serve(async (req) => {
       const mins = l.h * 60 + l.mi - (bh * 60 + bm);
       if (mins < 0 || mins > 40 || (await cfg("briefing_last")) === today) return json({ ok: true, envoye: false });
       await setCfg("briefing_last", today);
-      const w = await whatsapp(briefingTexte(await briefingData()));
-      return json({ ...w, envoye: !!w.ok });
+      try {
+        const w = await whatsapp(briefingTexte(await briefingData()));
+        if (!w.ok) {
+          await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+          return json({ ...w, envoye: false }, 503);
+        }
+        return json({ ...w, envoye: true });
+      } catch (e) {
+        await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+        throw e;
+      }
     }
     if (path.startsWith("/tool/") && req.method === "POST") {
       const key = await cfg("tool_key");
