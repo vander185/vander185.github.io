@@ -839,7 +839,8 @@ Deno.serve(async (req) => {
     if (path === "/hook/fin") return await hookFin(req);
     if (path === "/google/start") {   // page d'autorisation Google (lecture + envoi d'e-mails, agenda) ; le retour se fait chez claire-google
       const [tok, t0] = ((await cfg("google_tok")) || "|0").split("|"), donne = new URL(req.url).searchParams.get("t") || "";
-      if (!tok || !same(donne, tok) || Date.now() - Number(t0) > 10 * 60000) return new Response("Lien expiré : recommence depuis les réglages de Claire.", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
+      const issuedAt = Number(t0), age = Date.now() - issuedAt;
+      if (!tok || !same(donne, tok) || !Number.isFinite(issuedAt) || issuedAt <= 0 || age < 0 || age > 10 * 60000) return new Response("Lien expiré : recommence depuis les réglages de Claire.", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
       await db.from("claire_cfg").upsert({ k: "google_tok", v: "x|0", updated_at: new Date().toISOString() });
       const state = crypto.randomUUID(); await db.from("claire_cfg").upsert({ k: "oauth_state", v: state + "|" + Date.now(), updated_at: new Date().toISOString() });
       const p = new URLSearchParams({ client_id: (await cfg("client_id"))!, redirect_uri: Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/callback", response_type: "code", scope: "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events", access_type: "offline", prompt: "consent", state, include_granted_scopes: "true" });
