@@ -653,13 +653,16 @@ async function tool(action: string, a: any) {
     const digestBytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
     const digest = Array.from(new Uint8Array(digestBytes)).map((b) => b.toString(16).padStart(2, "0")).join("");
     const confirmationId = String(a.confirmation_id || "").trim();
-    if (a.confirme !== true || !confirmationId) {
+    await db.from("claire_confirmations").delete().lt("expires_at", new Date(Date.now() - 864e5).toISOString());
+    if (!confirmationId) {
+      if (a.confirme === true) return { erreur: "Étape de préparation manquante. Aucun e-mail n'a été envoyé ; prépare le message puis demande une nouvelle confirmation." };
       const id = crypto.randomUUID();
       const expires = new Date(Date.now() + 5 * 60000).toISOString();
       const { error } = await db.from("claire_confirmations").insert({ id, action: "email_envoyer", payload_hash: digest, expires_at: expires });
       if (error) return { erreur: "Impossible de préparer la confirmation. Aucun e-mail n'a été envoyé." };
       return { confirmation_requise: true, confirmation_id: id, expire_dans_secondes: 300, destinataire: to, sujet: subject || "(sans objet)", texte: txt };
     }
+    if (a.confirme !== true) return { erreur: "Envoi annulé : il faut le oui explicite d'Ahmed pour utiliser cette confirmation." };
     const { data: confirmation } = await db.from("claire_confirmations").select("id").eq("id", confirmationId).eq("action", "email_envoyer").eq("payload_hash", digest).is("consumed_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
     if (!confirmation) return { erreur: "Confirmation expirée, déjà utilisée ou contenu modifié. Prépare à nouveau le message et redemande le oui d'Ahmed." };
     const { data: consumed } = await db.from("claire_confirmations").update({ consumed_at: new Date().toISOString() }).eq("id", confirmationId).is("consumed_at", null).select("id").maybeSingle();
