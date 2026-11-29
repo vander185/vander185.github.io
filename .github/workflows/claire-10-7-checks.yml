@@ -1,5 +1,5 @@
 name: Claire 10.7 static checks
-# Triggered again after the TypeScript corrections.
+# Final static pass after TypeScript and human-confirmation changes.
 
 on:
   push:
