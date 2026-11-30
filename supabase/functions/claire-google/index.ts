@@ -377,12 +377,27 @@ async function reglages(req: Request) {
     await setCfg("horaires", JSON.stringify(H)); msg = "✅ Horaires enregistrés.";
   }
   if (op === "add") { const r = await tool("contact_ajouter", { nom: f.nom, tel: f.tel, vip: !!f.vip, note: f.note || undefined }) as any; msg = r.ok ? "✅ Contact enregistré." : "⚠️ " + r.erreur; }
-  if (op === "vip") { await db.from("claire_contacts").update({ vip: !!f.v }).eq("id", f.id); msg = "✅ Contact modifié."; }
-  if (op === "del") { await db.from("claire_contacts").delete().eq("id", f.id); msg = "✅ Contact supprimé."; }
-  if (op === "mem_del") { await db.from("claire_memoire").delete().eq("id", Number(f.id)); msg = "✅ Souvenir effacé."; }
-  const { data: cs } = await db.from("claire_contacts").select("id,nom,tel,vip,note").order("vip", { ascending: false }).order("nom").limit(300);
-  const { data: ap } = await db.from("claire_appels").select("created_at,nom,tel,motif,action,urgence,message,wa_ok").order("created_at", { ascending: false }).limit(15);
-  const { data: me } = await db.from("claire_memoire").select("id,texte,sujet,created_at").order("created_at", { ascending: false }).limit(50);
+  if (op === "vip") {
+    const { error } = await db.from("claire_contacts").update({ vip: !!f.v }).eq("id", f.id);
+    if (error) throw new Error("modification du contact impossible : " + error.message.slice(0, 120));
+    msg = "✅ Contact modifié.";
+  }
+  if (op === "del") {
+    const { error } = await db.from("claire_contacts").delete().eq("id", f.id);
+    if (error) throw new Error("suppression du contact impossible : " + error.message.slice(0, 120));
+    msg = "✅ Contact supprimé.";
+  }
+  if (op === "mem_del") {
+    const { error } = await db.from("claire_memoire").delete().eq("id", Number(f.id));
+    if (error) throw new Error("suppression du souvenir impossible : " + error.message.slice(0, 120));
+    msg = "✅ Souvenir effacé.";
+  }
+  const { data: cs, error: contactsError } = await db.from("claire_contacts").select("id,nom,tel,vip,note").order("vip", { ascending: false }).order("nom").limit(300);
+  if (contactsError) throw new Error("lecture des contacts impossible : " + contactsError.message.slice(0, 120));
+  const { data: ap, error: appelsError } = await db.from("claire_appels").select("created_at,nom,tel,motif,action,urgence,message,wa_ok").order("created_at", { ascending: false }).limit(15);
+  if (appelsError) throw new Error("lecture des appels impossible : " + appelsError.message.slice(0, 120));
+  const { data: me, error: memoireError } = await db.from("claire_memoire").select("id,texte,sujet,created_at").order("created_at", { ascending: false }).limit(50);
+  if (memoireError) throw new Error("lecture de la mémoire impossible : " + memoireError.message.slice(0, 120));
   const ph = await cfg("wa_phone");
   return out({
     msg, wa_phone: ph ? telDit(ph) : "", wa_key: (await cfg("wa_key")) ? "••••" : "", briefing_on: (await cfg("briefing_on")) !== "0", briefing_heure: (await cfg("briefing_heure")) || "07:45",
@@ -428,12 +443,14 @@ Deno.serve(async (req) => {
       try {
         const w = await whatsapp(briefingTexte(await briefingData()));
         if (!w.ok) {
-          await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+          const rollback = await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+          if (rollback.error) throw new Error("échec WhatsApp et rollback du marqueur de briefing impossible");
           return json({ ...w, envoye: false }, 503);
         }
         return json({ ...w, envoye: true });
       } catch (e) {
-        await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+        const rollback = await db.from("claire_cfg").delete().eq("k", "briefing_last").eq("v", today);
+        if (rollback.error) throw new Error("échec du briefing et rollback du marqueur impossible");
         throw e;
       }
     }
