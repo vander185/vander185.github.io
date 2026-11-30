@@ -287,21 +287,31 @@ async function tool(action: string, a: any) {
   /* contacts */
   if (action === "contact_ajouter") {
     const nom = String(a.nom || "").trim(), tel = normTel(a.tel); if (!nom) return { erreur: "il faut au moins un nom" };
-    const ex = tel ? await contactParTel(tel) : (await db.from("claire_contacts").select("*").ilike("nom", nom).maybeSingle()).data;
+    let ex: any = null;
+    if (tel) ex = await contactParTel(tel);
+    else {
+      const { data, error } = await db.from("claire_contacts").select("*").ilike("nom", nom).maybeSingle();
+      if (error) throw new Error("recherche de contact impossible : " + error.message.slice(0, 120));
+      ex = data;
+    }
     const row: any = { nom, updated_at: new Date().toISOString() }; if (tel) row.tel = tel; if (typeof a.vip === "boolean") row.vip = a.vip; if (a.note) row.note = String(a.note).slice(0, 500);
-    if (ex) await db.from("claire_contacts").update(row).eq("id", ex.id); else await db.from("claire_contacts").insert(row);
+    const write = ex ? await db.from("claire_contacts").update(row).eq("id", ex.id) : await db.from("claire_contacts").insert(row);
+    if (write.error) throw new Error("enregistrement du contact impossible : " + write.error.message.slice(0, 120));
     return { ok: true, nom, tel: tel ? telDit(tel) : "", vip: row.vip ?? ex?.vip ?? false };
   }
   if (action === "contact_chercher") {
     const w = mots(a.recherche || ""); const t = normTel(a.recherche);
-    const { data } = await db.from("claire_contacts").select("nom,tel,vip,note").order("nom").limit(500);
+    const { data, error } = await db.from("claire_contacts").select("nom,tel,vip,note").order("nom").limit(500);
+    if (error) throw new Error("recherche de contacts impossible : " + error.message.slice(0, 120));
     const r = (data || []).filter((c) => !w.length || (t.length > 6 && c.tel === t) || w.some((x) => mots(c.nom + " " + (c.note || "")).some((y) => y.startsWith(x))));
     return { trouve: r.length, contacts: r.slice(0, 15).map((c) => ({ ...c, tel: c.tel ? telDit(c.tel) : "", tel_international: c.tel })) };
   }
   if (action === "appelant_info") {   // au début d'un appel reçu
     const tel = normTel(a.tel); const c = await contactParTel(tel);
-    const { count } = await db.from("claire_appels").select("id", { count: "exact", head: true }).eq("tel", tel || "-");
-    const { data: last } = await db.from("claire_appels").select("created_at,motif").eq("tel", tel || "-").order("created_at", { ascending: false }).limit(1);
+    const { count, error: countError } = await db.from("claire_appels").select("id", { count: "exact", head: true }).eq("tel", tel || "-");
+    if (countError) throw new Error("historique des appels indisponible : " + countError.message.slice(0, 120));
+    const { data: last, error: lastError } = await db.from("claire_appels").select("created_at,motif").eq("tel", tel || "-").order("created_at", { ascending: false }).limit(1);
+    if (lastError) throw new Error("dernier appel indisponible : " + lastError.message.slice(0, 120));
     return { numero: tel ? telDit(tel) : "masqué", connu: !!c, nom: c?.nom || null, vip: !!c?.vip, note: c?.note || null, appels_precedents: count || 0, dernier_appel: last?.[0] ? `${dit(new Date(last[0].created_at))} : ${last[0].motif || ""}` : null };
   }
 
@@ -309,17 +319,31 @@ async function tool(action: string, a: any) {
   if (action === "appel_noter") {
     const tel = normTel(a.tel); const urg = ["haute", "normale", "basse"].includes(a.urgence) ? a.urgence : "normale";
     const row = { nom: a.nom || null, tel: tel || null, motif: a.motif || null, action: a.action || null, urgence: urg, message: a.message || null, rdv: a.rendez_vous || null };
-    const { data } = await db.from("claire_appels").insert(row).select("id").single();
-    if (tel && a.nom && !(await contactParTel(tel))) await db.from("claire_contacts").insert({ nom: a.nom, tel, note: "Ajouté par Claire après un appel" });
+    const { data, error: insertError } = await db.from("claire_appels").insert(row).select("id").single();
+    if (insertError || !data?.id) throw new Error("enregistrement de l'appel impossible" + (insertError ? " : " + insertError.message.slice(0, 120) : ""));
+    let contactAuto = true;
+    if (tel && a.nom) {
+      try {
+        if (!(await contactParTel(tel))) {
+          const { error } = await db.from("claire_contacts").insert({ nom: a.nom, tel, note: "Ajouté par Claire après un appel" });
+          if (error) contactAuto = false;
+        }
+      } catch { contactAuto = false; }
+    }
     const t = `${urg === "haute" ? "🚨 *Appel URGENT*" : "📞 *Appel reçu par Claire*"}\n👤 ${a.nom || "Inconnu"}${tel ? " — " + telDit(tel) : ""}\n💬 ${a.motif || "—"}${a.message ? "\n📝 " + a.message : ""}${a.rendez_vous ? "\n📅 " + a.rendez_vous : ""}\n✅ À faire : ${a.action || "rien"}${tel ? "\n\nRappeler : https://wa.me/" + tel.replace("+", "") : ""}`;
-    const w = await whatsapp(t); await db.from("claire_appels").update({ wa_ok: w.ok }).eq("id", data!.id);
-    return { ok: true, transmis_whatsapp: w.ok };
+    const w = await whatsapp(t);
+    const { error: statutErreur } = await db.from("claire_appels").update({ wa_ok: w.ok }).eq("id", data.id);
+    return { ok: true, transmis_whatsapp: w.ok, statut_whatsapp_enregistre: !statutErreur, contact_auto_enregistre: contactAuto };
   }
   if (action === "appels_lire") {
     let q = db.from("claire_appels").select("id,created_at,nom,tel,motif,action,urgence,message,rdv,lu").order("created_at", { ascending: false }).limit(Math.min(15, Number(a.nombre) || 8));
     if (a.tous !== true) q = q.eq("lu", false);
-    const { data } = await q;
-    if (data?.length && a.marquer_lus !== false) await db.from("claire_appels").update({ lu: true }).in("id", data.map((x) => x.id));
+    const { data, error } = await q;
+    if (error) throw new Error("lecture des appels impossible : " + error.message.slice(0, 120));
+    if (data?.length && a.marquer_lus !== false) {
+      const { error: updateError } = await db.from("claire_appels").update({ lu: true }).in("id", data.map((x) => x.id));
+      if (updateError) throw new Error("marquage des appels comme lus impossible : " + updateError.message.slice(0, 120));
+    }
     return { nombre: data?.length || 0, appels: (data || []).map((x) => ({ quand: dit(new Date(x.created_at)), nom: x.nom, tel: x.tel ? telDit(x.tel) : "", tel_international: x.tel, motif: x.motif, message: x.message, rendez_vous: x.rdv, a_faire: x.action, urgence: x.urgence })) };
   }
   if (action === "briefing") return await briefingData();
