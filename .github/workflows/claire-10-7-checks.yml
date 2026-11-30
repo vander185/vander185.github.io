@@ -70,7 +70,11 @@ jobs:
               "WhatsApp direct-message action uses WhatsApp": 'if (action === "whatsapp_moi")' in plus and 'return await whatsapp("🤖 "' in plus,
               "Rate limit prefers Cloudflare client address": 'req.headers.get("cf-connecting-ip")' in plus,
               "Settings page uses personal app header, not legacy link token": "'x-claire-app'" in page and "link_key" not in page,
-              "Scheduled cron reports individual task failures": 'erreurs: erreurs.map(([k]) => k)' in plus and '"briefing_telegram"' in plus and '"memoire_auto"' in plus,
+              "Scheduled cron reports individual task failures": 'erreurs: erreurs.map(([k]) => k)' in plus and 'taches.rappels = await cronRappels()' in plus,
+              "Configuration reads fail visibly on Supabase errors": 'if (error) throw new Error("lecture de configuration impossible (" + k + ")' in plus,
+              "Telegram briefing releases its marker after network failure": 'briefing injoignable et rollback du marqueur impossible' in plus,
+              "Telegram briefing checks marker write and rollback failures": 'marqueur du briefing Telegram non sauvegardé' in plus and 'échec Telegram et rollback du marqueur de briefing impossible' in plus,
+              "Calendar alert marker rollback failures are surfaced": 'rollback du marqueur agenda impossible' in plus,
               "Automatic memory cursor advances only after successful paginated processing": 'page_size", "100"' in plus and 'sort_direction", "asc"' in plus and 'if (bloque || !l.has_more) break;' in plus and 'if (!l.next_cursor || l.next_cursor === cursor)' in plus and 'if (lectureErreur) throw new Error("lecture mémoire impossible' in plus and 'if (error) throw new Error("enregistrement mémoire impossible' in plus and 'await memoriser(d);' in plus and 'if (error) throw new Error("curseur mémoire non sauvegardé")' in plus,
               "WhatsApp briefing releases daily marker after failed delivery": 'delete().eq("k", "briefing_last").eq("v", today)' in google and 'if (!w.ok)' in google,
           }
