@@ -19,7 +19,11 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const TZ = "Europe/Brussels";
 const CAL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
-async function cfg(k: string) { const { data } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle(); return data?.v ?? null; }
+async function cfg(k: string) {
+  const { data, error } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle();
+  if (error) throw new Error("lecture de configuration impossible (" + k + "): " + error.message.slice(0, 120));
+  return data?.v ?? null;
+}
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 function same(a: string, b: string) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 async function appSessionToken() {
@@ -341,7 +345,16 @@ async function tgBriefing(forcer = false) {
     const marque = await db.from("claire_cfg").upsert({ k: "tg_brief_last", v: jour, updated_at: new Date().toISOString() });
     if (marque.error) throw new Error("marqueur du briefing Telegram non sauvegardé");
   }
-  const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/tool/briefing", { method: "POST", headers: { "x-claire-key": (await cfg("tool_key"))!, "content-type": "application/json" }, body: "{}" });
+  let r: Response;
+  try {
+    r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/tool/briefing", { method: "POST", headers: { "x-claire-key": (await cfg("tool_key"))!, "content-type": "application/json" }, body: "{}" });
+  } catch (e) {
+    if (!forcer) {
+      const rollback = await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+      if (rollback.error) throw new Error("briefing injoignable et rollback du marqueur impossible");
+    }
+    throw e;
+  }
   if (!r.ok) {
     if (!forcer) {
       const rollback = await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
