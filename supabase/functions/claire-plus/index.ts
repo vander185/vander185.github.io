@@ -317,11 +317,17 @@ async function tgWebhook(req: Request) {
 async function tgInstaller() {
   const tk = await cfg("tg_token"); if (!tk) return { ok: false, erreur: "pas de token" };
   let sec = await cfg("tg_secret");
-  if (!sec) { sec = crypto.randomUUID().replace(/-/g, ""); await db.from("claire_cfg").upsert({ k: "tg_secret", v: sec, updated_at: new Date().toISOString() }); }
+  if (!sec) {
+    sec = crypto.randomUUID().replace(/-/g, "");
+    const { error } = await db.from("claire_cfg").upsert({ k: "tg_secret", v: sec, updated_at: new Date().toISOString() });
+    if (error) throw new Error("secret Telegram non sauvegardé : " + error.message.slice(0, 120));
+  }
   const url = Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-plus/hook/tg";
   const r = await fetch(`https://api.telegram.org/bot${tk}/setWebhook`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, secret_token: sec, allowed_updates: ["message"], drop_pending_updates: false }) });
+  const result = await r.json().catch(() => ({ ok: false, description: "réponse Telegram illisible" }));
+  if (!r.ok || !result.ok) return { ok: false, erreur: String(result.description || "Telegram a refusé le webhook").slice(0, 160) };
   await fetch(`https://api.telegram.org/bot${tk}/setMyCommands`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commands: [{ command: "nouveau", description: "Repartir de zéro" }, { command: "aide", description: "Exemples" }] }) }).catch(() => {});
-  return await r.json().catch(() => ({ ok: false }));
+  return result;
 }
 
 /* résumé d'un appel pris par Claire (appelé par la base à chaque nouvel appel) */
@@ -999,8 +1005,11 @@ Deno.serve(async (req) => {
       const [tok, t0] = ((await cfg("google_tok")) || "|0").split("|"), donne = new URL(req.url).searchParams.get("t") || "";
       const issuedAt = Number(t0), age = Date.now() - issuedAt;
       if (!tok || !same(donne, tok) || !Number.isFinite(issuedAt) || issuedAt <= 0 || age < 0 || age > 10 * 60000) return new Response("Lien expiré : recommence depuis les réglages de Claire.", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
-      await db.from("claire_cfg").upsert({ k: "google_tok", v: "x|0", updated_at: new Date().toISOString() });
-      const state = crypto.randomUUID(); await db.from("claire_cfg").upsert({ k: "oauth_state", v: state + "|" + Date.now(), updated_at: new Date().toISOString() });
+      const consume = await db.from("claire_cfg").upsert({ k: "google_tok", v: "x|0", updated_at: new Date().toISOString() });
+      if (consume.error) throw new Error("jeton Google non consommé : " + consume.error.message.slice(0, 120));
+      const state = crypto.randomUUID();
+      const stateSave = await db.from("claire_cfg").upsert({ k: "oauth_state", v: state + "|" + Date.now(), updated_at: new Date().toISOString() });
+      if (stateSave.error) throw new Error("état OAuth non sauvegardé : " + stateSave.error.message.slice(0, 120));
       const p = new URLSearchParams({ client_id: (await cfg("client_id"))!, redirect_uri: Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/callback", response_type: "code", scope: "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events", access_type: "offline", prompt: "consent", state, include_granted_scopes: "true" });
       return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + p, 302);
     }
@@ -1030,7 +1039,10 @@ Deno.serve(async (req) => {
     }
     if (path === "/tg/installer") return json(await tgInstaller());
     if (path === "/tg/test") { const a = await req.json().catch(() => ({})); return json({ reponse: await claireTexte(String(a.texte || "Bonjour")) }); }
-    if (path === "/hook/appel") return json(await appelRecu(await req.json().catch(() => ({}))));
+    if (path === "/hook/appel") {
+      const result = await appelRecu(await req.json().catch(() => ({})));
+      return json(result, result.ok === false && result.erreur ? 503 : 200);
+    }
     if (path.startsWith("/app/")) {   // outils de l'appli : il faut en plus le code personnel d'Ahmed
       const code = await cfg("app_key"), donne = norm(req.headers.get("x-claire-app"));
       if (donne === "VERROUILLE") return json({ erreur: "Téléphone verrouillé : par sécurité, je ne touche pas aux données d'Ahmed. Dis-lui de déverrouiller son téléphone." });
