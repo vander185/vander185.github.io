@@ -243,7 +243,8 @@ async function traiterTelegramUpdate(u: any) {
   if (!lie || chat !== lie) {
     const pair = ((await cfg("tg_pair")) || "|0").split("|"), code = Number(pair[1]) > Date.now() ? norm(pair[0]) : "";
     if (!lie && code && norm(texte) === code) {
-      await db.from("claire_cfg").upsert([{ k: "tg_chat", v: chat, updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
+      const { error: liaisonErreur } = await db.from("claire_cfg").upsert([{ k: "tg_chat", v: chat, updated_at: new Date().toISOString() }, { k: "tg_pair", v: "x|0", updated_at: new Date().toISOString() }]);
+      if (liaisonErreur) throw new Error("liaison Telegram non enregistrée");
       const tk = await cfg("tg_token");
       await fetch(`https://api.telegram.org/bot${tk}/deleteMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chat, message_id: m.message_id }) }).catch(() => {});
       await telegramObligatoire("✅ C'est fait, Ahmed ! Claire est reliée à ce chat Telegram. Le code de liaison a été supprimé.", chat);
@@ -473,7 +474,9 @@ async function tgDocument(nom: string, contenu: string, legende: string) {
   const tk = await cfg("tg_token"), c = await cfg("tg_chat"); if (!tk || !c) return { ok: false };
   const f = new FormData(); f.append("chat_id", c); f.append("caption", legende.slice(0, 900)); f.append("document", new Blob([contenu], { type: "application/json" }), nom);
   const r = await fetch(`https://api.telegram.org/bot${tk}/sendDocument`, { method: "POST", body: f }).catch(() => null);
-  return { ok: !!r && r.ok };
+  if (!r?.ok) return { ok: false, erreur: "Telegram n'a pas accepté la sauvegarde." };
+  const j = await r.json().catch(() => ({}));
+  return j.ok ? { ok: true } : { ok: false, erreur: String(j.description || "Telegram a refusé la sauvegarde.").slice(0, 160) };
 }
 /** un message vocal reçu sur Telegram : transcription, réponse écrite + réponse à voix haute */
 async function tgVocal(m: any, chat: string) {
