@@ -11,8 +11,15 @@ const BASE = Deno.env.get("SUPABASE_URL")! + "/functions/v1/claire-google";
 const SCOPES = "openid email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events";
 const TZ = "Europe/Brussels";
 
-async function cfg(k: string) { const { data } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle(); return data?.v ?? null; }
-async function setCfg(k: string, v: string) { await db.from("claire_cfg").upsert({ k, v, updated_at: new Date().toISOString() }); }
+async function cfg(k: string) {
+  const { data, error } = await db.from("claire_cfg").select("v").eq("k", k).maybeSingle();
+  if (error) throw new Error("lecture de configuration impossible (" + k + "): " + error.message.slice(0, 120));
+  return data?.v ?? null;
+}
+async function setCfg(k: string, v: string) {
+  const { error } = await db.from("claire_cfg").upsert({ k, v, updated_at: new Date().toISOString() });
+  if (error) throw new Error("enregistrement de configuration impossible (" + k + "): " + error.message.slice(0, 120));
+}
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 // Supabase affiche le HTML de ses fonctions comme du texte brut : on renvoie vers une vraie page, hébergée avec l'appli
 const page = (t: string, s = 200) => Response.redirect("https://vander185.github.io/claire/ok.html?ok=" + (s < 300 ? "1" : "0") + "&t=" + encodeURIComponent(t.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim()), 302);
@@ -190,7 +197,9 @@ async function alerteCredits(forcer = false) {
 /* ---------- Contacts, mémoire, appels ---------- */
 async function contactParTel(tel: string) {
   if (!tel) return null;
-  const { data } = await db.from("claire_contacts").select("*").eq("tel", tel).maybeSingle(); return data;
+  const { data, error } = await db.from("claire_contacts").select("*").eq("tel", tel).maybeSingle();
+  if (error) throw new Error("recherche de contact impossible : " + error.message.slice(0, 120));
+  return data;
 }
 const mots = (s: string) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9+]+/).filter((w) => w.length > 2);
 
@@ -199,7 +208,8 @@ async function briefingData() {
   const out: any = { date: `${JOURS[l.wd]} ${l.d} ${MOIS[l.m - 1]}` };
   try { out.agenda = (await events(from, to)).map((e: any) => ({ titre: e.summary || "(sans titre)", heure: e.start?.dateTime ? hdit(new Date(e.start.dateTime)) : "toute la journée", lieu: e.location || "" })); } catch (e) { out.agenda_erreur = String((e as Error).message).startsWith("not_linked") ? "agenda non relié" : "agenda indisponible"; }
   try { out.emails_non_lus = await unread(5); } catch { out.emails_erreur = "e-mails indisponibles"; }
-  const { data: ap } = await db.from("claire_appels").select("created_at,nom,tel,motif,action,urgence").eq("lu", false).order("created_at", { ascending: false }).limit(10);
+  const { data: ap, error: appelsErreur } = await db.from("claire_appels").select("created_at,nom,tel,motif,action,urgence").eq("lu", false).order("created_at", { ascending: false }).limit(10);
+  if (appelsErreur) throw new Error("lecture des appels pour le briefing impossible : " + appelsErreur.message.slice(0, 120));
   out.appels_non_lus = (ap || []).map((a) => ({ quand: dit(new Date(a.created_at)), nom: a.nom, tel: a.tel, motif: a.motif, a_faire: a.action, urgence: a.urgence }));
   try {
     const w = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=50.85&longitude=4.35&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Europe%2FBrussels&forecast_days=1")).json();
@@ -257,17 +267,20 @@ async function tool(action: string, a: any) {
   /* mémoire partagée (appli + téléphone) */
   if (action === "memoire_ajouter") {
     const t = String(a.texte || "").trim(); if (!t) return { erreur: "rien à retenir" };
-    await db.from("claire_memoire").insert({ texte: t.slice(0, 1000), sujet: a.sujet ? String(a.sujet).slice(0, 80) : null });
+    const { error } = await db.from("claire_memoire").insert({ texte: t.slice(0, 1000), sujet: a.sujet ? String(a.sujet).slice(0, 80) : null });
+    if (error) throw new Error("enregistrement du souvenir impossible : " + error.message.slice(0, 120));
     return { ok: true, retenu: t };
   }
   if (action === "memoire_chercher") {
-    const { data } = await db.from("claire_memoire").select("id,texte,sujet,created_at").order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await db.from("claire_memoire").select("id,texte,sujet,created_at").order("created_at", { ascending: false }).limit(300);
+    if (error) throw new Error("recherche mémoire impossible : " + error.message.slice(0, 120));
     const w = mots(a.recherche || "");
     const sc = (data || []).map((m) => ({ m, s: w.length ? w.filter((x) => mots(m.texte + " " + (m.sujet || "")).some((y) => y.startsWith(x) || x.startsWith(y))).length : 1 })).filter((x) => x.s > 0).sort((p, q) => q.s - p.s);
     return { trouve: sc.length, souvenirs: sc.slice(0, 12).map(({ m }) => ({ id: m.id, sujet: m.sujet, texte: m.texte, le: dit(new Date(m.created_at)) })) };
   }
   if (action === "memoire_oublier") {
-    const { data } = await db.from("claire_memoire").delete().eq("id", Number(a.id)).select("texte");
+    const { data, error } = await db.from("claire_memoire").delete().eq("id", Number(a.id)).select("texte");
+    if (error) throw new Error("suppression du souvenir impossible : " + error.message.slice(0, 120));
     return data?.length ? { ok: true, oublie: data[0].texte } : { erreur: "souvenir introuvable" };
   }
 
