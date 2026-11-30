@@ -43,7 +43,7 @@ jobs:
               "Google contact and call persistence errors are checked": 'enregistrement du contact impossible' in google and 'enregistrement de l\'appel impossible' in google and 'marquage des appels comme lus impossible' in google,
               "Google settings reads and mutations surface database errors": 'lecture des contacts impossible' in google and 'modification du contact impossible' in google and 'suppression du contact impossible' in google,
               "Google briefing checks marker rollback errors": 'rollback du marqueur de briefing impossible' in google,
-              "Failed ElevenLabs credit alerts release their marker for retry": 'échec de notification et rollback du marqueur de crédits impossible' in google and 'alerte de crédits non envoyée' in google,
+              "Failed ElevenLabs credit alerts release their markers for retry": 'échec de notification et rollback des marqueurs de crédits impossible' in google and 'alerte de crédits non envoyée' in google and '.eq("k", "credit_t").eq("v", verifieAt)' in google,
               "Calendar booking reports WhatsApp notification delivery": 'notification_whatsapp: notification?.ok ?? null' in google,
               "Claire Plus sends the internal key to Google": '"x-claire-key": (await cfg("tool_key")) || ""' in plus,
               "Settings page no longer calls the legacy Google endpoint": "claire-google/reglages" not in page,
