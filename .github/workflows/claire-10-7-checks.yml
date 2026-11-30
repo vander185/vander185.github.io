@@ -38,6 +38,11 @@ jobs:
           client = Path("claire/claire.js").read_text(encoding="utf-8")
           checks = {
               "Google settings requires the internal server key": 'req.headers.get("x-claire-key")' in google and 'cfg("tool_key")' in google,
+              "Google config reads and writes fail closed on Supabase errors": 'lecture de configuration impossible (" + k + ")' in google and 'enregistrement de configuration impossible (" + k + ")' in google,
+              "Google memory operations surface database errors": 'enregistrement du souvenir impossible' in google and 'recherche mémoire impossible' in google and 'suppression du souvenir impossible' in google,
+              "Google contact and call persistence errors are checked": 'enregistrement du contact impossible' in google and 'enregistrement de l\'appel impossible' in google and 'marquage des appels comme lus impossible' in google,
+              "Google settings reads and mutations surface database errors": 'lecture des contacts impossible' in google and 'modification du contact impossible' in google and 'suppression du contact impossible' in google,
+              "Google briefing checks marker rollback errors": 'rollback du marqueur de briefing impossible' in google,
               "Claire Plus sends the internal key to Google": '"x-claire-key": (await cfg("tool_key")) || ""' in plus,
               "Settings page no longer calls the legacy Google endpoint": "claire-google/reglages" not in page,
               "Browser client does not query Claire tables directly": "rest/v1" not in client,
