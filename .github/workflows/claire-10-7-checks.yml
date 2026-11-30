@@ -38,6 +38,7 @@ jobs:
           client = Path("claire/claire.js").read_text(encoding="utf-8")
           checks = {
               "Google settings requires the internal server key": 'req.headers.get("x-claire-key")' in google and 'cfg("tool_key")' in google,
+              "Claire Plus server tools, cron and admin routes require the internal key": 'if (req.method !== "POST") return json({ ok: true });' in plus and 'if (!key || !same(req.headers.get("x-claire-key") || "", key)) return json({ erreur: "non autorisé" }, 401);' in plus and plus.index('const key = await cfg("tool_key");', plus.index('if (req.method !== "POST")')) < plus.index('if (path.startsWith("/tool/"))'),
               "Google config reads and writes fail closed on Supabase errors": 'lecture de configuration impossible (" + k + ")' in google and 'enregistrement de configuration impossible (" + k + ")' in google,
               "Google memory operations surface database errors": 'enregistrement du souvenir impossible' in google and 'recherche mémoire impossible' in google and 'suppression du souvenir impossible' in google,
               "Google contact and call persistence errors are checked": 'enregistrement du contact impossible' in google and 'enregistrement de l\'appel impossible' in google and 'marquage des appels comme lus impossible' in google,
