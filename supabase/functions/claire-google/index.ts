@@ -183,14 +183,19 @@ async function credits() {
 async function alerteCredits(forcer = false) {
   if (!(await cfg("tg_chat")) && !(await cfg("wa_key"))) return { ok: false, raison: "aucun canal" };
   const last = Number((await cfg("credit_t")) || 0); if (!forcer && Date.now() - last < 3 * 3600e3) return { ok: true, verifie: false };
-  await setCfg("credit_t", String(Date.now()));
   const c = await credits(); if (!c || !c.limite) return { ok: false, raison: "crédits illisibles" };
+  await setCfg("credit_t", String(Date.now()));
   const niveau = c.pourcent >= 95 ? 95 : c.pourcent >= 80 ? 80 : 0;
   if (!niveau) return { ok: true, ...c, alerte: false };
   const marque = `${c.renouvellement}:${niveau}`; if (!forcer && (await cfg("credit_alerte")) === marque) return { ok: true, ...c, alerte: false };
   await setCfg("credit_alerte", marque);
   const quand = c.renouvellement ? ` Ils se renouvellent le ${dit(new Date(c.renouvellement))}.` : "";
-  await prevenir(`${niveau >= 95 ? "🚨" : "⚠️"} *Crédits ElevenLabs : ${c.pourcent} % utilisés*\nIl te reste ${c.reste.toLocaleString("fr-BE")} crédits sur ${c.limite.toLocaleString("fr-BE")}.${quand}${niveau >= 95 ? "\nQuand ils seront épuisés, Claire ne pourra plus parler. Tu peux passer à une offre supérieure sur elevenlabs.io." : ""}`);
+  const sent = await prevenir(`${niveau >= 95 ? "🚨" : "⚠️"} *Crédits ElevenLabs : ${c.pourcent} % utilisés*\nIl te reste ${c.reste.toLocaleString("fr-BE")} crédits sur ${c.limite.toLocaleString("fr-BE")}.${quand}${niveau >= 95 ? "\nQuand ils seront épuisés, Claire ne pourra plus parler. Tu peux passer à une offre supérieure sur elevenlabs.io." : ""}`);
+  if (!sent.ok) {
+    const rollback = await db.from("claire_cfg").delete().eq("k", "credit_alerte").eq("v", marque);
+    if (rollback.error) throw new Error("échec de notification et rollback du marqueur de crédits impossible");
+    throw new Error(sent.erreur || "alerte de crédits non envoyée");
+  }
   return { ok: true, ...c, alerte: true };
 }
 
