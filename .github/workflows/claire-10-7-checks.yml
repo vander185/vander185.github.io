@@ -65,7 +65,7 @@ jobs:
               "Telegram pairing is confirmed only after the database link is saved": 'if (liaisonErreur) throw new Error("liaison Telegram non enregistrée")' in plus,
               "Telegram webhook installation checks secret persistence and API acceptance": 'secret Telegram non sauvegardé' in plus and 'if (!r.ok || !result.ok)' in plus,
               "Google OAuth start checks one-time token and state persistence": 'jeton Google non consommé' in plus and 'état OAuth non sauvegardé' in plus,
-              "Call alert webhook asks the caller to retry after delivery failure": 'result.ok === false && result.erreur ? 503 : 200' in plus,
+              "Call alert webhook asks the caller to retry after delivery failure": 'result.ok === false && "erreur" in result && result.erreur ? 503 : 200' in plus,
               "Telegram backup checks the API-level send result": 'const j = await r.json().catch(() => ({}));' in plus and 'j.ok ? { ok: true } : { ok: false, erreur: String(j.description' in plus,
               "Post-call webhook validates its dedicated secret": 'req.headers.get("x-claire-hook")' in plus,
               "Email confirmation binds content and expires": "payload_hash:" in plus and "expires_at:" in plus,
