@@ -338,11 +338,15 @@ async function tgBriefing(forcer = false) {
     if ((await cfg("briefing_on")) === "0") return;
     const { jour, min } = brux(), [h, m] = ((await cfg("briefing_heure")) || "07:45").split(":").map(Number), d = min - (h * 60 + m);
     if (d < 0 || d > 40 || (await cfg("tg_brief_last")) === jour) return;
-    await db.from("claire_cfg").upsert({ k: "tg_brief_last", v: jour, updated_at: new Date().toISOString() });
+    const marque = await db.from("claire_cfg").upsert({ k: "tg_brief_last", v: jour, updated_at: new Date().toISOString() });
+    if (marque.error) throw new Error("marqueur du briefing Telegram non sauvegardé");
   }
   const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/claire-google/tool/briefing", { method: "POST", headers: { "x-claire-key": (await cfg("tool_key"))!, "content-type": "application/json" }, body: "{}" });
   if (!r.ok) {
-    if (!forcer) await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+    if (!forcer) {
+      const rollback = await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+      if (rollback.error) throw new Error("briefing indisponible et rollback du marqueur impossible");
+    }
     throw new Error("données du briefing indisponibles (" + r.status + ")");
   }
   const b = await r.json().catch(() => ({}));
@@ -354,7 +358,10 @@ async function tgBriefing(forcer = false) {
   L.push(`\nBonne journée ! — Claire`);
   const sent = await telegram(L.join("\n"));
   if (!sent.ok) {
-    if (!forcer) await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+    if (!forcer) {
+      const rollback = await db.from("claire_cfg").delete().eq("k", "tg_brief_last").eq("v", brux().jour);
+      if (rollback.error) throw new Error("échec Telegram et rollback du marqueur de briefing impossible");
+    }
     throw new Error(sent.erreur || "briefing Telegram non envoyé");
   }
   return sent;
@@ -581,14 +588,22 @@ async function alertesAgenda() {
   const from = new Date(Date.now() + 30 * 60000), to = new Date(Date.now() + 50 * 60000);
   let l: any;
   try { l = await g(`${CAL}?singleEvents=true&orderBy=startTime&maxResults=10&timeMin=${from.toISOString()}&timeMax=${to.toISOString()}`); }
-  catch (e) { await db.from("claire_cfg").delete().eq("k", "alerte_t"); throw e; }
+  catch (e) {
+    const rollback = await db.from("claire_cfg").delete().eq("k", "alerte_t");
+    if (rollback.error) throw new Error("Google indisponible et rollback du marqueur agenda impossible");
+    throw e;
+  }
   let vus: string[] = []; try { vus = JSON.parse((await cfg("alerte_vus")) || "[]"); } catch { /* */ }
   for (const e of (l.items || []).filter((x: any) => x.status !== "cancelled" && x.start?.dateTime)) {
     const cle = e.id + "@" + e.start.dateTime; if (vus.includes(cle)) continue;
     const min = Math.round((Date.parse(e.start.dateTime) - Date.now()) / 60000);
     const lieu = e.location ? `\n📍 ${e.location}\n🧭 Itinéraire : https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.location)}` : "";
     const sent = await telegram(`📅 Dans ${min} min (${dit(new Date(e.start.dateTime)).split(" à ")[1]}) : ${e.summary || "rendez-vous"}${lieu}`);
-    if (!sent.ok) { await db.from("claire_cfg").delete().eq("k", "alerte_t"); throw new Error(sent.erreur || "alerte agenda Telegram non envoyée"); }
+    if (!sent.ok) {
+      const rollback = await db.from("claire_cfg").delete().eq("k", "alerte_t");
+      if (rollback.error) throw new Error("échec Telegram et rollback du marqueur agenda impossible");
+      throw new Error(sent.erreur || "alerte agenda Telegram non envoyée");
+    }
     vus.push(cle);
     const memorise = await db.from("claire_cfg").upsert({ k: "alerte_vus", v: JSON.stringify(vus.slice(-60)), updated_at: new Date().toISOString() });
     if (memorise.error) throw new Error("alerte envoyée mais marqueur de déduplication non sauvegardé");
