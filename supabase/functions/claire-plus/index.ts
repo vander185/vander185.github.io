@@ -1041,7 +1041,7 @@ Deno.serve(async (req) => {
     if (path === "/tg/test") { const a = await req.json().catch(() => ({})); return json({ reponse: await claireTexte(String(a.texte || "Bonjour")) }); }
     if (path === "/hook/appel") {
       const result = await appelRecu(await req.json().catch(() => ({})));
-      return json(result, result.ok === false && result.erreur ? 503 : 200);
+      return json(result, result.ok === false && "erreur" in result && result.erreur ? 503 : 200);
     }
     if (path.startsWith("/app/")) {   // outils de l'appli : il faut en plus le code personnel d'Ahmed
       const code = await cfg("app_key"), donne = norm(req.headers.get("x-claire-app"));
