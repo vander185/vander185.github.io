@@ -264,8 +264,8 @@ async function tool(action: string, a: any) {
     if (!a.par_telephone && a.confirme !== true) return { confirmation_requise: true, titre: String(a.titre || "Rendez-vous"), debut: dit(s), duree_minutes: a.duree_minutes || 60, lieu: a.lieu || "" };
     const desc = [a.note, a.tel ? "Tél. : " + telDit(normTel(a.tel)) : "", "Ajouté par Claire"].filter(Boolean).join("\n");
     const ev = await g("https://www.googleapis.com/calendar/v3/calendars/primary/events", { method: "POST", body: JSON.stringify({ summary: a.titre, location: a.lieu || undefined, description: desc, start: { dateTime: s.toISOString(), timeZone: TZ }, end: { dateTime: e.toISOString(), timeZone: TZ }, reminders: { useDefault: true } }) });
-    if (a.par_telephone) await whatsapp(`📅 *Nouveau rendez-vous pris par Claire*\n${a.titre}\n${dit(s)} (${a.duree_minutes || 60} min)${a.tel ? "\nTél. : " + telDit(normTel(a.tel)) : ""}${a.note ? "\n" + a.note : ""}`);
-    return { ok: true, titre: ev.summary, debut: ev.start?.dateTime, duree_minutes: dur, dit: dit(s) };
+    const notification = a.par_telephone ? await whatsapp(`📅 *Nouveau rendez-vous pris par Claire*\n${a.titre}\n${dit(s)} (${a.duree_minutes || 60} min)${a.tel ? "\nTél. : " + telDit(normTel(a.tel)) : ""}${a.note ? "\n" + a.note : ""}`) : null;
+    return { ok: true, titre: ev.summary, debut: ev.start?.dateTime, duree_minutes: dur, dit: dit(s), notification_whatsapp: notification?.ok ?? null };
   }
   if (action === "creneaux_libres") return await creneaux(a);
 
