@@ -1,0 +1,16 @@
+{
+  "name": "KMS – Installer mes applis",
+  "short_name": "Mes applis KMS",
+  "description": "Télécharger KMS (téléphone) et KMS TV",
+  "start_url": "/kms/",
+  "scope": "/kms/",
+  "display": "standalone",
+  "background_color": "#131A2D",
+  "theme_color": "#131A2D",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

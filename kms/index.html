@@ -8,6 +8,7 @@
 <title>Installer KMS</title>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
     --navy: #131A2D; --navy-dark: #0D1222; --card: #1C2338; --line: #2A3553;
@@ -49,6 +50,12 @@
     background: var(--navy-dark); color: var(--accent); padding: 2px 7px; border-radius: 6px;
     font-size: 15px; white-space: nowrap;
   }
+  .install {
+    display: none; width: 100%; margin: 0 0 22px; padding: 14px; border-radius: 14px;
+    border: 1.5px solid var(--accent); background: transparent; color: var(--accent);
+    font-size: 16px; font-weight: 700; font-family: inherit;
+  }
+  .tip { display: none; text-align: center; color: var(--muted); font-size: 14px; margin: -8px 0 22px; line-height: 1.5; }
   footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.5; }
 </style>
 </head>
@@ -59,6 +66,9 @@
     <h1>KMS</h1>
     <p>Vidéos sans publicité, sur la télé et le téléphone</p>
   </header>
+
+  <button class="install" id="install" type="button">＋ Ajouter à l'écran d'accueil</button>
+  <p class="tip" id="tip">Raccourci : menu <b>⋮</b> du navigateur → <b>« Ajouter à l'écran d'accueil »</b></p>
 
   <section class="app">
     <h2>
@@ -120,6 +130,21 @@
       })
       .catch(function () {});
   }
+  // raccourci sur l'écran d'accueil
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+  var standalone = window.matchMedia('(display-mode: standalone)').matches;
+  var prompt = null, btn = document.getElementById('install'), tip = document.getElementById('tip');
+  if (!standalone) { tip.style.display = 'block'; }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); prompt = e; btn.style.display = 'block'; tip.style.display = 'none';
+  });
+  btn.addEventListener('click', function () {
+    if (!prompt) return;
+    prompt.prompt();
+    prompt.userChoice.finally(function () { prompt = null; btn.style.display = 'none'; });
+  });
+  window.addEventListener('appinstalled', function () { btn.style.display = 'none'; tip.style.display = 'none'; });
+
   show('mobile-latest', 'v-tel', 'KMS');
   show('latest', 'v-tv', 'KMS TV');
 </script>
