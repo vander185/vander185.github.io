@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131A2D">
+<title>Installer KMS</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --navy: #131A2D; --navy-dark: #0D1222; --card: #1C2338; --line: #2A3553;
+    --accent: #5EE0D0; --text: #FFFFFF; --muted: #A9B3C9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 80% at 50% 0%, #1B2540 0%, var(--navy) 45%, var(--navy-dark) 100%);
+    display: flex; justify-content: center;
+  }
+  main { width: 100%; max-width: 520px; padding: 40px 20px 48px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header img { width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 8px 32px rgba(0,0,0,.45); }
+  h1 { font-size: 30px; margin: 16px 0 6px; letter-spacing: .5px; }
+  header p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  .app {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 22px; margin-bottom: 18px;
+  }
+  .app h2 { margin: 0 0 4px; font-size: 21px; display: flex; align-items: center; gap: 10px; }
+  .app h2 svg { width: 26px; height: 26px; flex: none; color: var(--accent); }
+  .version { color: var(--muted); font-size: 14px; margin: 0 0 16px; min-height: 1.2em; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 16px; border-radius: 14px; border: 0;
+    background: var(--accent); color: #0B1424; font-size: 18px; font-weight: 700;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn svg { width: 22px; height: 22px; }
+  details { margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  ol { padding-left: 20px; margin: 10px 0 0; }
+  li { margin-bottom: 6px; }
+  code {
+    background: var(--navy-dark); color: var(--accent); padding: 2px 7px; border-radius: 6px;
+    font-size: 15px; white-space: nowrap;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="Logo KMS">
+    <h1>KMS</h1>
+    <p>Vidéos sans publicité, sur la télé et le téléphone</p>
+  </header>
+
+  <section class="app">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+      KMS pour téléphone et tablette
+    </h2>
+    <p class="version" id="v-tel"></p>
+    <a class="btn" href="https://github.com/vander185/SmartTube/releases/download/mobile-latest/KMS.apk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      Télécharger KMS
+    </a>
+    <details>
+      <summary>Comment l'installer ?</summary>
+      <ol>
+        <li>Appuie sur « Télécharger KMS », puis ouvre le fichier <b>KMS.apk</b> téléchargé.</li>
+        <li>Si Android le demande, autorise l'installation depuis ton navigateur.</li>
+        <li>Appuie sur « Installer ». Les mises à jour arrivent ensuite toutes seules.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="app">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      KMS TV pour Google TV
+    </h2>
+    <p class="version" id="v-tv"></p>
+    <a class="btn" href="https://github.com/vander185/SmartTube/releases/download/latest/KMS_TV_universal.apk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      Télécharger KMS TV
+    </a>
+    <details>
+      <summary>Comment l'installer sur la télé ?</summary>
+      <ol>
+        <li>Sur la télé, installe l'appli gratuite <b>Downloader</b> (par AFTVnews) depuis le Play Store.</li>
+        <li>Dans Downloader, tape l'adresse <code>vander185.github.io/kms/tv</code> puis « Go ».</li>
+        <li>Le téléchargement démarre : appuie sur « Installer ». Autorise Downloader si la télé le demande.</li>
+        <li>Les mises à jour arrivent ensuite toutes seules dans KMS TV.</li>
+      </ol>
+    </details>
+  </section>
+
+  <footer>
+    Lien à partager : <code>vander185.github.io/kms</code><br>
+    Applis personnelles de Media Shield.
+  </footer>
+</main>
+<script>
+  // versions publiées (si GitHub ne répond pas, la page marche quand même)
+  function show(tag, id, prefix) {
+    fetch('https://api.github.com/repos/vander185/SmartTube/releases/tags/' + tag)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.name) return;
+        var el = document.getElementById(id);
+        var date = d.assets && d.assets.length ? new Date(d.assets[0].updated_at) : null;
+        el.textContent = 'Version ' + d.name.replace(prefix, '').trim() +
+          (date ? ' · mise à jour le ' + date.toLocaleDateString('fr-BE') : '');
+      })
+      .catch(function () {});
+  }
+  show('mobile-latest', 'v-tel', 'KMS');
+  show('latest', 'v-tv', 'KMS TV');
+</script>
+</body>
+</html>
