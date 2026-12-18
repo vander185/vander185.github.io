@@ -44,6 +44,15 @@ var Api = (function () {
     };
   }
 
+  var timed = {};
+  function onceFor(key, ttl, fn) {
+    var c = timed[key];
+    if (c && Date.now() - c.t < ttl) return c.p;
+    var pr = fn().catch(function (e) { delete timed[key]; throw e; });
+    timed[key] = { t: Date.now(), p: pr };
+    return pr;
+  }
+
   /* ---------- Xtream Codes ---------- */
   function Xtream(cfg) {
     var base = normServer(cfg.server);
@@ -72,7 +81,8 @@ var Api = (function () {
           return call('get_live_streams').then(function (l) {
             return arr(l).map(function (s, i) {
               return { id: String(s.stream_id), name: U.clean(s.name), logo: s.stream_icon || '', cat: String(s.category_id),
-                num: Number(s.num) || i + 1, epgId: s.epg_channel_id || '' };
+                num: Number(s.num) || i + 1, epgId: s.epg_channel_id || '',
+                archive: Number(s.tv_archive) === 1 ? (Number(s.tv_archive_duration) || 3) : 0 };
             });
           });
         });
@@ -139,6 +149,26 @@ var Api = (function () {
           }).filter(function (e) { return !isNaN(e.start.getTime()); });
         });
       },
+      /* Programme complet d'une chaîne (plusieurs jours, avec le replay disponible) */
+      epgDay: function (ch) {
+        return onceFor('ed' + ch.id, 600000, function () {
+          return call('get_simple_data_table', '&stream_id=' + encodeURIComponent(ch.id)).then(function (r) {
+            return arr(r && r.epg_listings).map(function (e) {
+              return { title: U.b64(e.title), desc: U.b64(e.description), raw: String(e.start || ''),
+                start: new Date(Number(e.start_timestamp) * 1000), end: new Date(Number(e.stop_timestamp) * 1000),
+                archive: Number(e.has_archive) === 1 };
+            }).filter(function (e) { return !isNaN(e.start.getTime()) && e.end > e.start; })
+              .sort(function (a, b) { return a.start - b.start; });
+          });
+        });
+      },
+      /* Lien de replay : /timeshift/utilisateur/motdepasse/durée(min)/AAAA-MM-JJ:HH-MM/id.ts */
+      catchupUrl: function (ch, pr) {
+        var dur = Math.max(1, Math.round((pr.end - pr.start) / 60000));
+        var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(pr.raw || '');
+        var st = m ? m[1] + ':' + m[2] + '-' + m[3] : U.tsStamp(pr.start);
+        return base + '/timeshift/' + u + '/' + p + '/' + dur + '/' + st + '/' + ch.id + '.ts';
+      },
       liveUrl: function (ch) { return base + '/live/' + u + '/' + p + '/' + ch.id + '.' + (Store.settings().liveFormat === 'm3u8' ? 'm3u8' : 'ts'); },
       vodUrl: function (m) { return base + '/movie/' + u + '/' + p + '/' + m.id + '.' + (m.ext || 'mp4'); },
       episodeUrl: function (e) { return base + '/series/' + u + '/' + p + '/' + e.id + '.' + (e.ext || 'mp4'); }
@@ -148,6 +178,8 @@ var Api = (function () {
   /* ---------- M3U ---------- */
   function parseM3U(text) {
     var lines = text.split(/\r?\n/), out = [], cur = null;
+    var hm = /^#EXTM3U.*?(?:url-tvg|x-tvg-url)="([^"]+)"/i.exec(lines[0] || '');
+    out.epgUrl = hm ? hm[1].split(',')[0].trim() : '';
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i].trim();
       if (!l) continue;
@@ -201,7 +233,8 @@ var Api = (function () {
         } else if (isVod) {
           d.vs.push({ id: 'v' + i, name: e.name, poster: logo, cat: cat(d.vc, vcm, g), rating: 0, url: e.url, added: 0 });
         } else {
-          d.ls.push({ id: 'l' + i, name: e.name, logo: logo, cat: cat(d.lc, lcm, g), num: Number(e.attrs['tvg-chno']) || d.ls.length + 1, url: e.url });
+          d.ls.push({ id: 'l' + i, name: e.name, logo: logo, cat: cat(d.lc, lcm, g), num: Number(e.attrs['tvg-chno']) || d.ls.length + 1, url: e.url,
+            epgId: e.attrs['tvg-id'] || '', epgName: e.attrs['tvg-name'] || e.name });
         }
       });
       return d;
@@ -210,7 +243,9 @@ var Api = (function () {
       if (!data) {
         data = http(cfg.url, 90000).then(function (t) {
           if (t.indexOf('#EXTINF') < 0) throw new Error('Ce lien ne contient pas de playlist M3U valide');
-          return build(parseM3U(t));
+          var entries = parseM3U(t), d = build(entries);
+          d.epgUrl = cfg.epgUrl || entries.epgUrl || '';
+          return d;
         }).catch(function (e) { data = null; throw e; });
       }
       return data;
@@ -235,12 +270,76 @@ var Api = (function () {
       vodInfo: function (id) {
         return load().then(function (d) { var m = d.vs.filter(function (x) { return x.id === id; })[0] || {}; return { name: m.name, poster: m.poster }; });
       },
-      epg: function () { return Promise.resolve([]); },
+      epg: function (ch) { return xmltvFor(ch, true); },
+      epgDay: function (ch) { return xmltvFor(ch, false); },
       liveUrl: function (ch) { return ch.url; },
       vodUrl: function (m) { return m.url; },
       episodeUrl: function (e) { return e.url; }
     };
+    /* Guide TV XMLTV (lien dans l'en-tête de la playlist ou saisi dans le formulaire) */
+    function xmltvFor(ch, short) {
+      return load().then(function (d) {
+        if (!d.epgUrl) return [];
+        if (!d.xmltv) d.xmltv = Xmltv.load(d.epgUrl, d.ls).catch(function () { return {}; });
+        return d.xmltv.then(function (idx) {
+          var l = idx[ch.epgId] || idx['n:' + U.norm(ch.epgName || ch.name)] || [];
+          if (!short) return l;
+          var now = Date.now();
+          return l.filter(function (e) { return e.end.getTime() > now; }).slice(0, 4);
+        });
+      });
+    }
   }
+
+  /* ---------- Lecture d'un guide XMLTV (garde seulement les chaînes de la playlist, de -1 j à +2 j) ---------- */
+  var Xmltv = {
+    load: function (url, channels) {
+      var gz = /\.gz(\?|$)/i.test(url);
+      var get = gz ? (window.DecompressionStream && window.fetch ? fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      }) : Promise.reject(new Error('gzip non pris en charge'))) : http(url, 120000);
+      return get.then(function (t) { return Xmltv.parse(t, channels); });
+    },
+    time: function (v) {
+      var m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/.exec(v || '');
+      if (!m) return null;
+      var t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+      if (m[7]) { var sg = m[7].charAt(0) === '-' ? -1 : 1; t -= sg * (Number(m[7].slice(1, 3)) * 60 + Number(m[7].slice(3, 5))) * 60000; }
+      return new Date(t);
+    },
+    text: function (block, tag) {
+      var m = new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>').exec(block);
+      return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim() : '';
+    },
+    parse: function (t, channels) {
+      var want = {}, names = {}, out = {};
+      channels.forEach(function (c) { if (c.epgId) want[c.epgId] = 1; names[U.norm(c.epgName || c.name)] = 1; });
+      var dn = {}, re = /<channel\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/channel>/g, m;
+      while ((m = re.exec(t))) {
+        var n = Xmltv.text(m[2], 'display-name');
+        if (n && names[U.norm(n)]) dn[m[1]] = 'n:' + U.norm(n);
+      }
+      var from = Date.now() - 86400000, to = Date.now() + 2 * 86400000;
+      var pre = /<programme\s+([^>]*)>([\s\S]*?)<\/programme>/g;
+      while ((m = pre.exec(t))) {
+        var a = m[1], ch = /channel="([^"]+)"/.exec(a);
+        if (!ch) continue;
+        var key = want[ch[1]] ? ch[1] : dn[ch[1]];
+        if (!key) continue;
+        var st = Xmltv.time((/start="([^"]+)"/.exec(a) || [])[1]), en = Xmltv.time((/stop="([^"]+)"/.exec(a) || [])[1]);
+        if (!st || !en || en.getTime() < from || st.getTime() > to) continue;
+        (out[key] = out[key] || []).push({ title: Xmltv.text(m[2], 'title'), desc: Xmltv.text(m[2], 'desc'), start: st, end: en });
+      }
+      Object.keys(out).forEach(function (k) {
+        out[k].sort(function (x, y) { return x.start - y.start; });
+        if (dn && k.indexOf('n:') !== 0) { /* rien */ }
+      });
+      /* les chaînes trouvées par nom sont aussi accessibles par leur nom */
+      Object.keys(dn).forEach(function (id) { if (out[dn[id]] && !out[id]) out[id] = out[dn[id]]; });
+      return out;
+    }
+  };
 
   /* ---------- Démo (flux de test publics) ---------- */
   function Demo() {
@@ -251,7 +350,7 @@ var Api = (function () {
       ['Sintel', 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8', '1'],
       ['Apple BipBop', 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8', '2'],
       ['Elephants Dream', G + 'ElephantsDream.mp4', '2']
-    ].map(function (x, i) { return { id: String(i + 1), name: x[0], logo: '', cat: x[2], num: i + 1, url: x[1] }; });
+    ].map(function (x, i) { return { id: String(i + 1), name: x[0], logo: '', cat: x[2], num: i + 1, url: x[1], archive: i < 2 ? 2 : 0 }; });
     var films = [
       ['Big Buck Bunny', 'BigBuckBunny', '1', 2008], ['Elephants Dream', 'ElephantsDream', '1', 2006],
       ['Sintel', 'Sintel', '1', 2010], ['Tears of Steel', 'TearsOfSteel', '1', 2012],
@@ -282,6 +381,17 @@ var Api = (function () {
       seriesInfo: function () { return Promise.resolve({ name: 'Open Movies – la série', poster: films[2].poster, backdrop: films[3].poster, plot: 'Série de démonstration composée de films libres de la Blender Foundation.', genre: 'Animation, Science-fiction', year: '2012', rating: 7.8, seasons: [{ num: 1, episodes: eps.slice(0, 2) }, { num: 2, episodes: eps.slice(2) }] }); },
       vodInfo: function (id) { var f = films[Number(id) - 1] || {}; return Promise.resolve({ name: f.name, poster: f.poster, backdrop: f.poster, plot: 'Film libre de droits utilisé pour la démonstration du lecteur.', genre: 'Démo', year: String(f.year || ''), rating: f.rating, duration: 600 }); },
       epg: function (ch) { return Promise.resolve(epgFor(ch)); },
+      epgDay: function (ch) {
+        var t = ['Journal', 'Magazine', 'Documentaire', 'Film', 'Série', 'Sport'], out = [];
+        var h = new Date(); h.setMinutes(0, 0, 0);
+        for (var k = -48; k < 24; k++) {
+          var st = new Date(h.getTime() + k * 3600000);
+          out.push({ title: t[(Number(ch.id) + k + 96) % t.length] + ' (démo)', desc: 'Programme fictif pour tester le guide et le replay.',
+            start: st, end: new Date(st.getTime() + 3600000), archive: !!ch.archive && k < 0 });
+        }
+        return Promise.resolve(out);
+      },
+      catchupUrl: function (ch) { return ch.url; },
       liveUrl: function (ch) { return ch.url; }, vodUrl: function (m) { return m.url; }, episodeUrl: function (e) { return e.url; }
     };
   }
@@ -295,10 +405,35 @@ var Api = (function () {
     return q.username && q.password ? { server: m[1], user: q.username, pass: q.password } : null;
   }
 
+  /* Démarrage rapide : les listes sont gardées 12 h sur l'appareil ; en cas de panne réseau on reprend la dernière copie. */
+  var LISTS = ['liveCategories', 'live', 'vodCategories', 'vod', 'seriesCategories', 'series'], FRESH = 12 * 3600000;
+  function cached(prov, pid) {
+    LISTS.forEach(function (name) {
+      var orig = prov[name], mem = null;
+      prov[name] = function () {
+        if (mem) return mem;
+        var key = pid + ':' + name;
+        mem = Store.cacheGet(key).then(function (c) {
+          if (c && Date.now() - c.t < FRESH) return c.v;
+          return orig().then(function (v) { Store.cacheSet(key, v); return v; }, function (e) { if (c) return c.v; throw e; });
+        }).catch(function (e) { mem = null; throw e; });
+        return mem;
+      };
+    });
+    if (prov.type === 'm3u') {
+      var login = prov.login;
+      prov.login = function () {
+        return Store.cacheGet(pid + ':live').then(function (c) { return c && Date.now() - c.t < FRESH ? { exp: null } : login(); });
+      };
+    }
+    return prov;
+  }
   function create(pl) {
     if (pl.type === 'demo') return Demo();
-    if (pl.type === 'm3u') { var x = xtreamFromM3u(pl.url); return x ? Xtream(x) : M3U(pl); }
-    return Xtream(pl);
+    var prov;
+    if (pl.type === 'm3u') { var x = xtreamFromM3u(pl.url); prov = x ? Xtream(x) : M3U(pl); }
+    else prov = Xtream(pl);
+    return cached(prov, pl.id);
   }
 
   return { create: create, isAdult: function (n) { return ADULT.test(n || ''); }, normServer: normServer };

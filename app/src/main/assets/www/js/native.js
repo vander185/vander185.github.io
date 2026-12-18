@@ -25,7 +25,24 @@
       var p = toPx(x, y, w, h);
       N.setRect(p[0], p[1], p[2], p[3]);
     },
-    setDisplayMethod: function () {},
+    setDisplayMethod: function (m) {
+      var r = /CROPPED/.test(m) ? 'zoom' : /FULL_SCREEN/.test(m) ? 'fill' : 'fit';
+      if (N.setResize) N.setResize(r);
+    },
+    getTotalTrackInfo: function () {
+      var l = [];
+      try { l = JSON.parse(N.getTracks() || '[]'); } catch (e) {}
+      return l.map(function (t) {
+        return { index: t.index, type: t.type, extra_info: JSON.stringify({ language: t.lang, track_lang: t.lang, label: t.label }) };
+      });
+    },
+    getCurrentStreamInfo: function () {
+      var l = [];
+      try { l = JSON.parse(N.getTracks() || '[]'); } catch (e) {}
+      return l.filter(function (t) { return t.selected; }).map(function (t) { return { index: t.index, type: t.type }; });
+    },
+    setSelectTrack: function (type, index) { N.selectTrack(type, index); },
+    setSilentSubtitle: function (off) { if (off) N.selectTrack('TEXT', -1); },
     prepareAsync: function (ok, err) { pending = { ok: ok, err: err }; state = 'IDLE'; N.prepare(); },
     play: function () { N.play(); state = 'PLAYING'; },
     pause: function () { N.pause(); state = 'PAUSED'; },

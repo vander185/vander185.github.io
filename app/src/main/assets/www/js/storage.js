@@ -13,6 +13,23 @@ var Store = (function () {
   }
   function set(k, v) { C[k] = v; try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} }
 
+  var dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res) {
+      try {
+        if (!window.indexedDB) return res(null);
+        var r = indexedDB.open('kmsp_cache', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('c'); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+        r.onblocked = function () { res(null); };
+        setTimeout(function () { res(null); }, 3000);
+      } catch (e) { res(null); }
+    });
+    return dbp;
+  }
+
   var S = {
     get: get, set: set,
     playlists: function () { return get('playlists', []); },
@@ -21,9 +38,13 @@ var Store = (function () {
     settings: function () {
       var s = get('settings', {});
       var tv = !!(window.webapis && window.webapis.avplay);
+      var adult = s.adult || (s.hideAdult === false ? 'show' : 'hide');
       return {
         liveFormat: s.liveFormat || (tv ? 'ts' : 'm3u8'),
-        hideAdult: s.hideAdult !== false,
+        adult: adult,                       /* hide | pin | show */
+        hideAdult: adult === 'hide',
+        pinHash: s.pinHash || '',
+        aspect: s.aspect || 'fit',          /* fit | fill | zoom */
         clock24: s.clock24 !== false
       };
     },
@@ -48,6 +69,50 @@ var Store = (function () {
         for (var i = 0; i < keys.length - 400; i++) delete p[keys[i]];
       }
       set('prog_' + pid, p);
+    },
+
+    recents: function (pid) { return get('rec_' + pid, []); },
+    pushRecent: function (pid, id) {
+      var l = S.recents(pid).filter(function (x) { return x !== String(id); });
+      l.unshift(String(id));
+      set('rec_' + pid, l.slice(0, 20));
+    },
+
+    /* ---------- Cache des listes (IndexedDB) ---------- */
+    cacheGet: function (key) {
+      return idb().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (res) {
+          try {
+            var r = db.transaction('c', 'readonly').objectStore('c').get(key);
+            r.onsuccess = function () { res(r.result || null); };
+            r.onerror = function () { res(null); };
+          } catch (e) { res(null); }
+        });
+      });
+    },
+    cacheSet: function (key, v) {
+      idb().then(function (db) {
+        if (!db) return;
+        try { db.transaction('c', 'readwrite').objectStore('c').put({ t: Date.now(), v: v }, key); } catch (e) {}
+      });
+    },
+    cacheClear: function (pid) {
+      return idb().then(function (db) {
+        if (!db) return;
+        return new Promise(function (res) {
+          try {
+            var st = db.transaction('c', 'readwrite').objectStore('c'), r = st.openCursor();
+            r.onsuccess = function () {
+              var c = r.result;
+              if (!c) return res();
+              if (!pid || String(c.key).indexOf(pid + ':') === 0) c.delete();
+              c.continue();
+            };
+            r.onerror = function () { res(); };
+          } catch (e) { res(); }
+        });
+      });
     },
 
     history: function (pid) { return get('hist_' + pid, []); },

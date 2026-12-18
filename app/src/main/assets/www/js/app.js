@@ -82,7 +82,7 @@ var App = (function () {
       A.alert('Connexion impossible', (e && e.message ? e.message : String(e)) + '\n\nVérifiez l\'adresse du serveur, vos identifiants et la connexion Internet de la TV.');
     });
   };
-  A.reloadProvider = function () { if (A.playlist) A.provider = Api.create(A.playlist); };
+  A.reloadProvider = function () { Store.cacheClear(A.pid); if (A.playlist) A.provider = Api.create(A.playlist); };
 
   /* ---------- Chargement / messages ---------- */
   A.loading = function (t) {
@@ -102,11 +102,12 @@ var App = (function () {
     var d = withSpatial({});
     var buttons = o.buttons && o.buttons.length ? o.buttons : [{ label: 'OK', primary: true }];
     d.el = document.createElement('div');
-    d.el.className = 'dlg-wrap';
+    d.el.className = 'dlg-wrap' + (o.menu ? ' menu' : '');
     d.el.innerHTML = '<div class="dlg"><h3>' + U.esc(o.title || '') + '</h3>' + (o.msg ? '<p>' + U.esc(o.msg).replace(/\n/g, '<br>') + '</p>' : '') +
-      (o.input ? '<input class="inp f dlg-in" type="text" value="' + U.esc(o.input.value || '') + '" placeholder="' + U.esc(o.input.placeholder || '') + '" autocomplete="off" spellcheck="false">' : '') +
-      '<div class="dlg-btns">' + buttons.map(function (b, i) {
-        return '<div class="btn f' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : '') + '" data-i="' + i + '"><span>' + U.esc(b.label) + '</span></div>';
+      (o.input ? '<input class="inp f dlg-in" type="' + (o.input.type || 'text') + '"' + (o.input.type === 'password' ? ' inputmode="numeric" maxlength="8"' : '') + ' value="' + U.esc(o.input.value || '') + '" placeholder="' + U.esc(o.input.placeholder || '') + '" autocomplete="off" spellcheck="false">' : '') +
+      '<div class="dlg-btns' + (o.menu ? ' scroll' : '') + '">' + buttons.map(function (b, i) {
+        return '<div class="btn f' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : '') + (b.on ? ' on' : '') + '" data-i="' + i + '">' +
+          (b.icon ? U.icon(b.icon) : '') + '<span>' + U.esc(b.label) + '</span>' + (b.on ? U.icon('check', 'chk') : '') + '</div>';
       }).join('') + '</div></div>';
     stage.appendChild(d.el);
     dialogs.push(d);
@@ -127,8 +128,24 @@ var App = (function () {
       }
     };
     if (input) { d.focus(input); setTimeout(function () { try { input.focus(); } catch (e) {} }, 50); }
+    else if (o.focus != null && q(d.el, '[data-i="' + o.focus + '"]')) d.focus(q(d.el, '[data-i="' + o.focus + '"]'));
     else d.focusFirst(q(d.el, '.dlg-btns'));
     return d;
+  };
+  /* Menu vertical : items {label, icon, on, fn} */
+  A.menu = function (title, items, onCancel) {
+    var f = 0; items.forEach(function (it, i) { if (it.on) f = i; });
+    return A.dialog({ title: title, menu: true, buttons: items, focus: f, onCancel: onCancel });
+  };
+  /* Code parental : demande le code puis appelle ok() */
+  A.pinOk = false;
+  A.askPin = function (ok) {
+    var st = Store.settings();
+    if (!st.pinHash || A.pinOk) { A.pinOk = true; ok(); return; }
+    A.dialog({ title: 'Code parental', msg: 'Entrez le code pour ouvrir cette catégorie.', input: { type: 'password', placeholder: '••••' },
+      buttons: [{ label: 'Valider', primary: true, fn: function (v) {
+        if (U.hash(String(v || '').trim()) === st.pinHash) { A.pinOk = true; ok(); } else A.toast('Code incorrect');
+      } }, { label: 'Annuler' }] });
   };
   A.alert = function (title, msg, cb) { A.dialog({ title: title, msg: msg, buttons: [{ label: 'OK', primary: true, fn: cb }], onCancel: cb }); };
   A.prompt = function (o, cb) {

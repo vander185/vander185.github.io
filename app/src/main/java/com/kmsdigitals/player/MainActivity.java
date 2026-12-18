@@ -22,8 +22,11 @@ import androidx.annotation.OptIn;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.Format;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.Tracks;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
@@ -34,7 +37,11 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 import androidx.media3.ui.PlayerView;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * KMS Player pour Android TV / Google TV et téléphones.
@@ -153,6 +160,7 @@ public class MainActivity extends Activity {
                     event("bufferingEnd", null, false);
                 } else if (state == Player.STATE_ENDED) event("ended", null, false);
             }
+            @Override public void onTracksChanged(Tracks tracks) { updateTracks(tracks); }
             @Override public void onPlayerError(PlaybackException e) {
                 if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                     player.seekToDefaultPosition();
@@ -191,6 +199,9 @@ public class MainActivity extends Activity {
                 if (currentUrl == null) return;
                 MediaItem.Builder b = new MediaItem.Builder().setUri(currentUrl);
                 if (isHls(currentUrl)) b.setMimeType(MimeTypes.APPLICATION_M3U8);
+                player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build());
+                tracksJson = "[]";
                 player.setMediaItem(b.build());
                 player.setPlayWhenReady(false);
                 player.prepare();
@@ -219,6 +230,67 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
+
+        /* Format d'image : fit | fill | zoom */
+        @JavascriptInterface public void setResize(final String mode) {
+            ui.post(() -> playerView.setResizeMode("fill".equals(mode) ? AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    : "zoom".equals(mode) ? AspectRatioFrameLayout.RESIZE_MODE_ZOOM : AspectRatioFrameLayout.RESIZE_MODE_FIT));
+        }
+        /* Pistes audio et sous-titres : [{type, index, lang, label, selected}] */
+        @JavascriptInterface public String getTracks() { return tracksJson; }
+        @JavascriptInterface public void selectTrack(final String type, final int index) {
+            ui.post(() -> {
+                boolean text = "TEXT".equals(type);
+                int ct = text ? C.TRACK_TYPE_TEXT : C.TRACK_TYPE_AUDIO;
+                if (index < 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .setTrackTypeDisabled(ct, true).build());
+                    return;
+                }
+                for (TrackRef r : trackRefs) {
+                    if (r.type == ct && r.index == index) {
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                                .setTrackTypeDisabled(ct, false)
+                                .setOverrideForType(new TrackSelectionOverride(r.group.getMediaTrackGroup(), r.trackIndex))
+                                .build());
+                        return;
+                    }
+                }
+            });
+        }
+    }
+
+    private static class TrackRef {
+        int type, index, trackIndex; Tracks.Group group;
+        TrackRef(int type, int index, Tracks.Group g, int ti) { this.type = type; this.index = index; this.group = g; this.trackIndex = ti; }
+    }
+    private final List<TrackRef> trackRefs = new ArrayList<>();
+    private volatile String tracksJson = "[]";
+
+    private void updateTracks(Tracks tracks) {
+        trackRefs.clear();
+        JSONArray out = new JSONArray();
+        int n = 0;
+        for (Tracks.Group g : tracks.getGroups()) {
+            int t = g.getType();
+            if (t != C.TRACK_TYPE_AUDIO && t != C.TRACK_TYPE_TEXT) continue;
+            for (int i = 0; i < g.length; i++) {
+                if (!g.isTrackSupported(i)) continue;
+                Format f = g.getTrackFormat(i);
+                TrackRef r = new TrackRef(t, n++, g, i);
+                trackRefs.add(r);
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("type", t == C.TRACK_TYPE_TEXT ? "TEXT" : "AUDIO");
+                    o.put("index", r.index);
+                    o.put("lang", f.language == null ? "" : f.language);
+                    o.put("label", f.label == null ? "" : f.label);
+                    o.put("selected", g.isTrackSelected(i));
+                    out.put(o);
+                } catch (Exception ignored) { }
+            }
+        }
+        tracksJson = out.toString();
     }
 
     /* ---------- Télécommande : on traduit en codes Samsung pour l'interface ---------- */
