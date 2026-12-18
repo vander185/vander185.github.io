@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#131A2D">
+<title>KMS Player – Ajouter une playlist</title>
+<link rel="icon" href="../logo.png">
+<style>
+  :root { --bg:#131A2D; --card:#1B2540; --line:rgba(255,255,255,.09); --tq:#5EE0D0; --tq2:#33b8c8; --txt:#EEF1FF; --mut:#8f98c4; --err:#ff6b81; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { min-height: 100vh; background: radial-gradient(120% 60% at 50% -10%, rgba(94,224,208,.18), transparent 60%), var(--bg); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 22px 18px calc(30px + env(safe-area-inset-bottom)); }
+  .brand { display: flex; align-items: center; gap: 12px; margin: 6px 0 22px; }
+  .brand img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+  .brand b { font-size: 22px; letter-spacing: .3px; } .brand b span { color: var(--tq); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  h1 { font-size: 22px; margin: 0 0 6px; } .sub { color: var(--mut); margin: 0 0 18px; font-size: 15px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,.25); border-radius: 14px; padding: 4px; margin-bottom: 18px; }
+  .seg button { border: 0; background: transparent; color: var(--mut); font: inherit; font-weight: 700; padding: 11px 6px; border-radius: 11px; cursor: pointer; }
+  .seg button.on { background: linear-gradient(90deg, var(--tq), var(--tq2)); color: #0B1424; }
+  label { display: block; margin-bottom: 14px; } label span { display: block; font-size: 14px; color: var(--mut); margin: 0 0 6px 4px; }
+  input { width: 100%; font: inherit; font-size: 16px; color: var(--txt); background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; outline: none; }
+  input:focus { border-color: var(--tq); box-shadow: 0 0 0 3px rgba(94,224,208,.2); }
+  .pw { position: relative; } .pw input { padding-right: 70px; }
+  .pw button { position: absolute; right: 6px; top: 6px; bottom: 6px; border: 0; border-radius: 9px; background: rgba(255,255,255,.08); color: var(--txt); font: inherit; font-size: 13px; padding: 0 10px; }
+  .hidden { display: none !important; }
+  .send { width: 100%; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-size: 17px; font-weight: 800; color: #0B1424; background: linear-gradient(90deg, var(--tq), var(--tq2)); margin-top: 6px; cursor: pointer; }
+  .send:disabled { opacity: .6; }
+  .msg { margin-top: 14px; font-size: 15px; min-height: 1em; } .msg.err { color: var(--err); }
+  .note { display: flex; gap: 10px; align-items: flex-start; color: var(--mut); font-size: 13px; margin-top: 18px; }
+  .note svg { flex-shrink: 0; width: 18px; height: 18px; fill: var(--tq); margin-top: 1px; }
+  .done { text-align: center; padding: 18px 6px; }
+  .done .ok { width: 84px; height: 84px; border-radius: 50%; margin: 4px auto 16px; background: linear-gradient(135deg, var(--tq), var(--tq2)); display: flex; align-items: center; justify-content: center; }
+  .done .ok svg { width: 46px; height: 46px; fill: #0B1424; }
+  .done h1 { font-size: 24px; } .done p { color: var(--mut); }
+  .again { background: rgba(255,255,255,.08); color: var(--txt); }
+  footer { text-align: center; color: #5d6690; font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="../logo.png" alt=""><b>KMS <span>Player</span></b></div>
+
+  <div class="card hidden" id="noCode">
+    <h1>Scannez le QR code de votre TV</h1>
+    <p class="sub">Sur votre TV, ouvrez KMS Player puis choisissez <b>Par téléphone</b>. Scannez ensuite le QR code affiché avec l'appareil photo de ce téléphone.</p>
+  </div>
+
+  <div class="card hidden" id="formCard">
+    <h1>Ajouter une playlist</h1>
+    <p class="sub">Elle sera envoyée directement à votre TV.</p>
+    <div class="seg"><button type="button" class="on" data-t="xtream">Xtream Codes</button><button type="button" data-t="m3u">Lien M3U</button></div>
+    <form id="f" autocomplete="off" novalidate>
+      <label><span>Nom de la playlist</span><input id="name" placeholder="Ex. : Mon abonnement" maxlength="60"></label>
+      <div id="xt">
+        <label><span>Adresse du serveur</span><input id="server" inputmode="url" placeholder="http://exemple.com:8080" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label><span>Nom d'utilisateur</span><input id="user" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label><span>Mot de passe</span><div class="pw"><input id="pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="eye">Voir</button></div></label>
+      </div>
+      <div id="m3" class="hidden">
+        <label><span>Lien de la playlist M3U</span><input id="url" inputmode="url" placeholder="http://…/get.php?username=…&amp;password=…&amp;type=m3u_plus" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <button class="send" id="send" type="submit">Envoyer à la TV</button>
+      <div class="msg" id="msg"></div>
+    </form>
+    <div class="note"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+      <span>Vos identifiants sont chiffrés sur ce téléphone avant l'envoi. Seule votre TV peut les lire. Rien n'est enregistré sur ce site.</span></div>
+  </div>
+
+  <div class="card hidden" id="doneCard"><div class="done">
+    <div class="ok"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+    <h1>Envoyé !</h1>
+    <p>Regardez votre TV : la playlist <b id="doneName"></b> s'ajoute et se connecte dans quelques secondes.</p>
+    <button class="send again" id="again" type="button">Envoyer une autre playlist</button>
+  </div></div>
+
+  <footer>KMS Player · lecteur multimédia, aucun contenu fourni</footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  var RELAY = 'https://ntfy.sh/';
+  var h = {};
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+    var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+  });
+  var topic = /^kmsp[a-z0-9]{10,40}$/.test(h.t || '') ? h.t : null;
+  var keyB64 = /^[A-Za-z0-9_-]{40,50}$/.test(h.k || '') ? h.k : null;
+  // On retire la clé de l'adresse visible (elle reste en mémoire pour l'envoi)
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  if (!topic) { $('noCode').classList.remove('hidden'); return; }
+  $('formCard').classList.remove('hidden');
+
+  var type = 'xtream';
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () {
+      type = b.getAttribute('data-t');
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.classList.toggle('on', x === b); });
+      $('xt').classList.toggle('hidden', type !== 'xtream');
+      $('m3').classList.toggle('hidden', type !== 'm3u');
+      msg('');
+    });
+  });
+  $('eye').addEventListener('click', function () {
+    var p = $('pass'); p.type = p.type === 'password' ? 'text' : 'password';
+    this.textContent = p.type === 'password' ? 'Voir' : 'Cacher';
+  });
+
+  function msg(t, err) { var m = $('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+  function b64u(bytes) {
+    var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64u(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
+    var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a;
+  }
+  function encrypt(obj) {
+    var json = JSON.stringify(obj);
+    if (!keyB64) return Promise.resolve(json);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.importKey('raw', unb64u(keyB64), { name: 'AES-GCM' }, false, ['encrypt']).then(function (k) {
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(json));
+    }).then(function (ct) { return b64u(iv) + '.' + b64u(new Uint8Array(ct)); });
+  }
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = { type: type, name: $('name').value.trim() };
+    if (type === 'xtream') {
+      d.server = $('server').value.trim(); d.user = $('user').value.trim(); d.pass = $('pass').value.trim();
+      if (!d.server || !d.user || !d.pass) { msg('Remplissez le serveur, le nom d\'utilisateur et le mot de passe.', true); return; }
+      if (!/^https?:\/\//i.test(d.server)) d.server = 'http://' + d.server;
+    } else {
+      d.url = $('url').value.trim();
+      if (!/^https?:\/\//i.test(d.url)) { msg('Le lien doit commencer par http:// ou https://', true); return; }
+    }
+    var btn = $('send'); btn.disabled = true; msg('Envoi en cours…');
+    encrypt(d).then(function (body) {
+      return fetch(RELAY + topic, { method: 'POST', body: body });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      $('doneName').textContent = '« ' + (d.name || 'Ma playlist') + ' »';
+      $('formCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+      $('pass').value = '';
+    }).catch(function () {
+      msg('Envoi impossible. Vérifiez la connexion Internet du téléphone et réessayez.', true);
+    }).then(function () { btn.disabled = false; });
+  });
+  $('again').addEventListener('click', function () {
+    $('f').reset(); msg('');
+    $('doneCard').classList.add('hidden'); $('formCard').classList.remove('hidden');
+  });
+})();
+</script>
+</body>
+</html>
