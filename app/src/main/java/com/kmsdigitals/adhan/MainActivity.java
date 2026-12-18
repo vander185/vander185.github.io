@@ -26,6 +26,7 @@ import android.webkit.WebViewClient;
 
 import org.json.JSONObject;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 
@@ -154,6 +155,61 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void jsCall(final String js) { ui.post(() -> web.evaluateJavascript(js, null)); }
+
+    /** Télécharge la nouvelle APK puis ouvre l'installateur Android (les données de l'appli sont conservées). */
+    private void downloadAndInstall(String url) {
+        try {
+            if (!url.startsWith("https://vander185.github.io/")) throw new Exception("Adresse de mise à jour refusée.");
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                ui.post(() -> {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ignored) { }
+                });
+                jsCall("window.KMSApkDone&&KMSApkDone(" + JSONObject.quote("Autorisez KMS Adhan à installer des applis (écran qui vient de s'ouvrir), puis revenez et choisissez à nouveau « Installer ».") + ")");
+                return;
+            }
+            java.io.File dir = new java.io.File(getCacheDir(), "update");
+            dir.mkdirs();
+            java.io.File f = new java.io.File(dir, "KMSAdhan.apk");
+            java.net.HttpURLConnection c = null;
+            String u = url;
+            for (int i = 0; i < 5; i++) {
+                c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                int code = c.getResponseCode();
+                if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) { u = new java.net.URL(new java.net.URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
+                if (code != 200) throw new Exception("Erreur du serveur (" + code + ").");
+                break;
+            }
+            long total = c.getContentLength(), done = 0; int last = -1;
+            try (InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n); done += n;
+                    if (total > 0) { int pct = (int) (done * 100 / total); if (pct != last) { last = pct; jsCall("window.KMSApkProgress&&KMSApkProgress(" + pct + ")"); } }
+                }
+            } finally { c.disconnect(); }
+            final Uri apk = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".update", f);
+            ui.post(() -> {
+                try {
+                    Intent it = new Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(it);
+                    web.evaluateJavascript("window.KMSApkDone&&KMSApkDone(null)", null);
+                } catch (Exception e) {
+                    web.evaluateJavascript("window.KMSApkDone&&KMSApkDone(" + JSONObject.quote("Impossible d'ouvrir l'installateur : " + e.getMessage()) + ")", null);
+                }
+            });
+        } catch (Exception e) {
+            jsCall("window.KMSApkDone&&KMSApkDone(" + JSONObject.quote("Téléchargement impossible : " + e.getMessage()) + ")");
+        }
+    }
+
+
     /* ---------- Pont JavaScript ---------- */
     private class Bridge {
         @JavascriptInterface public boolean isTV() { return Alerts.isTV(MainActivity.this); }
@@ -169,5 +225,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean canOverlay() { return Alerts.canOverlay(MainActivity.this); }
         @JavascriptInterface public void openOverlaySettings() { ui.post(MainActivity.this::openOverlaySettings); }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
+        @JavascriptInterface public int versionCode() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+        }
+        @JavascriptInterface public void installApk(final String url) { new Thread(() -> downloadAndInstall(url)).start(); }
     }
 }
