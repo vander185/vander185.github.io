@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.5.4';
+  var VERSION = '1.5.5';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -236,7 +236,7 @@
   function act(a) {
     if (view === 'mosques') return mosqueAct(a);
     if (a === 'place') { mosqFrom = 'main'; return openMosques(); }
-    if (a === 'mosque') { mosqFrom = 'settings'; return openMosques(); }
+    if (a === 'mosque') { mosqFrom = 'settings'; if (!S.mw || !S.mw.token) return renderLogin(); return openMosques(); }
     if (view === 'cities') {
       var back = function () { if (citiesFrom === 'mosques') renderMosques('p:city'); else renderSettings('city'); };
       if (a === 'auto') { L = L && L.src === 'manual' ? null : L; locate(true); back(); return; }
