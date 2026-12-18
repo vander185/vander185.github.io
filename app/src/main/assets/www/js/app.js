@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.2.1';
+  var VERSION = '1.3.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -18,6 +18,20 @@
   var PIN = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="#5EE0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
   var BELL_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 9.3-5"/><path d="M18 8c0 7 3 9 3 9H9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M2 2l20 20"/></svg>';
+  var ICONS = {
+    back: '<path d="M15 18l-6-6 6-6"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>',
+    moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+  };
+  function ic(n) { return '<svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
+  function tabsHtml(active) {
+    if (tv) return '';
+    return '<nav class="tabs">' + [['main', 'clock', 'Horaires'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (t) {
+      return '<button data-tab="' + t[0] + '" class="' + (t[0] === active ? 'on' : '') + '"' + (t[0] === active ? ' aria-current="page"' : '') + '>' + ic(t[1]) + '<span>' + t[2] + '</span></button>';
+    }).join('') + '</nav>';
+  }
   function icon(tpl, s, c) { return tpl.replace(/\{s\}/g, s).replace('{c}', c || '#0B1424'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -70,16 +84,16 @@
   }
   window.addEventListener('resize', fit);
 
-  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  function toast(m) { var t = document.getElementById('toast'); if (tv) t.classList.add('tvt'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
 
   /* ---------- Écran principal ---------- */
-  var view = 'main', live = {};
+  var view = 'main', live = {}, tvBtn = 0, modKey = null;
   function locLabel() {
     if (!L) return 'Localisation…';
     return (L.city || (L.lat.toFixed(2) + ', ' + L.lon.toFixed(2))) + (L.src === 'gps' ? ' · position de l\'appareil' : L.src === 'ip' ? ' · position approximative' : '');
   }
   function renderMain() {
-    view = 'main';
+    view = 'main'; modKey = null;
     if (!L) {
       root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><div class="ic">' + icon(ICON, 40) + '</div><h1>KMS <b>Adhan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
         : '<div class="ph" style="justify-content:center;align-items:center"><div class="brand"><div class="ic" style="width:48px;height:48px;border-radius:14px">' + icon(ICON, 28) + '</div><h1 style="font-size:26px">KMS <b>Adhan</b></h1></div><div style="color:#B9C7DD">Recherche de votre position…</div></div>';
@@ -95,11 +109,12 @@
       }).join('');
       root.innerHTML = '<div id="stage"><div class="tv">' +
         '<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5EE0D0" stroke-width=".6"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="42"/></g></svg>' +
-        '<div class="top"><div class="brand"><div class="ic">' + icon(ICON, 39) + '</div><h1>KMS <b>Adhan</b></h1></div><div class="loc">' + icon(PIN, 30) + '<span>' + esc(locLabel()) + '</span></div></div>' +
+        '<div class="top"><div class="brand"><div class="ic">' + icon(ICON, 39) + '</div><h1>KMS <b>Adhan</b></h1></div><div class="tvnav">' +
+          [['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (b, i) { return '<button class="btn' + (i === tvBtn ? ' f' : '') + '" data-act="' + b[0] + '">' + ic(b[1]) + '<span>' + b[2] + '</span></button>'; }).join('') + '</div></div>' +
         '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cd num" id="cd"></div></div></div>' +
         '<div class="row6">' + cards + '</div>' +
-        '<div class="tvbar"><span>OK : réglages · Retour : quitter</span><span>' + Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '') + '</span></div>' +
+        '<div class="tvbar"><span>' + icon(PIN, 20).replace('<svg', '<svg style="vertical-align:-3px"') + ' ' + esc(locLabel()) + ' · ' + Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '') + '</span><span>◀ ▶ : choisir · OK : ouvrir · Retour : quitter</span></div>' +
         '</div></div>';
       stage = document.getElementById('stage'); fit();
     } else {
@@ -113,7 +128,7 @@
       root.innerHTML = '<div class="ph"><div class="top"><h1>KMS <span class="acc">Adhan</span></h1><div class="loc">' + icon(PIN, 16) + '<span>' + esc(L.city || 'Ma position') + '</span></div></div>' +
         '<div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="nx"><div class="lb">Prochaine prière</div><div class="r"><span>' + NAMES[n.idx].fr + '</span><span class="num">' + hm(n.at) + '</span></div><div class="cd" id="cd"></div></div>' +
-        rows + '<div class="actions"><button class="btn" data-act="locate">Ma position</button><button class="btn pri" data-act="settings">Réglages</button></div></div>';
+        rows + '</div>' + tabsHtml('main');
       stage = null;
     }
     live = { next: n };
@@ -136,7 +151,7 @@
   /* ---------- Réglages ---------- */
   var setItems = [], fIdx = 0;
   function renderSettings(focusAct) {
-    view = 'settings';
+    view = 'settings'; modKey = null; if (window.Qibla) Qibla.stop();
     var m = opts().method;
     var items = [
       ['sec', 'Position'],
@@ -158,7 +173,7 @@
     renderList('Réglages', items, focusAct);
   }
   function renderCities() {
-    view = 'cities';
+    view = 'cities'; modKey = null;
     var items = [['auto', 'Position automatique (appareil / Internet)', '']];
     CITIES.forEach(function (c, i) { items.push(['c:' + i, c[0], L && L.src === 'manual' && L.city === c[0] ? '✓' : '']); });
     renderList('Choisir une ville', items, L && L.src === 'manual' ? 'c:' + CITIES.map(function (c) { return c[0]; }).indexOf(L.city) : 'auto');
@@ -170,7 +185,7 @@
       return '<button class="item" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="v">' + (x[2] || '') + '</span></button>';
     }).join('');
     var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : modifier · Retour : revenir</div>' : '') + '</div>';
-    root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>';
+    root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>' + tabsHtml('settings');
     stage = document.getElementById('stage'); fit();
     fIdx = Math.max(0, setItems.map(function (x) { return x[0]; }).indexOf(focusAct));
     focusItem();
@@ -193,6 +208,8 @@
       saveAll(); toast('Horaires pour ' + c[0]); renderSettings('city'); return;
     }
     if (a === 'settings') return renderSettings();
+    if (a === 'quran') return goTab('quran');
+    if (a === 'qibla') return goTab('qibla');
     if (a === 'locate') { if (L && L.src === 'manual') L.src = 'old'; locate(true); return; }
     if (a === 'city') return renderCities();
     if (a === 'back') return renderMain();
@@ -264,16 +281,30 @@
     if (alertEl) { if (k === 13 || k === 10009 || k === 27 || k === 8) { closeAlert(); e.preventDefault(); } return; }
     if (k === 10009 || k === 27 || k === 8) {
       e.preventDefault();
+      if (modKey) { modKey('back'); return; }
       if (view === 'cities') renderSettings('city');
       else if (view === 'settings') renderMain();
       else Platform.exit();
       return;
     }
-    if (view === 'main') { if (k === 13) { e.preventDefault(); renderSettings(); } return; }
+    if (modKey) {
+      var map = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok' };
+      if (map[k]) { e.preventDefault(); modKey(map[k]); }
+      return;
+    }
+    if (view === 'main') {
+      if (k === 37 || k === 39) { e.preventDefault(); tvBtn = (tvBtn + (k === 39 ? 1 : 2)) % 3; Array.prototype.forEach.call(root.querySelectorAll('.tvnav .btn'), function (b, i) { b.classList.toggle('f', i === tvBtn); }); }
+      else if (k === 13) { e.preventDefault(); act(['quran', 'qibla', 'settings'][tvBtn]); }
+      return;
+    }
     if (k === 38 || k === 40) { e.preventDefault(); fIdx = Math.max(0, Math.min(setItems.length - 1, fIdx + (k === 40 ? 1 : -1))); focusItem(); }
     else if (k === 13) { e.preventDefault(); act(setItems[fIdx][0]); }
   });
   root.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tab]') : null;
+    if (t) { goTab(t.getAttribute('data-tab')); return; }
+    var mk = e.target.closest ? e.target.closest('[data-k]') : null;
+    if (mk) { var kk = mk.getAttribute('data-k'); if (view === 'qibla') Qibla.act(kk); else Quran.act(kk); return; }
     var b = e.target.closest ? e.target.closest('[data-act],[data-bell]') : null;
     if (!b) return;
     if (b.getAttribute('data-bell')) { var k = b.getAttribute('data-bell'); S.alerts[k] = !S.alerts[k]; saveAll(); renderMain(); toast(S.alerts[k] ? 'Notification activée' : 'Notification coupée'); return; }
@@ -288,8 +319,30 @@
     var ev = Platform.launchAlert();
     if (ev && ev.at !== (window.__lastAlertAt || 0)) { window.__lastAlertAt = ev.at; showAlert(ev, true); }
     if (view === 'main') renderMain();
+    else if (view === 'qibla' && window.Qibla) Qibla.open();
     reschedule();
   });
+
+  /* ---------- Modules Coran et Qibla ---------- */
+  function goTab(tn) {
+    if (tn !== 'qibla' && window.Qibla) Qibla.stop();
+    if (tn === 'main') { renderMain(); return; }
+    if (tn === 'settings') { renderSettings(); return; }
+    if (tn === 'quran') { Quran.openIndex(); return; }
+    if (tn === 'qibla') { Qibla.open(); return; }
+  }
+  var Core = {
+    root: root, tv: tv, toast: toast, icon: ic, tabs: tabsHtml,
+    loc: function () { return L; },
+    home: function () { renderMain(); },
+    setView: function (name, keyFn) { view = name; modKey = keyFn; Core.view = name; },
+    render: function (html, cls) {
+      root.innerHTML = tv ? '<div id="stage"><div class="tvx ' + cls + '">' + html + '</div></div>' : '<div class="ph ' + cls + '">' + html + '</div>';
+      stage = document.getElementById('stage'); fit();
+    }
+  };
+  if (window.Quran) Quran.init(Core);
+  if (window.Qibla) Qibla.init(Core);
 
   /* ---------- Démarrage ---------- */
   Platform.registerKeys();

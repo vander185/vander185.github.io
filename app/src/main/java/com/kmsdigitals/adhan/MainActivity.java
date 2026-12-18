@@ -30,7 +30,53 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements android.hardware.SensorEventListener {
+    /* ---------- Boussole (Qibla) ---------- */
+    private android.hardware.SensorManager sm;
+    private boolean compassOn = false;
+    private float lastAz = -999; private long lastSent = 0; private int compassAcc = 3;
+    private final float[] rot = new float[9], rot2 = new float[9], ori = new float[3];
+
+    private void startCompass() {
+        if (sm == null) sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm == null || compassOn) return;
+        android.hardware.Sensor s = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+        if (s == null) return;
+        compassOn = sm.registerListener(this, s, android.hardware.SensorManager.SENSOR_DELAY_UI);
+    }
+    private void stopCompass() { if (sm != null && compassOn) sm.unregisterListener(this); compassOn = false; }
+    @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { compassAcc = a; }
+    @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+        android.hardware.SensorManager.getRotationMatrixFromVector(rot, e.values);
+        int r = getWindowManager().getDefaultDisplay().getRotation();
+        int ax = android.hardware.SensorManager.AXIS_X, ay = android.hardware.SensorManager.AXIS_Y;
+        if (r == android.view.Surface.ROTATION_90) android.hardware.SensorManager.remapCoordinateSystem(rot, ay, android.hardware.SensorManager.AXIS_MINUS_X, rot2);
+        else if (r == android.view.Surface.ROTATION_180) android.hardware.SensorManager.remapCoordinateSystem(rot, android.hardware.SensorManager.AXIS_MINUS_X, android.hardware.SensorManager.AXIS_MINUS_Y, rot2);
+        else if (r == android.view.Surface.ROTATION_270) android.hardware.SensorManager.remapCoordinateSystem(rot, android.hardware.SensorManager.AXIS_MINUS_Y, ax, rot2);
+        else System.arraycopy(rot, 0, rot2, 0, 9);
+        android.hardware.SensorManager.getOrientation(rot2, ori);
+        float az = (float) Math.toDegrees(ori[0]);
+        az += declination();
+        az = (az + 360) % 360;
+        long now = System.currentTimeMillis();
+        float d = Math.abs(((az - lastAz + 540) % 360) - 180);
+        if (d < 0.4f || now - lastSent < 40) return;
+        lastAz = az; lastSent = now;
+        web.evaluateJavascript("window.KMSCompass&&KMSCompass(" + az + "," + compassAcc + ")", null);
+    }
+    private float decl = Float.NaN;
+    /* Déclinaison magnétique au lieu de l'utilisateur (nord magnétique -> nord géographique) */
+    private float declination() {
+        if (!Float.isNaN(decl)) return decl;
+        decl = 0;
+        try {
+            JSONObject loc = new JSONObject(Scheduler.prefs(this).getString("cfg", "{}")).optJSONObject("loc");
+            if (loc != null) decl = new android.hardware.GeomagneticField((float) loc.getDouble("lat"), (float) loc.getDouble("lon"), 0, System.currentTimeMillis()).getDeclination();
+        } catch (Exception ignored) { }
+        return decl;
+    }
+    @Override protected void onPause() { super.onPause(); stopCompass(); }
+
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private static final int REQ_LOC = 7, REQ_NOTIF = 8;
@@ -225,6 +271,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean canOverlay() { return Alerts.canOverlay(MainActivity.this); }
         @JavascriptInterface public void openOverlaySettings() { ui.post(MainActivity.this::openOverlaySettings); }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
+        @JavascriptInterface public void startCompass() { ui.post(MainActivity.this::startCompass); }
+        @JavascriptInterface public void stopCompass() { ui.post(MainActivity.this::stopCompass); }
         @JavascriptInterface public int versionCode() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
         }
