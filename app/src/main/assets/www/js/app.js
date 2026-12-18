@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.5.2';
+  var VERSION = '1.5.3';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -265,18 +265,25 @@
   }
 
   /* ---------- Localisation ---------- */
+  var locating = false;
   function locate(force) {
     if (L && L.src === 'manual' && !force) return;
-    if (!force && L && L.t && Date.now() - L.t < 6 * 3600000) return;
+    if (!force && L && L.t && Date.now() - L.t < 10 * 60000) return;   /* au plus toutes les 10 min, à chaque ouverture */
+    if (locating && !force) return;
+    locating = true;
     if (force) toast('Recherche de votre position…');
     Platform.locate(function (r) {
+      locating = false;
       if (!r) { if (force || !L) toast('Position introuvable : choisissez une ville dans les réglages'); if (!L) renderCities(); return; }
-      var first = !L;
+      var first = !L, far = L && distM(L.lat, L.lon, r.lat, r.lon) > 1500;
+      if (L && L.src === 'manual' && !force) return;
       r.t = Date.now();
       if (!r.cc && L && L.cc && Math.abs(L.lat - r.lat) < 1) r.cc = L.cc;
       L = r; saveAll();
       syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); });
+      reschedule();
       if (force) toast('Position : ' + (r.city || 'trouvée'));
+      else if (far) toast('Nouvelle position : ' + (r.city || 'mise à jour'));
       if (view === 'main' || first) renderMain(); else if (view === 'settings') renderSettings('locate');
     });
   }
@@ -363,6 +370,7 @@
     if (ev && ev.at !== (window.__lastAlertAt || 0)) { window.__lastAlertAt = ev.at; showAlert(ev, true); }
     if (view === 'main') renderMain();
     else if (view === 'qibla' && window.Qibla) Qibla.open();
+    locate(false);
     syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); });
     reschedule();
   });

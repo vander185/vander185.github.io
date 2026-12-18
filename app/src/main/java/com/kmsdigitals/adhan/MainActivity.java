@@ -150,7 +150,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
                 if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
             }
         } catch (SecurityException ignored) { }
-        if (best != null && System.currentTimeMillis() - best.getTime() < 3 * 3600000L) { geocode(best); return; }
+        if (best != null && System.currentTimeMillis() - best.getTime() < 10 * 60000L) { geocode(best); return; }
         final Location fallback = best;
         final boolean[] done = {false};
         final LocationListener li = new LocationListener() {
@@ -170,7 +170,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
             done[0] = true;
             try { lm.removeUpdates(li); } catch (Exception ignored) { }
             if (fallback != null) geocode(fallback); else sendLoc(null);
-        }, 12000);
+        }, 8000);
     }
 
     private void geocode(final Location l) {

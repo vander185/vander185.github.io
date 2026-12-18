@@ -47,7 +47,7 @@ var Platform = (function () {
         clearTimeout(t);
         var r = { lat: p.coords.latitude, lon: p.coords.longitude, city: '', src: 'gps' };
         ipLocate(function (ip) { if (ip && Math.abs(ip.lat - r.lat) < 0.6 && Math.abs(ip.lon - r.lon) < 0.6) { r.city = ip.city; r.cc = ip.cc; } end(r); });
-      }, function () { clearTimeout(t); ipLocate(end); }, { timeout: 10000, maximumAge: 3600000 });
+      }, function () { clearTimeout(t); ipLocate(end); }, { timeout: 10000, maximumAge: 300000 });
       return;
     }
     ipLocate(end);
