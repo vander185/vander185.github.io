@@ -1,0 +1,302 @@
+'use strict';
+/* KMS Adhan – écran des horaires, réglages et alertes */
+(function () {
+  var VERSION = '1.0.0';
+  var root = document.getElementById('root');
+  var tv = Platform.isTV();
+  var NAMES = Prayer.NAMES;
+  var CITIES = [
+    ['Bruxelles', 50.8503, 4.3517, 'BE'], ['Anvers', 51.2194, 4.4025, 'BE'], ['Liège', 50.6326, 5.5797, 'BE'], ['Charleroi', 50.4108, 4.4446, 'BE'],
+    ['Gand', 51.0543, 3.7174, 'BE'], ['Namur', 50.4674, 4.8718, 'BE'], ['Mons', 50.4542, 3.9567, 'BE'], ['Verviers', 50.5891, 5.8622, 'BE'],
+    ['Paris', 48.8566, 2.3522, 'FR'], ['Lille', 50.6292, 3.0573, 'FR'], ['Lyon', 45.764, 4.8357, 'FR'], ['Marseille', 43.2965, 5.3698, 'FR'],
+    ['Amsterdam', 52.3676, 4.9041, 'NL'], ['Rotterdam', 51.9244, 4.4777, 'NL'], ['Casablanca', 33.5731, -7.5898, 'MA'], ['Rabat', 34.0209, -6.8416, 'MA'],
+    ['Tanger', 35.7595, -5.834, 'MA'], ['Tétouan', 35.5889, -5.3626, 'MA'], ['Nador', 35.1681, -2.9335, 'MA'], ['Al Hoceïma', 35.2517, -3.9372, 'MA'],
+    ['Oujda', 34.6814, -1.9086, 'MA'], ['Fès', 34.0181, -5.0078, 'MA'], ['Marrakech', 31.6295, -7.9811, 'MA'], ['Agadir', 30.4278, -9.5981, 'MA'],
+    ['La Mecque', 21.3891, 39.8579, 'SA'], ['Médine', 24.5247, 39.5692, 'SA']
+  ];
+  var ICON = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.5 2 4 4 4 6.5a4 4 0 0 1-8 0C8 7 9.5 5 12 3z"/><path d="M4 21V12h16v9"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg>';
+  var PIN = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="#5EE0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  var BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+  var BELL_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 9.3-5"/><path d="M18 8c0 7 3 9 3 9H9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M2 2l20 20"/></svg>';
+  function icon(tpl, s, c) { return tpl.replace(/\{s\}/g, s).replace('{c}', c || '#0B1424'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function dateFr(d, year) { var s = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (year ? ' ' + d.getFullYear() : ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ---------- Réglages ---------- */
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var S = load('kmsadhan_settings', null);
+  var L = load('kmsadhan_loc', null);
+  function defaultMethod(cc) { return cc === 'MA' ? 'maroc' : cc === 'SA' ? '19' : (cc === 'US' || cc === 'CA') ? '15' : (cc === 'BE' || cc === 'FR' || cc === 'LU' || cc === 'CH') ? '12' : '18'; }
+  if (!S) S = { method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
+  function saveAll() { store('kmsadhan_settings', S); store('kmsadhan_loc', L); reschedule(); }
+
+  function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr }; }
+  function day(offset) { var d = new Date(); d.setDate(d.getDate() + offset); d.setHours(12, 0, 0, 0); return d; }
+  function timesFor(offset) { return L ? Prayer.forDate(day(offset), L.lat, L.lon, opts()) : null; }
+  function nextPrayer(now) {
+    var t = timesFor(0), tm = timesFor(1);
+    for (var i = 0; i < 6; i++) if (i !== 1 && t[i] > now) return { idx: i, at: t[i], today: t, tomorrow: tm, tomorrowNext: false };
+    return { idx: 0, at: tm[0], today: t, tomorrow: tm, tomorrowNext: true };
+  }
+  function events() {
+    if (!L) return [];
+    var now = Date.now(), out = [];
+    [0, 1, 2].forEach(function (o) {
+      var t = timesFor(o);
+      t.forEach(function (at, i) {
+        if (!S.alerts[NAMES[i].k]) return;
+        if (at > now) out.push({ kind: 'now', idx: i, at: at });
+        if (S.remind && i !== 1 && at - 600000 > now) out.push({ kind: 'remind', idx: i, at: at - 600000 });
+      });
+    });
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out.filter(function (e) { return e.at - now < 40 * 3600000; });
+  }
+  function reschedule() { Platform.schedule(events(), { method: opts().method, asr: S.asr, alerts: S.alerts, remind: S.remind, duration: S.duration }, L); }
+
+  /* ---------- Mise à l'échelle TV ---------- */
+  var stage = null;
+  function fit() {
+    if (!stage) return;
+    var sc = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + sc + ')';
+    stage.style.left = Math.round((window.innerWidth - 1920 * sc) / 2) + 'px';
+    stage.style.top = Math.round((window.innerHeight - 1080 * sc) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit);
+
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+
+  /* ---------- Écran principal ---------- */
+  var view = 'main', live = {};
+  function locLabel() {
+    if (!L) return 'Localisation…';
+    return (L.city || (L.lat.toFixed(2) + ', ' + L.lon.toFixed(2))) + (L.src === 'gps' ? ' · position de l\'appareil' : L.src === 'ip' ? ' · position approximative' : '');
+  }
+  function renderMain() {
+    view = 'main';
+    if (!L) {
+      root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><div class="ic">' + icon(ICON, 40) + '</div><h1>KMS <b>Adhan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
+        : '<div class="ph" style="justify-content:center;align-items:center"><div class="brand"><div class="ic" style="width:48px;height:48px;border-radius:14px">' + icon(ICON, 28) + '</div><h1 style="font-size:26px">KMS <b>Adhan</b></h1></div><div style="color:#B9C7DD">Recherche de votre position…</div></div>';
+      stage = document.getElementById('stage'); fit();
+      return;
+    }
+    var now = Date.now(), n = nextPrayer(now), d = new Date();
+    if (tv) {
+      var cards = NAMES.map(function (p, i) {
+        var at = n.tomorrowNext && i === 0 ? n.tomorrow[0] : n.today[i];
+        var cls = i === n.idx ? 'on' : (!n.tomorrowNext && n.today[i] <= now) || n.tomorrowNext ? 'past' : '';
+        return '<div class="pc ' + cls + '"><div class="h"><span>' + p.fr + '</span><span class="ar">' + p.ar + '</span></div><div class="t num">' + hm(at) + '</div>' + (S.alerts[p.k] ? '' : BELL_OFF.replace('width="20" height="20"', 'class="off"')) + '</div>';
+      }).join('');
+      root.innerHTML = '<div id="stage"><div class="tv">' +
+        '<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5EE0D0" stroke-width=".6"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="42"/></g></svg>' +
+        '<div class="top"><div class="brand"><div class="ic">' + icon(ICON, 39) + '</div><h1>KMS <b>Adhan</b></h1></div><div class="loc">' + icon(PIN, 30) + '<span>' + esc(locLabel()) + '</span></div></div>' +
+        '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div></div>' +
+        '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cd num" id="cd"></div></div></div>' +
+        '<div class="row6">' + cards + '</div>' +
+        '<div class="tvbar"><span>OK : réglages · Retour : quitter</span><span>' + Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '') + '</span></div>' +
+        '</div></div>';
+      stage = document.getElementById('stage'); fit();
+    } else {
+      var rows = NAMES.map(function (p, i) {
+        var at = n.tomorrowNext && i === 0 ? n.tomorrow[0] : n.today[i];
+        var cls = i === n.idx ? 'on' : (!n.tomorrowNext && n.today[i] <= now) || n.tomorrowNext ? 'past' : '';
+        var on = S.alerts[p.k];
+        return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tm num">' + hm(at) + '</span>' +
+          '<button class="bell' + (on ? '' : ' mute') + '" data-bell="' + p.k + '" aria-label="' + (on ? 'Désactiver' : 'Activer') + ' la notification de ' + p.fr + '">' + (on ? BELL : BELL_OFF) + '</button></div>';
+      }).join('');
+      root.innerHTML = '<div class="ph"><div class="top"><h1>KMS <span class="acc">Adhan</span></h1><div class="loc">' + icon(PIN, 16) + '<span>' + esc(L.city || 'Ma position') + '</span></div></div>' +
+        '<div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div></div>' +
+        '<div class="nx"><div class="lb">Prochaine prière</div><div class="r"><span>' + NAMES[n.idx].fr + '</span><span class="num">' + hm(n.at) + '</span></div><div class="cd" id="cd"></div></div>' +
+        rows + '<div class="actions"><button class="btn" data-act="locate">Ma position</button><button class="btn pri" data-act="settings">Réglages</button></div></div>';
+      stage = null;
+    }
+    live = { next: n };
+    tick();
+  }
+  function tick() {
+    if (view !== 'main' || !L) return;
+    var now = Date.now(), d = new Date();
+    if (live.next && now >= live.next.at) return renderMain();
+    var el = document.getElementById('hm'); if (el) el.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    el = document.getElementById('ss'); if (el) el.textContent = pad(d.getSeconds());
+    var left = Math.max(0, Math.floor((live.next.at - now) / 1000));
+    el = document.getElementById('cd');
+    if (el) el.textContent = tv ? '− ' + pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60)
+      : 'dans ' + (left >= 3600 ? Math.floor(left / 3600) + ' h ' : '') + pad(Math.floor(left / 60) % 60) + ' min ' + pad(left % 60) + ' s';
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) renderMain();
+  }
+  setInterval(tick, 1000);
+
+  /* ---------- Réglages ---------- */
+  var setItems = [], fIdx = 0;
+  function renderSettings(focusAct) {
+    view = 'settings';
+    var m = opts().method;
+    var items = [
+      ['sec', 'Position'],
+      ['locate', 'Actualiser ma position', L ? esc(L.city || 'Position trouvée') : '—'],
+      ['city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique'],
+      ['sec', 'Calcul des horaires'],
+      ['method', 'Méthode', Prayer.METHODS[m].label],
+      ['asr', 'Heure de Asr', S.asr === 2 ? 'Hanafite' : 'Standard (majorité)'],
+      ['sec', 'Notifications']
+    ];
+    NAMES.forEach(function (p) { items.push(['al:' + p.k, p.fr, S.alerts[p.k] ? 'Oui' : 'Non']); });
+    items.push(['remind', 'Rappel 10 min avant', S.remind ? 'Oui' : 'Non']);
+    if (tv) items.push(['dur', 'Durée d\'affichage sur la TV', S.duration + ' s']);
+    var ov = Platform.overlayState();
+    if (ov !== null) items.push(['overlay', 'Bannière par-dessus les autres applis', ov ? 'Autorisée' : 'À autoriser']);
+    items.push(['test', 'Voir un exemple de notification', '']);
+    items.push(['sec', '']);
+    items.push(['back', tv ? 'Retour aux horaires' : 'Retour', 'KMS Adhan ' + VERSION]);
+    renderList('Réglages', items, focusAct);
+  }
+  function renderCities() {
+    view = 'cities';
+    var items = [['auto', 'Position automatique (appareil / Internet)', '']];
+    CITIES.forEach(function (c, i) { items.push(['c:' + i, c[0], L && L.src === 'manual' && L.city === c[0] ? '✓' : '']); });
+    renderList('Choisir une ville', items, L && L.src === 'manual' ? 'c:' + CITIES.map(function (c) { return c[0]; }).indexOf(L.city) : 'auto');
+  }
+  function renderList(title, items, focusAct) {
+    setItems = items.filter(function (x) { return x[0] !== 'sec'; });
+    var html = items.map(function (x) {
+      if (x[0] === 'sec') return '<div class="sec">' + x[1] + '</div>';
+      return '<button class="item" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="v">' + (x[2] || '') + '</span></button>';
+    }).join('');
+    var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : modifier · Retour : revenir</div>' : '') + '</div>';
+    root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>';
+    stage = document.getElementById('stage'); fit();
+    fIdx = Math.max(0, setItems.map(function (x) { return x[0]; }).indexOf(focusAct));
+    focusItem();
+  }
+  function focusItem() {
+    var els = root.querySelectorAll('.item');
+    Array.prototype.forEach.call(els, function (e, i) { e.classList.toggle('f', i === fIdx && tv); });
+    var el = els[fIdx], lin = document.getElementById('lin');
+    if (tv && el && lin) {
+      var box = lin.parentNode.clientHeight, y = el.offsetTop + el.offsetHeight / 2 - box / 2;
+      y = Math.max(0, Math.min(y, lin.scrollHeight - box));
+      lin.style.transform = 'translateY(' + (-y) + 'px)';
+    }
+  }
+  function act(a) {
+    if (view === 'cities') {
+      if (a === 'auto') { L = L && L.src === 'manual' ? null : L; locate(true); renderSettings('city'); return; }
+      var c = CITIES[+a.slice(2)];
+      L = { lat: c[1], lon: c[2], city: c[0], cc: c[3], src: 'manual', t: Date.now() };
+      saveAll(); toast('Horaires pour ' + c[0]); renderSettings('city'); return;
+    }
+    if (a === 'settings') return renderSettings();
+    if (a === 'locate') { if (L && L.src === 'manual') L.src = 'old'; locate(true); return; }
+    if (a === 'city') return renderCities();
+    if (a === 'back') return renderMain();
+    if (a === 'method') { var ks = Object.keys(Prayer.METHODS); S.method = ks[(ks.indexOf(opts().method) + 1) % ks.length]; }
+    else if (a === 'asr') S.asr = S.asr === 2 ? 1 : 2;
+    else if (a.indexOf('al:') === 0) S.alerts[a.slice(3)] = !S.alerts[a.slice(3)];
+    else if (a === 'remind') S.remind = !S.remind;
+    else if (a === 'dur') S.duration = { 10: 15, 15: 20, 20: 30, 30: 10 }[S.duration] || 15;
+    else if (a === 'overlay') { Platform.openOverlaySettings(); return; }
+    else if (a === 'test') {
+      var n = nextPrayer(Date.now()), ev = { kind: 'now', idx: n.idx, at: n.at, demo: true };
+      if (Platform.testAlert(ev)) { toast(tv ? 'Exemple envoyé : la bannière apparaît par-dessus les applis' : 'Exemple envoyé dans vos notifications'); return; }
+      return showAlert(ev, false);
+    }
+    saveAll();
+    if (view === 'settings') renderSettings(a);
+  }
+
+  /* ---------- Localisation ---------- */
+  function locate(force) {
+    if (L && L.src === 'manual' && !force) return;
+    if (!force && L && L.t && Date.now() - L.t < 6 * 3600000) return;
+    if (force) toast('Recherche de votre position…');
+    Platform.locate(function (r) {
+      if (!r) { if (force || !L) toast('Position introuvable : choisissez une ville dans les réglages'); if (!L) renderCities(); return; }
+      var first = !L;
+      r.t = Date.now();
+      if (!r.cc && L && L.cc && Math.abs(L.lat - r.lat) < 1) r.cc = L.cc;
+      L = r; saveAll();
+      if (force) toast('Position : ' + (r.city || 'trouvée'));
+      if (view === 'main' || first) renderMain(); else if (view === 'settings') renderSettings('locate');
+    });
+  }
+
+  /* ---------- Alerte ---------- */
+  var alertEl = null, alertT = null, alertFromLaunch = false;
+  function showAlert(ev, fromLaunch) {
+    closeAlert(true);
+    var late = Date.now() - ev.at;
+    if (!ev.demo && (late > 3 * 60000 || late < -3 * 60000)) { if (fromLaunch) Platform.backToPrevious(); return; }
+    alertFromLaunch = fromLaunch;
+    var p = NAMES[ev.idx] || NAMES[4], rem = ev.kind === 'remind', dur = (tv ? S.duration : 8) * 1000;
+    var prayerAt = rem ? ev.at + 600000 : ev.at;
+    if (tv) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '<div class="alertbg"></div><div class="alert' + (rem ? ' rem' : '') + '" role="status" aria-live="polite"><div class="ring"><svg width="138" height="138" viewBox="0 0 138 138"><circle cx="69" cy="69" r="63" fill="none" stroke="#1E2C47" stroke-width="7"/><circle class="rc" cx="69" cy="69" r="63" fill="none" stroke="' + (rem ? '#F6C76A' : '#5EE0D0') + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="396" style="animation-duration:' + dur + 'ms"/></svg><div class="ico">' + icon(ICON, 54) + '</div></div>' +
+        '<div class="bd"><span class="eb">' + (rem ? 'Dans 10 minutes' : 'C\'est l\'heure de la prière') + '</span><div class="nm"><span>' + p.fr + '</span><span class="ar">' + p.ar + '</span></div>' +
+        '<div class="meta"><span class="chip num">' + hm(prayerAt) + '</span><span>' + esc(L && L.city || '') + '</span><span class="ok"><i>OK</i>fermer</span></div></div></div>';
+      (stage || root).appendChild(wrap); alertEl = wrap;
+    } else {
+      var a = document.createElement('div');
+      a.className = 'ph-alert'; a.setAttribute('role', 'status');
+      a.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#0B1424;display:flex;align-items:center;justify-content:center">' + icon(ICON, 22, '#5EE0D0') + '</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#4A5872">KMS Adhan · exemple</span><b style="font-size:16px">' + (rem ? p.fr + ' dans 10 minutes' : p.fr + ' · ' + hm(prayerAt)) + '</b><span style="font-size:14px;color:#33415C">' + (rem ? 'Prière à ' + hm(prayerAt) : 'C\'est l\'heure de la prière') + (L && L.city ? ' à ' + esc(L.city) : '') + '</span></div>';
+      document.body.appendChild(a); alertEl = a;
+      a.addEventListener('click', function () { closeAlert(); });
+    }
+    alertT = setTimeout(closeAlert, dur);
+  }
+  function closeAlert(silent) {
+    clearTimeout(alertT);
+    if (alertEl && alertEl.parentNode) alertEl.parentNode.removeChild(alertEl);
+    var had = !!alertEl; alertEl = null;
+    if (had && !silent && alertFromLaunch) { alertFromLaunch = false; Platform.backToPrevious(); }
+  }
+
+  /* ---------- Télécommande / clavier / toucher ---------- */
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (alertEl) { if (k === 13 || k === 10009 || k === 27 || k === 8) { closeAlert(); e.preventDefault(); } return; }
+    if (k === 10009 || k === 27 || k === 8) {
+      e.preventDefault();
+      if (view === 'cities') renderSettings('city');
+      else if (view === 'settings') renderMain();
+      else Platform.exit();
+      return;
+    }
+    if (view === 'main') { if (k === 13) { e.preventDefault(); renderSettings(); } return; }
+    if (k === 38 || k === 40) { e.preventDefault(); fIdx = Math.max(0, Math.min(setItems.length - 1, fIdx + (k === 40 ? 1 : -1))); focusItem(); }
+    else if (k === 13) { e.preventDefault(); act(setItems[fIdx][0]); }
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act],[data-bell]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-bell')) { var k = b.getAttribute('data-bell'); S.alerts[k] = !S.alerts[k]; saveAll(); renderMain(); toast(S.alerts[k] ? 'Notification activée' : 'Notification coupée'); return; }
+    var a = b.getAttribute('data-act');
+    if (tv) { fIdx = Math.max(0, setItems.map(function (x) { return x[0]; }).indexOf(a)); }
+    act(a);
+  });
+  /* Android : l'appli native transmet l'alerte ou le retour d'arrière-plan */
+  window.KMSAdhanShowAlert = function (json) { try { showAlert(typeof json === 'string' ? JSON.parse(json) : json, false); } catch (e) {} };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var ev = Platform.launchAlert();
+    if (ev && ev.at !== (window.__lastAlertAt || 0)) { window.__lastAlertAt = ev.at; showAlert(ev, true); }
+    if (view === 'main') renderMain();
+    reschedule();
+  });
+
+  /* ---------- Démarrage ---------- */
+  Platform.registerKeys();
+  renderMain();
+  locate(false);
+  if (L) reschedule();
+  var ev0 = Platform.launchAlert();
+  if (ev0) { window.__lastAlertAt = ev0.at; showAlert(ev0, Platform.kind === 'tizen'); }
+  window.KMSAdhan = { version: VERSION, showAlert: showAlert, settings: function () { return S; }, loc: function () { return L; }, events: events };
+})();
