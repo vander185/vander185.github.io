@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -79,8 +81,20 @@ final class Widgets {
         }
     }
 
-    static RemoteViews small(Context ctx, long now) {
+    static RemoteViews small(Context ctx, long now, float w, float h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
+        /* Tout grandit avec le widget : base 150 × 60 dp */
+        float k = clamp(Math.min(w / 150f, h / 60f), 0.85f, 3.2f);
+        sp(v, R.id.w_label, 9 * k); sp(v, R.id.w_next, 18 * k); sp(v, R.id.w_in, 12 * k); sp(v, R.id.w_cd, 12 * k); sp(v, R.id.w_cdtxt, 12 * k);
+        int pad = px(ctx, 12 * k);
+        v.setViewPadding(R.id.w_root, pad, px(ctx, 8 * k), px(ctx, 14 * k), px(ctx, 8 * k));
+        if (Build.VERSION.SDK_INT >= 31) {
+            v.setViewLayoutWidth(R.id.w_icon, 38 * k, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(R.id.w_icon, 38 * k, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(R.id.w_icon_img, 22 * k, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(R.id.w_icon_img, 22 * k, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutMargin(R.id.w_col, RemoteViews.MARGIN_LEFT, 10 * k, TypedValue.COMPLEX_UNIT_DIP);
+        }
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         try {
             Object[] s = state(ctx, now);
@@ -94,8 +108,23 @@ final class Widgets {
         return v;
     }
 
-    static RemoteViews large(Context ctx, long now) {
+    static RemoteViews large(Context ctx, long now, float w, float h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_large);
+        /* Tout grandit avec le widget : base 290 × 120 dp ; les heures restent dans leur case */
+        float k = clamp(Math.min(w / 290f, h / 120f), 0.85f, 2.8f);
+        float pad = 12 * k, cellW = (w - 2 * pad - 5 * 4 * k) / 6f;
+        float tSize = Math.min(15 * k, cellW / 2.9f), nSize = Math.min(10 * k, cellW / 4.9f);
+        sp(v, R.id.w_title, 13 * k); sp(v, R.id.w_date, 11 * k); sp(v, R.id.w_next, 13 * k);
+        sp(v, R.id.w_in, 11 * k); sp(v, R.id.w_cd, 11 * k); sp(v, R.id.w_cdtxt, 11 * k);
+        int[] nIds = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
+        int[] tIds = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+        int[] cIds = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
+        for (int i = 0; i < 6; i++) {
+            sp(v, nIds[i], nSize); sp(v, tIds[i], tSize);
+            if (Build.VERSION.SDK_INT >= 31 && i > 0) v.setViewLayoutMargin(cIds[i], RemoteViews.MARGIN_LEFT, 4 * k, TypedValue.COMPLEX_UNIT_DIP);
+        }
+        int p = px(ctx, pad);
+        v.setViewPadding(R.id.w_root, p, p, p, p);
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         try {
             Object[] s = state(ctx, now);
@@ -122,13 +151,30 @@ final class Widgets {
         return v;
     }
 
+    private static float clamp(float x, float lo, float hi) { return Math.max(lo, Math.min(hi, x)); }
+    private static void sp(RemoteViews v, int id, float size) { v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size); }
+    private static int px(Context c, float dp) { return Math.round(dp * c.getResources().getDisplayMetrics().density); }
+
+    /** Taille réelle du widget en dp (téléphone en portrait : largeur mini, hauteur maxi). */
+    private static float[] size(AppWidgetManager m, int id, float dw, float dh) {
+        Bundle o = m.getAppWidgetOptions(id);
+        float w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        float h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        return new float[]{w > 0 ? w : dw, h > 0 ? h : dh};
+    }
+
+    static void update(Context ctx, AppWidgetManager m, int id, boolean isLarge, long now) {
+        float[] s = isLarge ? size(m, id, 290, 120) : size(m, id, 150, 60);
+        m.updateAppWidget(id, isLarge ? large(ctx, now, s[0], s[1]) : small(ctx, now, s[0], s[1]));
+    }
+
     static void updateAll(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         long now = System.currentTimeMillis();
         int[] a = m.getAppWidgetIds(new ComponentName(ctx, WidgetSmall.class));
         int[] b = m.getAppWidgetIds(new ComponentName(ctx, WidgetLarge.class));
-        if (a.length > 0) m.updateAppWidget(a, small(ctx, now));
-        if (b.length > 0) m.updateAppWidget(b, large(ctx, now));
+        for (int id : a) update(ctx, m, id, false, now);
+        for (int id : b) update(ctx, m, id, true, now);
         scheduleRefresh(ctx, a.length + b.length > 0, now);
     }
 

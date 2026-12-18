@@ -51,8 +51,10 @@ final class Prayer {
         double fajr = p.ang(fa, 5.0 / 24, true);
         double isha = ishaMin > 0 ? sunset + ishaMin / 60 : p.ang(ia, 18.0 / 24, false);
         double night = 24 - (sunset - sunrise);
-        if (Double.isNaN(fajr) || (sunrise - fajr > night / 7 && lat > 48 && fa >= 15)) fajr = sunrise - night / 7;
-        if (Double.isNaN(isha) || (ishaMin == 0 && isha - sunset > night / 7 && lat > 48 && ia >= 15)) isha = sunset + night / 7;
+        /* Hautes latitudes : méthode « angle » (angle/60 de la nuit), comme les calendriers belges MWL 18°/17° */
+        double pf = fa / 60 * night;
+        if (Double.isNaN(fajr) || sunrise - fajr > pf) fajr = sunrise - pf;
+        if (ishaMin == 0) { double pi = ia / 60 * night; if (Double.isNaN(isha) || isha - sunset > pi) isha = sunset + pi; }
         double[] h = {fajr, sunrise, p.noon(0.5), p.asr(13.0 / 24, asrFac == 2 ? 2 : 1), sunset, isha};
         java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
         u.clear(); u.set(y, m - 1, d, 0, 0, 0);

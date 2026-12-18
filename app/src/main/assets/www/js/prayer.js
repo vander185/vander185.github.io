@@ -8,9 +8,9 @@ var Prayer = (function () {
     { k: 'maghrib', fr: 'Maghrib', ar: 'المغرب' }, { k: 'isha', fr: 'Isha', ar: 'العشاء' }
   ];
   var METHODS = {
-    '12': { label: '12° (UOIF, France / Belgique)', fajr: 12, isha: 12 },
+    '12': { label: '12° (UOIF, France)', fajr: 12, isha: 12 },
     '15': { label: '15° (Amérique du Nord, Europe)', fajr: 15, isha: 15 },
-    '18': { label: '18° / 17° (Ligue islamique mondiale)', fajr: 18, isha: 17 },
+    '18': { label: '18° / 17° (Ligue islamique mondiale, Belgique)', fajr: 18, isha: 17 },
     '19': { label: '19° / 90 min (Oumm al-Qura)', fajr: 18.5, ishaMin: 90 },
     'maroc': { label: '19° / 17° (Maroc)', fajr: 19, isha: 17 }
   };
@@ -37,10 +37,12 @@ var Prayer = (function () {
     function asr(tt) { var dec = sun(jd + tt).dec; return ang(-Math.atan(1 / (fac + t(Math.abs(lat - dec)))) / dr, tt); }
     var sunrise = ang(0.833, 6 / 24, true), sunset = ang(0.833, 18 / 24);
     var fajr = ang(me.fajr, 5 / 24, true), isha = me.ishaMin ? sunset + me.ishaMin / 60 : ang(me.isha, 18 / 24);
-    /* Hautes latitudes (nuits très courtes en été) : règle du « septième de la nuit » */
+    /* Hautes latitudes (nuits courtes en été, quand l'angle n'est jamais atteint) :
+       méthode « angle » — Fajr au plus tôt (angle/60) de la nuit avant le lever, Isha au plus tard (angle/60) de la nuit après le coucher */
     var night = 24 - (sunset - sunrise);
-    if (isNaN(fajr) || sunrise - fajr > night / 7 * 1.0001 && lat > 48 && me.fajr >= 15) { if (isNaN(fajr) || sunrise - fajr > night / 7) fajr = sunrise - night / 7; }
-    if (isNaN(isha) || (!me.ishaMin && isha - sunset > night / 7 && lat > 48 && me.isha >= 15)) isha = sunset + night / 7;
+    var pf = me.fajr / 60 * night;
+    if (isNaN(fajr) || sunrise - fajr > pf) fajr = sunrise - pf;
+    if (!me.ishaMin) { var pi = me.isha / 60 * night; if (isNaN(isha) || isha - sunset > pi) isha = sunset + pi; }
     var h = [fajr, sunrise, noon(0.5), asr(13 / 24), sunset, isha];
     var base = Date.UTC(y, m - 1, d), adj = o.adj || {};
     return h.map(function (x, i) {
