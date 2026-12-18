@@ -194,3 +194,10 @@ button { font: inherit; color: inherit; }
 .ph .q-bar { flex-wrap: wrap; overflow: visible; }
 .ph .q-bt { flex: 1 1 calc(100% - 110px); }
 #toast.tvt { font-size: 30px; padding: 20px 40px; border-radius: 40px; bottom: 60px; }
+
+.item.adj { cursor: default; }
+.adjc { display: flex; align-items: center; gap: 10px; }
+.adjc button { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: #1A2842; color: var(--txt); font-size: 22px; font-weight: 700; cursor: pointer; }
+.adjc .v { min-width: 64px; text-align: center; }
+.tvx .adjc button, #stage .adjc button { width: 60px; height: 60px; border-radius: 30px; font-size: 32px; }
+.item.f .adjc button { background: rgba(11,20,36,.15); color: var(--bg); border-color: rgba(11,20,36,.3); }

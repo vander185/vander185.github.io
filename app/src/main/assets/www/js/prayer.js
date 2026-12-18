@@ -9,7 +9,7 @@ var Prayer = (function () {
   ];
   var METHODS = {
     '12': { label: '12° (UOIF, France)', fajr: 12, isha: 12 },
-    '15': { label: '15° (Amérique du Nord, Europe)', fajr: 15, isha: 15 },
+    '15': { label: '15° (mosquées de Bruxelles)', fajr: 15, isha: 15 },
     '18': { label: '18° / 17° (Ligue islamique mondiale, Belgique)', fajr: 18, isha: 17 },
     '19': { label: '19° / 90 min (Oumm al-Qura)', fajr: 18.5, ishaMin: 90 },
     'maroc': { label: '19° / 17° (Maroc)', fajr: 19, isha: 17 }

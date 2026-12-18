@@ -32,6 +32,14 @@ final class Prayer {
         return ang(-Math.atan(1 / (fac + t(Math.abs(lat - dec)))) / dr, tt, false);
     }
 
+    /** Ajustements en minutes réglés par l'utilisateur (pour coller à sa mosquée). */
+    static long[] adjust(long[] t, org.json.JSONObject st) {
+        org.json.JSONObject adj = st == null ? null : st.optJSONObject("adj");
+        if (adj == null) return t;
+        for (int i = 0; i < 6; i++) t[i] += adj.optInt(KEYS[i], 0) * 60000L;
+        return t;
+    }
+
     /** y, m (1-12), d : jour local. method : 12, 15, 18, 19, maroc. asr : 1 ou 2. */
     static long[] times(int y, int m, int d, double lat, double lon, String method, int asrFac) {
         double fa, ia = 0, ishaMin = 0;

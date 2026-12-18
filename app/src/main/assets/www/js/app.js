@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -45,11 +45,11 @@
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var S = load('kmsadhan_settings', null);
   var L = load('kmsadhan_loc', null);
-  function defaultMethod(cc) { return cc === 'MA' ? 'maroc' : cc === 'SA' ? '19' : (cc === 'US' || cc === 'CA') ? '15' : (cc === 'FR' || cc === 'CH') ? '12' : '18'; }
+  function defaultMethod(cc) { return cc === 'MA' ? 'maroc' : cc === 'SA' ? '19' : (cc === 'US' || cc === 'CA') ? '15' : (cc === 'FR' || cc === 'CH') ? '12' : cc === 'BE' ? '15' : '18'; }
   if (!S) S = { method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
   function saveAll() { store('kmsadhan_settings', S); store('kmsadhan_loc', L); reschedule(); }
 
-  function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr }; }
+  function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr, adj: S.adj || {} }; }
   function day(offset) { var d = new Date(); d.setDate(d.getDate() + offset); d.setHours(12, 0, 0, 0); return d; }
   function timesFor(offset) { return L ? Prayer.forDate(day(offset), L.lat, L.lon, opts()) : null; }
   function nextPrayer(now) {
@@ -71,7 +71,7 @@
     out.sort(function (a, b) { return a.at - b.at; });
     return out.filter(function (e) { return e.at - now < 40 * 3600000; });
   }
-  function reschedule() { Platform.schedule(events(), { method: opts().method, asr: S.asr, alerts: S.alerts, remind: S.remind, duration: S.duration }, L); }
+  function reschedule() { Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, alerts: S.alerts, remind: S.remind, duration: S.duration }, L); }
 
   /* ---------- Mise à l'échelle TV ---------- */
   var stage = null;
@@ -160,8 +160,11 @@
       ['sec', 'Calcul des horaires'],
       ['method', 'Méthode', Prayer.METHODS[m].label],
       ['asr', 'Heure de Asr', S.asr === 2 ? 'Hanafite' : 'Standard (majorité)'],
-      ['sec', 'Notifications']
+      ['sec', 'Ajuster pour ma mosquée (minutes)']
     ];
+    var tdy = timesFor(0) || [];
+    NAMES.forEach(function (p, i) { if (i !== 1) items.push(['adj:' + p.k, p.fr + (tdy[i] ? ' · ' + hm(tdy[i]) : ''), adjTxt(p.k)]); });
+    items.push(['sec', 'Notifications']);
     NAMES.forEach(function (p) { items.push(['al:' + p.k, p.fr, S.alerts[p.k] ? 'Oui' : 'Non']); });
     items.push(['remind', 'Rappel 10 min avant', S.remind ? 'Oui' : 'Non']);
     if (tv) items.push(['dur', 'Durée d\'affichage sur la TV', S.duration + ' s']);
@@ -171,6 +174,11 @@
     items.push(['sec', '']);
     items.push(['back', tv ? 'Retour aux horaires' : 'Retour', 'KMS Adhan ' + VERSION]);
     renderList('Réglages', items, focusAct);
+  }
+  function adjTxt(k) { var v = (S.adj || {})[k] || 0; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' min'; }
+  function adjust(k, d) {
+    S.adj = S.adj || {}; S.adj[k] = Math.max(-30, Math.min(30, (S.adj[k] || 0) + d)); saveAll();
+    renderSettings('adj:' + k);
   }
   function renderCities() {
     view = 'cities'; modKey = null;
@@ -182,9 +190,11 @@
     setItems = items.filter(function (x) { return x[0] !== 'sec'; });
     var html = items.map(function (x) {
       if (x[0] === 'sec') return '<div class="sec">' + x[1] + '</div>';
+      if (x[0].indexOf('adj:') === 0) { var k0 = x[0].slice(4);
+        return '<div class="item adj" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="adjc"><button data-adj="' + k0 + ':-1" aria-label="Une minute plus tôt">−</button><span class="v">' + x[2] + '</span><button data-adj="' + k0 + ':1" aria-label="Une minute plus tard">+</button></span></div>'; }
       return '<button class="item" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="v">' + (x[2] || '') + '</span></button>';
     }).join('');
-    var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : modifier · Retour : revenir</div>' : '') + '</div>';
+    var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : modifier · ◀ ▶ : ajuster les minutes · Retour : revenir</div>' : '') + '</div>';
     root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>' + tabsHtml('settings');
     stage = document.getElementById('stage'); fit();
     fIdx = Math.max(0, setItems.map(function (x) { return x[0]; }).indexOf(focusAct));
@@ -298,9 +308,12 @@
       return;
     }
     if (k === 38 || k === 40) { e.preventDefault(); fIdx = Math.max(0, Math.min(setItems.length - 1, fIdx + (k === 40 ? 1 : -1))); focusItem(); }
-    else if (k === 13) { e.preventDefault(); act(setItems[fIdx][0]); }
+    else if ((k === 37 || k === 39) && setItems[fIdx] && setItems[fIdx][0].indexOf('adj:') === 0) { e.preventDefault(); adjust(setItems[fIdx][0].slice(4), k === 39 ? 1 : -1); }
+    else if (k === 13) { e.preventDefault(); if (setItems[fIdx][0].indexOf('adj:') !== 0) act(setItems[fIdx][0]); }
   });
   root.addEventListener('click', function (e) {
+    var aj = e.target.closest ? e.target.closest('[data-adj]') : null;
+    if (aj) { var pr = aj.getAttribute('data-adj').split(':'); adjust(pr[0], +pr[1]); return; }
     var t = e.target.closest ? e.target.closest('[data-tab]') : null;
     if (t) { goTab(t.getAttribute('data-tab')); return; }
     var mk = e.target.closest ? e.target.closest('[data-k]') : null;

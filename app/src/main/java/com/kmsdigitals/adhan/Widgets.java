@@ -57,9 +57,9 @@ final class Widgets {
         String method = st == null ? "12" : st.optString("method", "12");
         int asr = st == null ? 1 : st.optInt("asr", 1);
         Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
-        long[] t = Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr);
+        long[] t = Prayer.adjust(Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr), st);
         c.add(Calendar.DAY_OF_MONTH, 1);
-        long[] tm = Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr);
+        long[] tm = Prayer.adjust(Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr), st);
         int idx = -1;
         for (int i = 0; i < 6; i++) if (i != 1 && t[i] > now) { idx = i; break; }
         long at = idx < 0 ? tm[0] : t[idx];
