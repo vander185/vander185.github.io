@@ -1,0 +1,149 @@
+package com.kmsdigitals.adhan;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+/** Widgets de l'écran d'accueil : mise à jour à chaque prière et à minuit (le compte à rebours tourne tout seul). */
+final class Widgets {
+    static final int TURQ = 0xFF5EE0D0, NAVY = 0xFF0B1424, WHITE = 0xFFFFFFFF, MUTED = 0xFFB9C7DD, DIM = 0xFF8C9BB4;
+    private static final String[] HM = {"Mouharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Joumada al-Oula", "Joumada al-Thania",
+            "Rajab", "Chaabane", "Ramadan", "Chawwal", "Dhou al-Qi'da", "Dhou al-Hijja"};
+
+    static String hijri(long now) {
+        int jd = (int) Math.floor(now / 86400000.0 + 2440587.5) + 1;
+        if (Build.VERSION.SDK_INT >= 24) {
+            try {
+                android.icu.util.IslamicCalendar ic = new android.icu.util.IslamicCalendar();
+                ic.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+                ic.setTimeInMillis(now);
+                return ic.get(android.icu.util.Calendar.DAY_OF_MONTH) + " " + HM[ic.get(android.icu.util.Calendar.MONTH)] + " " + ic.get(android.icu.util.Calendar.YEAR);
+            } catch (Throwable ignored) { }
+        }
+        int l = jd - 1948440 + 10632, n = (l - 1) / 10631;
+        l = l - 10631 * n + 354;
+        int j = ((10985 - l) / 5316) * ((50 * l) / 17719) + (l / 5670) * ((43 * l) / 15238);
+        l = l - ((30 - j) / 15) * ((17719 * j) / 50) - (j / 16) * ((15238 * j) / 43) + 29;
+        int m = (24 * l) / 709, d = l - (709 * m) / 24, y = 30 * n + j - 30;
+        return d + " " + HM[Math.max(0, Math.min(11, m - 1))] + " " + y;
+    }
+
+    private static PendingIntent openApp(Context c) {
+        Intent it = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, 5, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+    }
+
+    /** Heures du jour, de demain, index de la prochaine prière et son instant. */
+    private static Object[] state(Context ctx, long now) throws Exception {
+        JSONObject all = new JSONObject(Scheduler.prefs(ctx).getString("cfg", "{}"));
+        JSONObject st = all.optJSONObject("settings"), loc = all.optJSONObject("loc");
+        if (loc == null || !loc.has("lat")) return null;
+        String method = st == null ? "12" : st.optString("method", "12");
+        int asr = st == null ? 1 : st.optInt("asr", 1);
+        Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
+        long[] t = Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr);
+        c.add(Calendar.DAY_OF_MONTH, 1);
+        long[] tm = Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr);
+        int idx = -1;
+        for (int i = 0; i < 6; i++) if (i != 1 && t[i] > now) { idx = i; break; }
+        long at = idx < 0 ? tm[0] : t[idx];
+        return new Object[]{t, tm, idx, at, loc.optString("city", "")};
+    }
+
+    private static void countdown(RemoteViews v, long at, long now) {
+        long left = Math.max(0, at - now);
+        if (Build.VERSION.SDK_INT >= 24) {
+            v.setChronometer(R.id.w_cd, SystemClock.elapsedRealtime() + left, null, true);
+            v.setChronometerCountDown(R.id.w_cd, true);
+            v.setViewVisibility(R.id.w_cd, View.VISIBLE);
+            v.setViewVisibility(R.id.w_cdtxt, View.GONE);
+        } else {
+            long min = (left + 59999) / 60000;
+            v.setTextViewText(R.id.w_cdtxt, min >= 60 ? (min / 60) + " h " + String.format(Locale.FRANCE, "%02d", min % 60) : min + " min");
+            v.setViewVisibility(R.id.w_cd, View.GONE);
+            v.setViewVisibility(R.id.w_cdtxt, View.VISIBLE);
+        }
+    }
+
+    static RemoteViews small(Context ctx, long now) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
+        v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
+        try {
+            Object[] s = state(ctx, now);
+            if (s == null) { v.setTextViewText(R.id.w_next, "Ouvrez KMS Adhan"); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE); return v; }
+            int idx = (int) s[2]; long at = (long) s[3];
+            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
+            v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
+            v.setTextViewText(R.id.w_in, "dans ");
+            countdown(v, at, now);
+        } catch (Exception ignored) { }
+        return v;
+    }
+
+    static RemoteViews large(Context ctx, long now) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_large);
+        v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
+        try {
+            Object[] s = state(ctx, now);
+            if (s == null) { v.setTextViewText(R.id.w_title, "KMS Adhan"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); v.setViewVisibility(R.id.w_cd, View.GONE); v.setTextViewText(R.id.w_in, ""); return v; }
+            long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String city = (String) s[4];
+            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
+            v.setTextViewText(R.id.w_title, city.isEmpty() ? "KMS Adhan" : "KMS Adhan · " + city);
+            v.setTextViewText(R.id.w_date, hijri(now) + " H");
+            v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
+            countdown(v, at, now);
+            int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
+            int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
+            int[] ts = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+            for (int i = 0; i < 6; i++) {
+                boolean on = idx < 0 ? i == 0 : i == idx;
+                boolean past = idx < 0 || t[i] <= now;
+                long ti = idx < 0 && i == 0 ? tm[0] : t[i];
+                v.setTextViewText(ts[i], f.format(new Date(ti)));
+                v.setInt(cells[i], "setBackgroundResource", on ? R.drawable.w_cell_on : R.drawable.w_cell);
+                v.setTextColor(ns[i], on ? NAVY : MUTED);
+                v.setTextColor(ts[i], on ? NAVY : past ? DIM : WHITE);
+            }
+        } catch (Exception ignored) { }
+        return v;
+    }
+
+    static void updateAll(Context ctx) {
+        AppWidgetManager m = AppWidgetManager.getInstance(ctx);
+        long now = System.currentTimeMillis();
+        int[] a = m.getAppWidgetIds(new ComponentName(ctx, WidgetSmall.class));
+        int[] b = m.getAppWidgetIds(new ComponentName(ctx, WidgetLarge.class));
+        if (a.length > 0) m.updateAppWidget(a, small(ctx, now));
+        if (b.length > 0) m.updateAppWidget(b, large(ctx, now));
+        scheduleRefresh(ctx, a.length + b.length > 0, now);
+    }
+
+    /** Prochain rafraîchissement : à la prochaine prière (ou à minuit, si c'est plus tôt). */
+    private static void scheduleRefresh(Context ctx, boolean any, long now) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        Intent it = new Intent(ctx, WidgetTick.class);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, 3, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        if (!any) { am.cancel(pi); return; }
+        Calendar mid = Calendar.getInstance(); mid.setTimeInMillis(now);
+        mid.add(Calendar.DAY_OF_MONTH, 1); mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 5); mid.set(Calendar.MILLISECOND, 0);
+        long next = mid.getTimeInMillis();
+        try { Object[] s = state(ctx, now); if (s != null) next = Math.min(next, (long) s[3] + 1000); } catch (Exception ignored) { }
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        if (Build.VERSION.SDK_INT >= 23) { if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi); else am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi); }
+        else am.setExact(AlarmManager.RTC, next, pi);
+    }
+}

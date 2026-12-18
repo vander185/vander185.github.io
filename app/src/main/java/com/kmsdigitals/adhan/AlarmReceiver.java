@@ -13,5 +13,6 @@ public class AlarmReceiver extends BroadcastReceiver {
         long late = System.currentTimeMillis() - at;
         if (at > 0 && late < 3 * 60000L && late > -3 * 60000L) Alerts.show(ctx.getApplicationContext(), "remind".equals(kind), idx, at);
         Scheduler.reschedule(ctx);
+        Widgets.updateAll(ctx);
     }
 }

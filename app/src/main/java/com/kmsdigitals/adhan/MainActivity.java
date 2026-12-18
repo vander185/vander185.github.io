@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
-    @Override protected void onResume() { super.onResume(); Scheduler.reschedule(this); }
+    @Override protected void onResume() { super.onResume(); Scheduler.reschedule(this); Widgets.updateAll(this); }
 
     /* ---------- Localisation ---------- */
     private void sendLoc(String json) { ui.post(() -> web.evaluateJavascript("window.KMSAdhanLocated&&KMSAdhanLocated(" + (json == null ? "null" : JSONObject.quote(json)) + ")", null)); }
@@ -161,6 +161,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void saveSettings(String json) {
             Scheduler.prefs(MainActivity.this).edit().putString("cfg", json).apply();
             Scheduler.reschedule(MainActivity.this);
+            Widgets.updateAll(MainActivity.this);
         }
         @JavascriptInterface public void testAlert(String kind, int idx) {
             Alerts.show(getApplicationContext(), "remind".equals(kind), Math.max(0, Math.min(5, idx)), System.currentTimeMillis() + ("remind".equals(kind) ? 0 : 0));
