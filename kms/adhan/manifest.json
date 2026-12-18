@@ -1,10 +1,10 @@
 {
- "version": "1.3.1",
- "file": "kmsa-1.3.1.json",
+ "version": "1.4.0",
+ "file": "kmsa-1.4.0.json",
  "shell": "1.2.0",
  "apk": {
-  "code": 6,
-  "version": "1.3.1",
+  "code": 7,
+  "version": "1.4.0",
   "url": "https://vander185.github.io/adhan.apk"
  }
 }
