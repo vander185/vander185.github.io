@@ -1,5 +1,5 @@
 'use strict';
-/* Apparence personnalisable : couleurs, ambiance, photo de fond, tuiles, nom et logo */
+/* Apparence personnalisable : couleurs, ambiance, photo de fond, tuiles (le nom et le logo KMS ne changent pas) */
 var Theme = (function () {
   var ACCENTS = {
     turquoise: ['Turquoise', '#5EE0D0', '#33b8c8', '94, 224, 208', '#0B1424'],
@@ -34,11 +34,20 @@ var Theme = (function () {
 
   function defaults() {
     return {
-      accent: 'turquoise', ambiance: 'nuit', bg: 'aurore', dim: 55, brand: '', posters: true, compact: true,
+      v: 2, accent: 'turquoise', ambiance: 'nuit', bg: 'none', dim: 55, posters: false, compact: false,
       rails: { cont: true, movies: true, series: true, live: true },
       small: { search: true, continue: true, playlists: true, reload: true, settings: true, exit: true },
       tiles: { live: {}, movies: {}, series: {} }
     };
+  }
+  /* Réglages de la 1.0.3 : on revient à un accueil propre (sans affiches, sans nom/logo perso) */
+  function migrate() {
+    var u = Store.get('ui', null);
+    if (!u || u.v >= 2) return;
+    u.v = 2; u.posters = false; u.compact = false; delete u.brand;
+    if (u.bg === 'aurore') u.bg = 'none';
+    Store.set('ui', u);
+    try { Store.cacheSet(imgKey('logo'), null); } catch (e) {}
   }
   function ui() {
     var d = defaults(), u = Store.get('ui', {}) || {};
@@ -49,17 +58,31 @@ var Theme = (function () {
   function save(u) { Store.set('ui', u); apply(); }
 
   /* Images personnelles (gardées sur l'appareil) */
-  var img = { bg: null, logo: null, live: null, movies: null, series: null };
+  /* Les photos sont gardées en data-URL dans IndexedDB, mais affichées via une URL blob (bien plus léger pour l'affichage) */
+  var img = { bg: null, live: null, movies: null, series: null };
   function imgKey(k) { return 'ui~img~' + k; }
+  function toUrl(data) {
+    if (!data) return null;
+    try {
+      var i = data.indexOf(','), mime = data.slice(5, data.indexOf(';')), bin = atob(data.slice(i + 1)), a = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) a[j] = bin.charCodeAt(j);
+      return URL.createObjectURL(new Blob([a], { type: mime || 'image/jpeg' }));
+    } catch (e) { return data; }
+  }
+  function setOne(k, data) {
+    if (img[k] && img[k].indexOf('blob:') === 0) { try { URL.revokeObjectURL(img[k]); } catch (e) {} }
+    img[k] = toUrl(data);
+  }
   function setImg(k, data) {
-    img[k] = data || null;
-    if (data) Store.cacheSet(imgKey(k), data); else Store.cacheSet(imgKey(k), null);
+    setOne(k, data);
+    Store.cacheSet(imgKey(k), data || null);
     apply();
   }
   function init() {
+    migrate();
     apply();
     return Promise.all(Object.keys(img).map(function (k) {
-      return Store.cacheGet(imgKey(k)).then(function (c) { img[k] = c && c.v ? c.v : null; });
+      return Store.cacheGet(imgKey(k)).then(function (c) { setOne(k, c && c.v ? c.v : null); });
     })).then(apply, apply);
   }
 
@@ -67,16 +90,13 @@ var Theme = (function () {
     var u = ui(), a = ACCENTS[u.accent] || ACCENTS.turquoise, m = AMBIANCES[u.ambiance] || AMBIANCES.nuit, st = document.documentElement.style;
     st.setProperty('--acc', a[1]); st.setProperty('--acc2', a[2]); st.setProperty('--acc-rgb', a[3]); st.setProperty('--on-acc', a[4]);
     st.setProperty('--bg1', m[1]); st.setProperty('--bg2', m[2]); st.setProperty('--bg3', m[3]); st.setProperty('--bg-hdr', m[4]); st.setProperty('--glow-rgb', m[5]);
-    var logo = img.logo || 'img/logo.png';
-    Array.prototype.forEach.call(document.querySelectorAll('img.logo-mark, img.logo-big'), function (e) { if (e.getAttribute('src') !== logo) e.setAttribute('src', logo); });
-    Array.prototype.forEach.call(document.querySelectorAll('.brand-name'), function (e) { e.innerHTML = brandHtml(); });
   }
-  function brandText() { var b = (ui().brand || '').trim(); return b || CONFIG.name + ' ' + CONFIG.product; }
+  function brandText() { return CONFIG.name + ' ' + CONFIG.product; }
   function brandHtml() {
     var t = brandText(), i = t.indexOf(' ');
     return i < 0 ? '<b>' + U.esc(t) + '</b>' : U.esc(t.slice(0, i)) + ' <b>' + U.esc(t.slice(i + 1)) + '</b>';
   }
-  function logo() { return img.logo || 'img/logo.png'; }
+  function logo() { return 'img/logo.png'; }
   function bgUrl() {
     var u = ui();
     if (u.bg === 'perso') return img.bg;

@@ -25,9 +25,6 @@ Screens.custom = function () {
       row('tile:movies', 'Tuile « ' + U.esc(Theme.tile('movies').name) + ' »', tileVal('movies'), 'movie') +
       row('tile:series', 'Tuile « ' + U.esc(Theme.tile('series').name) + ' »', tileVal('series'), 'series') +
       row('small', 'Petites tuiles affichées', on(u.small) + ' sur 6', 'list') +
-      '<div class="set-sec">Nom et logo</div>' +
-      row('brand', 'Nom en haut de l\'écran', U.esc(Theme.brandText()), 'edit') +
-      row('logo', 'Logo', Theme.img.logo ? 'Ma photo' : 'KMS (par défaut)', 'image') +
       '<div class="set-sec"></div>' +
       row('reset', 'Tout remettre par défaut', '', 'refresh') + '</div>';
     s.fEl = null; s.focusAct(act || 'accent');
@@ -92,16 +89,9 @@ Screens.custom = function () {
     else if (a === 'compact') upd(function (x) { x.compact = !x.compact; });
     else if (a.indexOf('tile:') === 0) tileMenu(a.slice(5));
     else if (a === 'small') toggles('Petites tuiles affichées', Theme.SMALL, null, 'small');
-    else if (a === 'brand') App.prompt({ title: 'Nom en haut de l\'écran', value: Theme.brandText(), placeholder: 'KMS Player', ok: 'Enregistrer' }, function (v) {
-      upd(function (x) { x.brand = (v || '').trim().slice(0, 28); });
-    });
-    else if (a === 'logo') App.menu('Logo', [
-      { label: 'Logo KMS (par défaut)', on: !Theme.img.logo, fn: function () { Theme.setImg('logo', null); render(); } },
-      { label: 'Choisir une photo…', icon: 'image', fn: function () { pick('sq', 'Logo en haut de l\'écran', function (d) { Theme.setImg('logo', d); }); } }
-    ]);
-    else if (a === 'reset') App.dialog({ title: 'Tout remettre par défaut ?', msg: 'Couleurs, photos, tuiles, nom et logo reprendront leur apparence d\'origine.', buttons: [
+    else if (a === 'reset') App.dialog({ title: 'Tout remettre par défaut ?', msg: 'Couleurs, photo de fond et tuiles reprendront leur apparence d\'origine.', buttons: [
       { label: 'Remettre par défaut', danger: true, fn: function () {
-        ['bg', 'logo', 'live', 'movies', 'series'].forEach(function (k) { Theme.setImg(k, null); });
+        ['bg', 'live', 'movies', 'series'].forEach(function (k) { Theme.setImg(k, null); });
         Theme.save(Theme.defaults()); render(); App.toast('Apparence d\'origine rétablie');
       } }, { label: 'Annuler' }] });
     return true;

@@ -208,8 +208,9 @@ var App = (function () {
     else Store.playlists().forEach(function (p) { if (p.id === act) pl = p; });
     if (pl) { A.reset('playlists'); A.connect(pl, true); }
     else A.reset('playlists');
+    if (window.KMSBoot) KMSBoot.ready();
   };
   return A;
 })();
 
-window.addEventListener('load', App.init);
+if (document.readyState === 'complete') setTimeout(App.init, 0); else window.addEventListener('load', App.init);

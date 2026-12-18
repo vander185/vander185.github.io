@@ -10,8 +10,8 @@ android {
         applicationId 'com.kmsdigitals.player'
         minSdk 21
         targetSdk 34
-        versionCode 4
-        versionName '1.0.3'
+        versionCode 5
+        versionName '1.0.4'
     }
 
     buildTypes {
@@ -33,4 +33,5 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer:$media3"
     implementation "androidx.media3:media3-exoplayer-hls:$media3"
     implementation "androidx.media3:media3-ui:$media3"
+    implementation "androidx.core:core:1.13.1"
 }

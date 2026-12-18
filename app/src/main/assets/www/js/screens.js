@@ -252,7 +252,7 @@ Screens.home = function () {
       header('') + '<div class="home-scroll"><div class="home-inner" id="hin">' +
       '<div class="home-main">' + big('live') + big('movies') + big('series') + '</div>' +
       '<div class="home-row">' + small('search', 'search') + small('continue', 'history') + small('playlists', 'list') + small('reload', 'refresh') +
-      '<div class="tile small f" data-act="custom">' + U.icon('tune') + '<span>Personnaliser</span></div>' + small('settings', 'settings') + small('exit', 'exit') + '</div>' +
+small('settings', 'settings') + small('exit', 'exit') + '</div>' +
       (u.posters ? ['cont', 'movies', 'series', 'live'].filter(function (k) { return u.rails[k]; }).map(railHtml).join('') : '') +
       '<div class="home-foot">' + foot.join('<i>•</i>') + '</div></div></div>';
     App.tick();
@@ -318,14 +318,15 @@ Screens.home = function () {
     else if (k === 'series') App.go('serie', { item: it });
     else App.go(it.kind === 'movie' ? 'movie' : 'serie', { item: it });
   }
+  function cur() { var a = s.fEl && (s.fEl.getAttribute('data-act') || ''); return a ? '[data-act="' + a + '"]' : null; }
   s.show = function () {
     render();
-    loadRails().then(function () { if (App.top() === s) render(s.fEl ? '[data-act="' + (s.fEl.getAttribute('data-act') || '') + '"]' : null); });
+    if (u.posters) loadRails().then(function () { if (App.top() === s) render(cur()); });
   };
   s.resume = function () {
-    var a = s.fEl && s.fEl.getAttribute('data-act');
-    loadRails().then(function () { render(a ? '[data-act="' + a + '"]' : null); });
-    render(a ? '[data-act="' + a + '"]' : null);
+    var a = cur();
+    render(a);
+    if (u.posters) loadRails().then(function () { if (App.top() === s) render(cur()); });
   };
   s.key = function (k) {
     if (isNav(k)) { s.navigate(k); return true; }
@@ -1241,17 +1242,17 @@ Screens.settings = function () {
   function render() {
     var st = Store.settings(), act = s.fEl ? s.fEl.getAttribute('data-act') : null;
     s.el.innerHTML = header('Paramètres') + '<div class="set-list scroll">' +
+      row('custom', 'Personnaliser l\'accueil', 'Couleurs, photos, tuiles…', 'image') +
       row('fmt', 'Format des chaînes en direct', st.liveFormat === 'ts' ? 'MPEG-TS (recommandé TV)' : 'HLS (m3u8)', 'live') +
       row('adult', 'Catégories adultes', st.adult === 'hide' ? 'Masquées' : st.adult === 'pin' ? 'Protégées par code' : 'Affichées', 'lock') +
       (st.adult === 'pin' ? row('pin', 'Changer le code parental', '', 'lock') : '') +
       row('aspect', 'Format d\'image', ASPECTS[st.aspect], 'tune') +
-      row('custom', 'Personnaliser l\'accueil', 'Couleurs, photos, tuiles…', 'image') +
       row('clock', 'Format de l\'heure', st.clock24 ? '24 h' : '12 h', 'history') +
       row('reload', 'Recharger les listes', '', 'refresh') +
       row('hist', 'Effacer l\'historique et la progression', '', 'del') +
       row('pls', 'Gérer les playlists', App.playlist ? App.playlist.name : '', 'list') +
       row('about', 'À propos', 'Version ' + CONFIG.version, 'tv') + '</div>';
-    s.fEl = null; s.focusAct(act || 'fmt');
+    s.fEl = null; s.focusAct(act || 'custom');
   }
   function setPin(done) {
     App.dialog({ title: 'Nouveau code parental', msg: 'Choisissez un code de 4 chiffres. Il sera demandé pour ouvrir les catégories adultes.',
