@@ -271,6 +271,12 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         @JavascriptInterface public boolean canOverlay() { return Alerts.canOverlay(MainActivity.this); }
         @JavascriptInterface public void openOverlaySettings() { ui.post(MainActivity.this::openOverlaySettings); }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
+        @JavascriptInterface public void httpGet(final String url, final String id) {
+            new Thread(() -> {
+                String body = url.startsWith("https://mawaqit.net/") ? MosqueSync.get(url) : null;
+                jsCall("window.KMSHttp&&KMSHttp(" + JSONObject.quote(id) + "," + (body == null ? 0 : 200) + "," + (body == null ? "null" : JSONObject.quote(body)) + ")");
+            }).start();
+        }
         @JavascriptInterface public void startCompass() { ui.post(MainActivity.this::startCompass); }
         @JavascriptInterface public void stopCompass() { ui.post(MainActivity.this::stopCompass); }
         @JavascriptInterface public int versionCode() {

@@ -14,5 +14,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (at > 0 && late < 3 * 60000L && late > -3 * 60000L) Alerts.show(ctx.getApplicationContext(), "remind".equals(kind), idx, at);
         Scheduler.reschedule(ctx);
         Widgets.updateAll(ctx);
+        /* Une fois par jour (à Fajr) : horaires du jour de la mosquée */
+        if (idx == 0 && !"remind".equals(kind)) { final android.content.BroadcastReceiver.PendingResult pr = goAsync(); final Context app = ctx.getApplicationContext(); new Thread(() -> { try { MosqueSync.run(app); } finally { pr.finish(); } }).start(); }
     }
 }

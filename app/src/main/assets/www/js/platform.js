@@ -89,6 +89,18 @@ var Platform = (function () {
     if (P.kind === 'tizen') { try { tizen.application.getCurrentApplication().exit(); } catch (e) {} }
     else if (N && N.exit) N.exit();
   };
+  /* Requête HTTP : par l'appli Android (pas de blocage CORS) ou XHR */
+  var hid = 0, hcb = {};
+  window.KMSHttp = function (id, status, body) { var f = hcb[id]; delete hcb[id]; if (f) f(status === 200 ? body : null); };
+  P.httpGet = function (url, done) {
+    if (N && N.httpGet) { var id = 'h' + (++hid); hcb[id] = done; try { N.httpGet(url, id); return; } catch (e) { delete hcb[id]; } }
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true); x.timeout = 15000;
+    x.onload = function () { done(x.status === 200 ? x.responseText : null); };
+    x.onerror = x.ontimeout = function () { done(null); };
+    try { x.send(); } catch (e) { done(null); }
+  };
+
   /* Android : vraie notification / bannière de test */
   P.testAlert = function (ev) {
     if (N && N.testAlert) { try { N.testAlert(ev.kind, ev.idx); return true; } catch (e) {} }
