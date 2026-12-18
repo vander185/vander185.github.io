@@ -221,3 +221,7 @@ button { font: inherit; color: inherit; }
 .ph .top .loc { background: none; border: 0; color: var(--mut); font-family: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; margin: -6px -10px; border-radius: 12px; cursor: pointer; }
 .ph .top .loc:active { background: rgba(255,255,255,.08); }
 .ph .top .loc .chev { opacity: .7; }
+
+.brand .logo { width: 72px; height: 72px; display: block; }
+.ph .top h1 { display: flex; align-items: center; gap: 9px; }
+.ph .top h1 .logo { width: 34px; height: 34px; display: block; }

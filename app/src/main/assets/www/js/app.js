@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.5.5';
+  var VERSION = '1.6.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -14,6 +14,7 @@
     ['Oujda', 34.6814, -1.9086, 'MA'], ['Fès', 34.0181, -5.0078, 'MA'], ['Marrakech', 31.6295, -7.9811, 'MA'], ['Agadir', 30.4278, -9.5981, 'MA'],
     ['La Mecque', 21.3891, 39.8579, 'SA'], ['Médine', 24.5247, 39.5692, 'SA']
   ];
+  var LOGO = 'data:image/webp;base64,UklGRkYbAABXRUJQVlA4WAoAAAAQAAAAbwAAbwAAQUxQSH8FAAABsIRtkyHb1h8R2b28zrm2zWPbxvDatu17j21jZttnem372NbaFZnxD9rdWfOImADMoIiqmZmqCCovmpIJhhZLSaVOYknRd+75r33bxlttvfHbXvv8efTVZFIZsQQASxu896CLfn77ow37No/e/ouLDn7fhssAkEzqoQlAd4tvXHMXB0dEcPBd135ryzkASetgBnR2OfGf7M3uuUSwb0TJ7pm9/zpp1y5gNnumwBt+9FeS4blwzJE9SP7tJ28C1GZLFdjuvGfI4oUTLl7ItQt2AFRnRwzY8VqSXjiVxUlevwtgMiMGbHAJGTk4tZGDvGwjwGZBDKuHrzEypzwXNketD5OpU2Dff5KZM5jJfx8A2JQlLJ5EenAmw8lTl5GmKmGD37EUzmzJ/OPGSNMjhnc/SedMO59+P0ymRBQ/JDNnPJM/hcpUqMgZzMGZj8xzVHQKVNJFbFhF52Vd0YmJpsvZsJINr+6KTEhMLmLDaja8TE0mk3AmG1a04blIE0n4IRtWteHPkCZgeBc96kLn+5DGpnj70yVY2cjPbgAdk9jCn5hZ3cy/LZmMJ+FkOivsPBNpLIY96ayyc1/YGESX/xelTiXuXE9lNMMRdFbaeSxsJJW3rMtRq8j+DrFRDFcws9qZ12IUwzYsrHjmjrDhFDcy1+026FCGLVlY9cLtYMNdSK+b8/KhFK9Zi6hbxLo3QAcl/IjOyjsPQhog0vkXS+0K/zsn0s+wIwurX7gbrF/CSeH18zgdqR+6/2GpX+Ht85Aew2YMtmBwK1hPwjfpbeD8HlKP4hrmNsi8EQpAsHgPow2C969AAMUGEWzF4CZQIOG99HZwfgip56D2OKLHcHFbZF4BAwS/ZG6Hwt9CIJi7naUdgncvQgTPf4zRFk+8GKJ4nbdHeSNU8Va26Duhho0ZbRHcEmbYuj0Kd2ynjdsjuBVM8Ta26AZQxeuc0Q7B8kao4PmPtceTL4YI5u9gaYu7FyEQ/JK5HQp/BwEMl9DbIfMKGJBwcFs4j0TqeV97fKhHsQGjHYKbQgHB0j2MNgg+sAIBoLiWuQ0yb4ICQMK36G3g/D5Sj2FzRhsEt4H1AN3/stSv8I55SJ+EU8Lr53EGEvoadmapX+EesH4i3X+z1K7w9nlIPyT8hF4754+QMFDxurWIymVeqyYDYLiEXjlmfhY2zNYstSvl4ReKDoDiFubK0XkQ0iDDdiy1K3H/KmQADFczV46Z70EaQt7W5KicxyWwQTAcTa9c8L4VyCDR1Tui1I3BzWGDYNiHXjnnB5CGQMLp9Nr9YDixxb8yV+644aB457M56nbaCEh4H71uJ4yChJ+yqdpPRkLCuWxq9onRxPQyNtUq3AE2CkS6V7OpVPCxF0BGgkr3MnqdctwCxRhV9BzmqJHzi0jjgCh+Sub6RDz5cshYIIYPPEOvjvNsGMadsMmfmEtdIq+9WXRsSFg5jfSqOI9EwgQNOPC/ZK5H5j9WTCYBMTznGGfJlShl3RYwTNiATa4gI0cFSub7kTBxMWC3G0l6mY7ieWyZ/Aw6mEZVYKeL15HFy6SKF5I5xhLOZ9+HDqbUBHjLQf8kGZ5jXJE9SP7nsBtIj5Eik3/dCh1Mrykwv8dp/2Gvey4lol9EKdk9SPK/p++1APvqg2TOMURkJ9eOXh8dTLUmAPPbfPeGezk4SgkOvu/G72+3AKBjeOXh95KM7L05SD55zgaQhGkXMwBY3eRDh1/+m7ueKOxbnrz7t5cf8eFNVwHATCAd4EUfufI+Dn7ktq+9HugIZlEsKfouvuiN79xyxx232uCNL15EX00m6KsdAC/c5kM/POmsUw76xM4vB9AxzK5oSiYY3lJSwdCSEoa1pJh9EVUzM1UVjFcsdfqaYIwAVlA4IKAVAACQQwCdASpwAHAAPlEgi0UjoiEbvx8QOAUEtgBiTNpqT0dzM79fqPyB7HOhjo3ybef/It6j/0f/0vcA/tfQh8wf7R+sJ/tP2790P+B9QD/Af5n1vPUi/wH/A9g/y2f3X+C/+2f8r9zPa2///sAegBwjXYr/gPBPwu+uPbj13MZfUvqWfJPth+n/vX1b/CveX8W9QL8p/nf+l8TfY26//ivQC9tvrf+1/wn5AekR/Seg/139gD9UP9363f4jwN/un+t/3fuB/yf+yf9P+2/kp9Lf9F/6P8z50/0D/F/+L/MfAP/MP6z/v/75/kv/h/l/nD///u0/aT2VP2ceR+LiiTSEpW7F6HWf0usRJabgpiTGSZle0VQnSR46sprYTzNiy7RmeuaVozOkHe59h9m/zftP+4euN9R363Cxao2YSJputm3DyB1ksqZr5iStvHM0FJ4Qwj6UKwKr11AjC51CniB8AhfD+x7t70+QHu3PO/R47DMijwfupir3WhP3c9OB7zYGTN2KPLYwFvDvcKF7NAao/0Hz0EvEXSqgUwwNhWkNWO2mIu+fcDFYb0moM1b/9U7NujVh5iLY3IAinoA91iB/XYJ2Q1HmtX5whVJLacovaraRaq4zaToCH7oGWB48XqFel7x1pXMxZ7UhetSqFvtibREJGPzNdZhLYFOKljTfirAQzt4xGTf2NQjTQOkoD5LCe5k4cc20TttzlDD1dOujy+GvL6AA/v7QHPzepKREBwBzQr/5ul0WE7wfqeeGt9wc/dBY+YxwO/T7WNNDQPEfhTVd63dBC1MfHfDauMhi/Q427VGf5OeAgA4mLJW/b2mufTS64Z5YBuKWarF1h1Sai5+xcUP7VCqUxTsC5BAeOKXgjmpQEVISaO4J6FTOMyNmq38pr4NnE60Igrv0DOFLGd2fCJpdH7Gw/nhq5jKwDz1w0ltIcXIoCpebcdJQNu/+Fm62jAwfjgNfXrcKAnYIBz+NbpvilRkcBWq+MBiGh9qDMCDjqgtzcr1IXG0Jx1CCThcvRH+4wvG8HLQFoHjGLwFLbv4aSkY0BagJQKgEn9krdz60Jb12yu0ofvyLeHnP76RKrNpYoFsxCTNoDFxgtIyxKV0dy9aXhcqOkBVnI6m//Zgrxod8xqCjWtYhd5Q6HH9qB/8soS3uJ4LLLsdyllfgN0SAljarWtjE7uEWyT/YtAjG5vMJOuYsj2YJmw59AHIJvtR10RDW+Kysd9Zkl6lTP/TULGcAGvuRR/lPEd/u0nMAeDBn3/5bpIBmVM3bhx4uNq1swkJwPv5cYEpknqPj9Jdyp5wfB4rnzssw53mQJ//nYSZCz5HxLsSa8QMscNTQBy7SG7ssLM1YYaye1HJ5irlzLs3OQc8vJuGBcH6yeylV5RDiSFUyL30XUdSBDrJRfTbKQ7NiP37x3aYefCnc0CKeuogAZ1zUpxTaFJxDiu0HwopLBzhIS2yXuSrFRHpZcxWRPEgokuiULDx4/0CJQZvRXOecsOshS1DJQNp+kBwANd5w66U/aRlYsAZO///rgOAFD+vxU/8hraxEhVZgtmLrpmtC8Zf472ikspZ5w3p2i79P4e4kA/IqEbHcR48MZjFz7oHLkMHQEoCF9Glhj+zZa8say5LeXPlPs4bqK881WExY8+xtVmyJqNVJRjC3qyLCFTLRU4auvdMaWR3463XOVrbXGHHr7eCihzEUnJ9O2hmbU3o6ciwqgrwZDrPk7mwGoe0/4XvsUCXpHl1kx09dXG3ikUgzTc+x/0VpTAQ0GY/ZPGm24p267OIQF7Rq1xif0UCcAWyYTZDUSaF5j/mOpXuyWJo8jc0WBin7Qhtc9ebjrfbmKgaJzQ8LChzClLDqnTngt7Vig+/1tJVZOqPoz1nrEYmrhs8Nh8+9LSsVRvdP4Ku2YqaytXQ4HfrWE77H4pjhxdhh20Z3JRAG8af9mRXY3o0d525ZP4tRjJP5Hv+Adplmbm5GUy8v9e9wPcLs5s+VOrelfS1DEs/8ba4Gfi6EgSoev9qcTCCI4K/ysplQlS/95MRsff/zyhHQsLYbFaz/LixxJdtr4EvUIJ8sfRlQceN7yISsAzXAmb58JVBKgWY7QmZurt3YEJKwReMW4HRAeL/3ykeZoBOw4AEiHIs3u+0lHTZlpH/0ry9zH67+EIjwL8A6LuPInl85eO9gz5rA9StKLd5MkMxwzaqX3Qm9iRHgPueGxSvmBg5zTLpPYBdI7W4dbBn8TGfFzqLpkCTZ3k69Wv0GzNGy0ojF4mJW+veeR4LCvAWtv6tQ5zu2+5zmPLflLOkuwmpsCJCp2IrIjIIjDC26wkFNWXmagL+qQz7xhA/x0GdHMktg/zZXTvY/Lve6hyiZLUQr7qaMJEDhC1NNIKbmV/9pGRlItNucCB//owX/T2aELLwbQ4LpQf91i8ITG74+Z7ccsJXlznQb4AQsjAcVDlEnh7hBoppiBN4zrEsxkoIrkHTJ3+hSDtfYT7zhK6hXpRhBTcKVBJuTf+TjhVQEUv+ovx0keVPGbMyKHZeE9cBkvX3Ke1NnIp5EAQwmO9RE3df3ifXAlQB9DpnPhc14sX0eWz37QSKk4XoBeIzsH/vJRvR5M8dcwqXOxL0VRNpaXVYbXfao0vCJEq9JTbLCcogCq5uehor2YvN3srvZr/LpEvC+nxrUcEY+vZi5S3HMTqMPoa81nuT5B0ddM8fvaYVL9sOIBOaHawaAXLNkwdVPhpcoaG8ChbCjipSRBm68J0HiWFeQmH8u+iV/RdZElzihS6X6eZi9NoqMWrKcklmAq1ZLgtad2AjxkUmQ1GKPdVTg2FxC8yj8wPbvtXrtCG3scV+tzOkyNVVNMhFFmkct7L8ol7Z4+Q+63UbgNMvbYA5C6gc8nuUrOJsoLZhPNL9ADRtb36vJyFInhlpXoAUXYG/DNZscriIP2KuKS1MGVrWDqFywfXw+5YvECuZQbqeqLwwQ5EeJyhQMDLJuH+Adt8lyxhC8Uf5J4U9vps0veA4DB5L09Ldru8xhpDlJ8xX4MB9f/ZzUSmrYVykkTF51cZQ0FLy+Xj3IdKIRUCasUmS3qIbTvZoUrubMVOupFLbDY1EiN8hJHgnh9wzj9xsRdCNUEcUjh/rru2m4nSNUudi5kId8MVZVoklx/Gmrgc9iRgjnrVAteeqVsLfAh+7mBNQVHvgt/hOvIsyL+2nHEpVnGPuAolQlunFO+qlHRi2u6beeYflCLGA9FmdpCD5GXJF3fO2ROSsvzTXuSdHsOET8LhZf5/yYJ69O+ucEcnrg7lJPa3yR/JK+uyWtvh4A4h8PSpp5eOSUd2herJyI3qzsNDKj9aJWhTcs+jcQCwrntxG5fjtfuSAUfWCFy2kDYhrPwsM6j0VDpC1tucISC0/SXxRHekxI4r/U7DXhWmCEY66nUTVSdIMhOD73Z2/kSLtXauLr/nerHVHHjRoaUmE50bFglqsxI76ClES4ohnbDXqSBg2RqJbbZ1E2++cYheFH3GrJ+gKNIcktDjD9uk7yH4+a0BdFyuEn4Ejeh6IJlefM1l5Y5hCp4bMiXuW1tJioZEtfj/xBJpX56WMA7evdirIAMUcM8k/yJBTRL0unCAk2yb2lPxpFcCpv5ALwoGfx4Wq5sDzjtiiV6M4emGwfnr5crI7u7t+cgaTBFWh74uILqkl56Mz5zAHydPN46Jv69zGvZNVScoqi41PXsH/0kQlPo+AN4RLooFuVbD4yf6JgaAsrGvPv2COZ+EF9eiNOPtxf6zyQOHW5n/n6PrcaYw4eHqoAE4U9d6nqSXq/u9t7aLSS/9pDgC+CRlnc2jZFan90+a/sIVEkRZAaSIHwkY+8Oe2abf8NcayfxMe7SM5InYXJPZKL+tlzgY1mKUxjc6yk0ANg74H2mDZA9byjdBx4l6I/8UWVjuF1IMVAYx2W4fd3u2iNYa8vCAA5uWX2dV2jxjhjOQZw/A1zszeyyebcy1urGZ+hGCKyifUOvqfS2QlkD1joglTqpmpH8v7Y0/WARjJBPJyOvDPU2g1ORljXLGr22LYvsrlYW2pZhFIqRihCLfb1cSF8Zw4s4+4tTvm6/lZA7ak20LZegwE6b2rGKjimvfUMJccMoVZ6a5wwSinXv0X8uXGTNgGRVnnaJShLMGLiL3VxX1JkMSNbVy56O6Z4LlsIcSLPbY4ugza4TPDQDMfaBNJpaJpKi0EfAC/3fKlh3gPL7BDf2ZM4QZI5HXJOhPjx8CSQJvcXumwUklTkczvpIh1zaamv1VgOkvL1V1XpddRc3F8TrbQPqgeKeXSoDJ2o+M0TbDvf3HFkBbiVMXZK4/EUNsJIr5gduc0T+JK3aTDz6QctGdUvjvEk/JPj9AAP6VuDZH2+NlKefu984kHW2mH/W5CcuEHyLEKhdtP4JQeAjZPN3aTn0NeHZHs21E5AgWzpS2EgxUY20nypQUxPOOsD4ugu1KN+cF1OQ9Cl9wSNrGlZRxRvx41FlLJ3gEfj1E7JvaUUJ2acWlY2E5+/DIgskZbfFUBvcMDDIHJ1OeL+QbLAzFGGGHoxTVoW+Wwf5N/sk1nTKzNcSt+wFTYot5NMmnAmlovnABDil1mHqYOniSmlJgQn8RJfJegTeyMNcVIx60KEIJnPSvrxZ8up4YvHAHQCQjjB1Sd8m32AjPlWwsCD9eBDPXu1njBfcYZCLEDm4U+3KD5ZAD+SVxqkJ+nWyCyIYmhywWMxgDGC7qDjmu6grYTEpsllxr9XNLZgQ9mncYyYu4cF20SbXfV89/nyv609q5Wap3rbZsATfwat9rPPPjhGczDYDjbg8lWF0nZyX+3jVw8F9Xa17riCNZW008ez8V9HYFVpbUjtah/aWEQT1855vSeq+RSof65wtofJj14rqd6us/+5ZvnhyTz2RErpDzFmy/TEAnpyxiFoaKa4higOkaz5N0OUcy3dt2g+IUOY0Z7Wsyun8AA+nm8nAAkUkQstswIuU8Uh1kVq8yE49RtCLlmyZjz1hudkQ4N/pwbVKRUKGuuQ4Y4psIdIys896qyLnl1ed6D3fuj2wKb2mOppCIHIKWLGpRx6NQrAOxRjIIsVy7M42yF/Xw8n91gVmsmWWr9WI3XeTKEl5e6Xaa6TsR9ro5ZXukbpccKqn/dwq/zWWXrFCT8UMq4WDht55aO+6G1Y5Zcd30g/LqIb/szEO2nyiQQVauTFDrxopGnYh9341ezPLjii1Ll3LbjmgXhMwffO7K3t7ZW5ZY3JxITUJ8moL/SQRl9U2bJrcgwR7D/ILB07GhBwLOMnxQrec5HhJDNzarUStm5hHcsMTsXjzkhqiJ2Yp7H+w310Z05p2BZj7yB1kjVSHTyJOuYCThpTb+tWAs/FFRPrI8GJuryoE2k68nNMYhexyMeXvQEg638bQCsp8qMUta74dEkJb/2DONSw6kJUBr3nKndawlB+wcLfGV8OjlLq6O/440YAl8SEAeN2jj4O3V1+q7/jrMiRP3JVdi0f29At3A81BQBK6txbHcPEw2+CKvCDRhXk8YhfmdAlXyVxIIRaQfL1BXgLdHokUpcao9Mf5T3lGBci9XzaM4f2zC0gkRwq41i5H9XN0OqOmy42y5+iHWxFIlijjMqhVV3LH9OnRz5Qomd9Ra/BVLX1ZJiyuqWZkNHpT8vhwvCBfdSxh+3bRhAfE+IU0g2UK6X+bnujVwY67kEiLJXKrQviCkSpQNSSn+csv7Tz2QPtq0RqhE+uf3peWW/Jt75DIZPPGBPhe/mHqb5b6ozbsvNtNAxonGrIReFWwj+zrXSBE9dAj1HgnqJ+ZwVybFM3456OrwR60fIVGMqOV4FZzOJC6Tj/NpjIKTesNmplQieiCF8aRc0UdYI+54wgqAAxR2XetktppoKNA26Yv6TVtf49zo3tpQMdERL+LKgb1dgCi6/Xkaqy30r/AqFMUhFvY4UWEpS9sjNkjr0XHn7UI/xjV1TGj9WZA+5b0I67xbptuVuSP7szMx/3nCa7j3DGQgr7KSjbdIxoCeeenph3ntH+dZVxvl6Lw+661a342/10pq8UnmlYWF+nyz9kk8rq8Re6yf9YxKfB+CUhl7YuvkMD9vo8QaJqec6qIdI1y0jakK5Q8sXKL5+IMk/a90Pi73SmKFhFPoWJnPSpX07YabY/hWGsXhcmd33C8lz2wdszyCcsd/lPyKIw4x8VKbQfGtsQnGc8lid4oDpGeUM9yUtFnb9iU4plRZIRC9uIiPjT1A0RwBT+rx0urco1CponsosRuu3cOKqDq7e+3oScYJ9hhEJ6XqW4xoxMcMDEv8cXnpH6dS8hk5KXRBrksH/4EoXqc4mP9GGP8PKGr7FaxNw7z6ROLTz+fQ28arvHM10MO1T9GTLcKB3vo0slbsWKyqH43z1NgIz9VJPs6WEpEhqPVlaTLZO4LG/kp/q56p7aCoF/UXKygzyxN5utfNhgZFPBdLEvYAQyrNfzbsbj/HwB7sVPB8p22IfFuZuvDiKdAnZ25XRs12qOyn/qt1ylkyCpqYMrTfw3x9WsUH0qJ8Gb40jIVcjh8J+gszOE3xC8LO4Wo3dqGBecvOqD2Y6VVRDLpHQytaSlpqikmf6ZbRf4NWV+vp2vV8GxU9E9jW+Zrs7A7qJVUgwutvvKLFbd+R/42Dbh1rNZZywEGFljqzMwZwk0zg0X+rO6AF4hgjynltEYsq9AxBeY0p4e04P147mz4NG7s2rLn+fNgkCuaFRf3IfswGRTWJu0/RTcq8kMadHgu5HO0QNgas2bEYFPVPDVrobf4cWCxHLKOxUOFiuQQE1xeqQhQIqmR6vAIuAaEj4aWQMkU+ZUZIuYAp4iWHFZuH8gEJ9SrQOC+6EpjrcwdZfAl0QjAKOir05KnnWtdkDqm4mgZcx/ZUuIjzyzjIwjmLbc27ZfGDkei1wSQ3RZgb5BBFTG7xAF0c6+CEJhgWCCPPqw844Ia0pEkdrHXR5ofbNsl4RF//LwyOfHIP8af7gBXdapHbbn1rU5h/WEOYQCu0HL9TKkyGZVWoDaGCH60N/I9BRVVCDZPddkbuv6ISDYNB6hznFgEFpu5LUbM4OFaLglw5Hl7fy1rfDrnxB9RDz/OdJRTlHFnuyhfmUBZk5fhA5H7tzs0zjaV+Y4bEOjQI1W4lKgbdwM2ktCHtCHpZ8IYsXvRuffRpgLQeXFZHpzSGBtdHbKiAsgEDEFsvm4X40yyFNh8rQyBrV4VgIcZlSb5AmXj+IwD2bDS/i5A1RhTQC08EnIpPNJq0giMW5fuY/Ri0PBaSpSkOCgav8FEHsNR6uIR/JSpNTvCl9GkZ4LUfT5UhPtQRlAJRyOYwqCAZ0yiuLSPtBWD9ManjME1+azwQDTQXSGahcZfRerupvAAAAA';
   var ICON = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2.5 2 4 4 4 6.5a4 4 0 0 1-8 0C8 7 9.5 5 12 3z"/><path d="M4 21V12h16v9"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></svg>';
   var PIN = '<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="#5EE0D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
@@ -115,7 +116,7 @@
   function renderMain() {
     view = 'main'; modKey = null;
     if (!L) {
-      root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><div class="ic">' + icon(ICON, 40) + '</div><h1>KMS <b>Adhan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
+      root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Adhan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
         : '<div class="ph" style="justify-content:center;align-items:center"><div class="brand"><div class="ic" style="width:48px;height:48px;border-radius:14px">' + icon(ICON, 28) + '</div><h1 style="font-size:26px">KMS <b>Adhan</b></h1></div><div style="color:#B9C7DD">Recherche de votre position…</div></div>';
       stage = document.getElementById('stage'); fit();
       return;
@@ -129,7 +130,7 @@
       }).join('');
       root.innerHTML = '<div id="stage"><div class="tv">' +
         '<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5EE0D0" stroke-width=".6"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="42"/></g></svg>' +
-        '<div class="top"><div class="brand"><div class="ic">' + icon(ICON, 39) + '</div><h1>KMS <b>Adhan</b></h1></div><div class="tvnav">' +
+        '<div class="top"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Adhan</b></h1></div><div class="tvnav">' +
           [['place', 'pin', 'Mosquée'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (b, i) { return '<button class="btn' + (i === tvBtn ? ' f' : '') + '" data-act="' + b[0] + '">' + (b[1] === 'pin' ? icon(PIN, 26) : ic(b[1])) + '<span>' + b[2] + '</span></button>'; }).join('') + '</div></div>' +
         '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cd num" id="cd"></div></div></div>' +
@@ -145,7 +146,7 @@
         return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tm num">' + hm(at) + '</span>' +
           '<button class="bell' + (on ? '' : ' mute') + '" data-bell="' + p.k + '" aria-label="' + (on ? 'Désactiver' : 'Activer') + ' la notification de ' + p.fr + '">' + (on ? BELL : BELL_OFF) + '</button></div>';
       }).join('');
-      root.innerHTML = '<div class="ph"><div class="top"><h1>KMS <span class="acc">Adhan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+      root.innerHTML = '<div class="ph"><div class="top"><h1><img class="logo" src="' + LOGO + '" alt="">KMS <span class="acc">Adhan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
         '<div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="nx"><div class="lb">Prochaine prière</div><div class="r"><span>' + NAMES[n.idx].fr + '</span><span class="num">' + hm(n.at) + '</span></div><div class="cd" id="cd"></div></div>' +
         rows + '</div>' + tabsHtml('main');
@@ -268,7 +269,7 @@
 
   /* ---------- Localisation ---------- */
   var locating = false;
-  function locate(force) {
+  function locate(force, precise) {
     if (L && L.src === 'manual' && !force) return;
     if (!force && L && L.t && Date.now() - L.t < 10 * 60000) return;   /* au plus toutes les 10 min, à chaque ouverture */
     if (locating && !force) return;
@@ -276,6 +277,7 @@
     if (force) toast('Recherche de votre position…');
     Platform.locate(function (r) {
       locating = false;
+      if (precise && r && !r.approx) toast('Position précise activée (± ' + distTxt(r.acc || 0) + ')');
       if (!r) { if (force || !L) toast('Position introuvable : choisissez une ville dans les réglages'); if (!L) renderCities(); return; }
       var first = !L, far = L && distM(L.lat, L.lon, r.lat, r.lon) > 1500;
       if (L && L.src === 'manual' && !force) return;
@@ -287,7 +289,7 @@
       if (force) toast('Position : ' + (r.city || 'trouvée'));
       else if (far) toast('Nouvelle position : ' + (r.city || 'mise à jour'));
       if (view === 'main' || first) renderMain(); else if (view === 'settings') renderSettings('locate'); else if (view === 'mosques') { nearby = []; openMosques('p:locate'); }
-    });
+    }, precise);
   }
 
   /* ---------- Alerte ---------- */
@@ -453,7 +455,9 @@
     if (!L) { done(false, 'Position inconnue'); return; }
     mwReq('GET', '/2.0/mosque/search?lat=' + L.lat.toFixed(5) + '&lon=' + L.lon.toFixed(5) + '&radius=10&itemsPerPage=50', null, function (st, j) {
       if (st !== 200 || !j || !j.length) { if (st === 200) nearby = []; done(false, st === 200 ? 'Aucune mosquée Mawaqit à moins de 20 km' : mwError(st)); return; }
-      nearby = j.filter(function (m) { return m && m.uuid && m.type !== 'HOME'; }).sort(function (a, b) { return (a.proximity == null ? 1e9 : a.proximity) - (b.proximity == null ? 1e9 : b.proximity); });
+      nearby = j.filter(function (m) { return m && m.uuid && m.type !== 'HOME'; });
+      nearby.forEach(function (m) { if (m.latitude != null && m.longitude != null) m.proximity = Math.round(distM(L.lat, L.lon, +m.latitude, +m.longitude)); });
+      nearby.sort(function (a, b) { return (a.proximity == null ? 1e9 : a.proximity) - (b.proximity == null ? 1e9 : b.proximity); });
       S.mosque.at = { lat: L.lat, lon: L.lon };
       done(true);
     });
@@ -494,7 +498,7 @@
     if (!m.name || !mosqueTimes(new Date())) return 'Recherche…';
     return m.name + (m.dist != null ? ' · ' + distTxt(m.dist) : '');
   }
-  var found = null, findWord = '';
+  var found = null, findWord = '', preciseTries = 0;
   function mName(m) { return esc((m.label || m.name || 'Mosquée').trim()) + (m.localisation ? '<small class="sub">' + esc(m.localisation) + '</small>' : ''); }
   function findMosque(word, done) {
     mwReq('GET', '/2.0/mosque/search?word=' + encodeURIComponent(word.slice(0, 30)) + '&itemsPerPage=50', null, function (st, j) {
@@ -541,8 +545,9 @@
     var auto = S.mosque && S.mosque.mode === 'auto', man = S.mosque && S.mosque.mode === 'manual';
     var ago = L && L.t ? Math.round((Date.now() - L.t) / 60000) : null;
     var items = [['sec', 'Ma position'],
-      ['p:locate', '📍 ' + esc(L && L.city || 'Position inconnue') + '<small class="sub">Appuie pour actualiser ma position</small>', L && L.src === 'manual' ? 'Choisie' : ago == null ? '' : ago < 1 ? 'À l’instant' : 'Il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h')],
+      ['p:locate', '📍 ' + esc(L && L.city || 'Position inconnue') + '<small class="sub">' + (L && L.acc ? 'Précision ± ' + distTxt(L.acc) + ' · ' : '') + 'Appuie pour actualiser</small>', L && L.src === 'manual' ? 'Choisie' : ago == null ? '' : ago < 1 ? 'À l’instant' : 'Il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h')],
       ['p:city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique']];
+    if (L && L.approx && L.src !== 'manual' && Platform.canPrecise()) items.splice(2, 0, ['p:precise', '⚠️ Position approximative' + '<small class="sub">Les distances peuvent être fausses de 1 à 3 km. Appuie pour activer la position précise.</small>', 'Activer']);
     if (!S.mw || !S.mw.token) {
       items.push(['sec', 'Ma mosquée (horaires officiels Mawaqit)']);
       items.push(['m:login', 'Connecter mon compte Mawaqit (gratuit)', '']);
@@ -581,6 +586,13 @@
     if (a === 'm:back') { if (mosqFrom === 'main') renderMain(); else renderSettings('mosque'); return; }
     if (a === 'p:locate') { if (L && L.src === 'manual') L.src = 'old'; locate(true); return; }
     if (a === 'p:city') { citiesFrom = 'mosques'; return renderCities(); }
+    if (a === 'p:precise') {
+      preciseTries++;
+      if (preciseTries > 1) { Platform.openAppSettings(); toast('Autorisations → Position → coche « Utiliser la position exacte »'); return; }
+      toast('Choisis « Précise » puis « Lorsque l’appli est utilisée »');
+      if (L) L.src = 'old';
+      locate(true, true); return;
+    }
     if (a === 'm:reload') { toast('Recherche des mosquées…'); searchNearby(function (ok, msg) { if (!ok) toast(msg); renderMosques(); }); return; }
     var m = null;
     if (a === 'm:auto') { S.mosque = { mode: 'auto', at: S.mosque && S.mosque.at }; m = nearby[0]; }

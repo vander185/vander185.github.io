@@ -30,7 +30,7 @@ var Platform = (function () {
       x.send();
     })(0);
   }
-  P.locate = function (done) {
+  P.locate = function (done, precise) {
     var finished = false;
     function end(r) { if (!finished) { finished = true; done(r); } }
     if (N && N.getLocation) {
@@ -39,7 +39,7 @@ var Platform = (function () {
         try { j = typeof j === 'string' ? JSON.parse(j) : j; } catch (e) { j = null; }
         if (j && isFinite(j.lat)) { j.src = 'gps'; end(j); } else ipLocate(end);
       };
-      try { N.getLocation(); return; } catch (e) { window.KMSAdhanLocated = null; }
+      try { if (precise && N.askPrecise) N.askPrecise(); else N.getLocation(); return; } catch (e) { window.KMSAdhanLocated = null; }
     }
     if (P.kind === 'web' && navigator.geolocation) {
       var t = setTimeout(function () { ipLocate(end); }, 12000);
@@ -52,6 +52,10 @@ var Platform = (function () {
     }
     ipLocate(end);
   };
+
+  P.canPrecise = function () { return !!(N && N.askPrecise); };
+  P.askPrecise = function () { try { N.askPrecise(); return true; } catch (e) { return false; } };
+  P.openAppSettings = function () { try { N.openAppSettings(); return true; } catch (e) { return false; } };
 
   /* ---------- Rappels ---------- */
   P.schedule = function (events, settings, loc) {

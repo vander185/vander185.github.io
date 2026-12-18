@@ -135,45 +135,59 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
     /* ---------- Localisation ---------- */
     private void sendLoc(String json) { ui.post(() -> web.evaluateJavascript("window.KMSAdhanLocated&&KMSAdhanLocated(" + (json == null ? "null" : JSONObject.quote(json)) + ")", null)); }
 
+    private boolean has(String perm) { return Build.VERSION.SDK_INT < 23 || checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED; }
+
+    /** Position précise : GPS + réseau en même temps, on garde la meilleure mesure (≤ 10 s). */
     private void locate() {
-        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            locPending = true;
-            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+        boolean fine = has(Manifest.permission.ACCESS_FINE_LOCATION), coarse = has(Manifest.permission.ACCESS_COARSE_LOCATION);
+        boolean askedOnce = Scheduler.prefs(this).getBoolean("askedPrecise", false);
+        if (!fine && (!coarse || !askedOnce) && Build.VERSION.SDK_INT >= 23) {
+            Scheduler.prefs(this).edit().putBoolean("askedPrecise", true).apply(); locPending = true;
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
             return;
         }
+        if (!fine && !coarse) { sendLoc(null); return; }
+        final boolean approx = !fine;
         final LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (lm == null) { sendLoc(null); return; }
-        Location best = null;
+        Location last = null;
         try {
             for (String p : lm.getProviders(true)) {
                 Location l = lm.getLastKnownLocation(p);
-                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                if (l != null && (last == null || l.getTime() > last.getTime())) last = l;
             }
         } catch (SecurityException ignored) { }
-        if (best != null && System.currentTimeMillis() - best.getTime() < 10 * 60000L) { geocode(best); return; }
-        final Location fallback = best;
+        long age = last == null ? Long.MAX_VALUE : System.currentTimeMillis() - last.getTime();
+        if (last != null && age < 2 * 60000L && last.hasAccuracy() && last.getAccuracy() <= 60) { geocode(last, approx); return; }
+        final Location fallback = last != null && age < 30 * 60000L ? last : null;
+        final Location[] best = {null};
         final boolean[] done = {false};
         final LocationListener li = new LocationListener() {
-            @Override public void onLocationChanged(Location l) { if (!done[0]) { done[0] = true; lm.removeUpdates(this); geocode(l); } }
+            @Override public void onLocationChanged(Location l) {
+                if (done[0]) return;
+                if (best[0] == null || (l.hasAccuracy() && (!best[0].hasAccuracy() || l.getAccuracy() < best[0].getAccuracy()))) best[0] = l;
+                if (l.hasAccuracy() && l.getAccuracy() <= 35) { done[0] = true; try { lm.removeUpdates(this); } catch (Exception ignored) { } geocode(l, approx); }
+            }
             @Override public void onStatusChanged(String p, int st, Bundle e) { }
             @Override public void onProviderEnabled(String p) { }
             @Override public void onProviderDisabled(String p) { }
         };
-        try {
-            String prov = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER
-                    : lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : null;
-            if (prov == null) { if (fallback != null) geocode(fallback); else sendLoc(null); return; }
-            lm.requestLocationUpdates(prov, 0, 0, li, Looper.getMainLooper());
-        } catch (Exception e) { if (fallback != null) geocode(fallback); else sendLoc(null); return; }
+        int started = 0;
+        String[] provs = Build.VERSION.SDK_INT >= 31 ? new String[]{"fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER} : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER};
+        for (String p : provs) {
+            try { if (lm.isProviderEnabled(p)) { lm.requestLocationUpdates(p, 0, 0, li, Looper.getMainLooper()); started++; } } catch (Exception ignored) { }
+        }
+        if (started == 0) { if (fallback != null) geocode(fallback, approx); else sendLoc(null); return; }
         ui.postDelayed(() -> {
             if (done[0]) return;
             done[0] = true;
             try { lm.removeUpdates(li); } catch (Exception ignored) { }
-            if (fallback != null) geocode(fallback); else sendLoc(null);
-        }, 8000);
+            Location l = best[0] != null ? best[0] : fallback;
+            if (l != null) geocode(l, approx); else sendLoc(null);
+        }, 10000);
     }
 
-    private void geocode(final Location l) {
+    private void geocode(final Location l, final boolean approx) {
         new Thread(() -> {
             String city = "", cc = "";
             try {
@@ -189,6 +203,8 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
             try {
                 JSONObject j = new JSONObject();
                 j.put("lat", l.getLatitude()); j.put("lon", l.getLongitude()); j.put("city", city); j.put("cc", cc);
+                if (l.hasAccuracy()) j.put("acc", Math.round(l.getAccuracy()));
+                j.put("approx", approx);
                 sendLoc(j.toString());
             } catch (Exception e) { sendLoc(null); }
         }).start();
@@ -197,7 +213,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
     @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         if (req == REQ_LOC && locPending) {
             locPending = false;
-            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) locate(); else sendLoc(null);
+            boolean any = false; for (int x : res) any |= x == PackageManager.PERMISSION_GRANTED; if (any) locate(); else sendLoc(null);
         }
     }
 
@@ -260,6 +276,9 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
     private class Bridge {
         @JavascriptInterface public boolean isTV() { return Alerts.isTV(MainActivity.this); }
         @JavascriptInterface public void getLocation() { ui.post(MainActivity.this::locate); }
+        @JavascriptInterface public void openAppSettings() { ui.post(() -> { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { } }); }
+        /** Redemande l'autorisation de position PRÉCISE (Android 12+ : « Précise » au lieu d'« Approximative »). */
+        @JavascriptInterface public void askPrecise() { ui.post(() -> { if (has(Manifest.permission.ACCESS_FINE_LOCATION)) locate(); else { locPending = true; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC); } }); }
         @JavascriptInterface public void saveSettings(String json) {
             Scheduler.prefs(MainActivity.this).edit().putString("cfg", json).apply();
             Scheduler.reschedule(MainActivity.this);
