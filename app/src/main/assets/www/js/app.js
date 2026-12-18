@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.5.0';
+  var VERSION = '1.5.1';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -174,6 +174,7 @@
     view = 'settings'; modKey = null; if (window.Qibla) Qibla.stop();
     var m = opts().method;
     var items = [
+      ['update', '⟳ Mettre à jour l’appli', 'Version ' + (window.KMSBoot && KMSBoot.running || VERSION)],
       ['sec', 'Position'],
       ['locate', 'Actualiser ma position', L ? esc(L.city || 'Position trouvée') : '—'],
       ['city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique'],
@@ -241,6 +242,7 @@
       L = { lat: c[1], lon: c[2], city: c[0], cc: c[3], src: 'manual', t: Date.now() };
       saveAll(); toast('Horaires pour ' + c[0]); renderSettings('city'); return;
     }
+    if (a === 'update') return checkUpdate();
     if (a === 'settings') return renderSettings();
     if (a === 'quran') return goTab('quran');
     if (a === 'qibla') return goTab('qibla');
@@ -363,6 +365,55 @@
     syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); });
     reschedule();
   });
+
+  /* ---------- Bouton « Mettre à jour » : vérifie tout de suite et applique ---------- */
+  var updBusy = false;
+  function vcmp(x, y) {
+    x = String(x || '0').split('.'); y = String(y || '0').split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p > q ? 1 : -1; }
+    return 0;
+  }
+  function getJson(url, done) {
+    var x = new XMLHttpRequest();
+    try {
+      x.open('GET', url + '?t=' + Date.now(), true); x.timeout = 25000;
+      x.onload = function () { var j = null; if (x.status === 200) { try { j = JSON.parse(x.responseText); } catch (e) {} } done(j); };
+      x.onerror = x.ontimeout = function () { done(null); };
+      x.send();
+    } catch (e) { done(null); }
+  }
+  function checkUpdate() {
+    if (updBusy) return;
+    var B = window.KMSBoot || {}, base = B.base || 'https://vander185.github.io/kms/adhan/';
+    updBusy = true; toast('Recherche d’une mise à jour…');
+    getJson(base + 'manifest.json', function (m) {
+      if (!m) { updBusy = false; toast('Pas de connexion au serveur de mise à jour'); return; }
+      /* 1. Nouvelle version de l'appli Android (APK) */
+      var N = window.KMSAdhanNative, cur = 0;
+      try { cur = N && N.versionCode ? Number(N.versionCode()) || 0 : 0; } catch (e) {}
+      if (m.apk && m.apk.url && cur && m.apk.code > cur && N.installApk) {
+        updBusy = false;
+        if (B.installApk) B.installApk(m.apk.url); else { toast('Téléchargement de la version ' + m.apk.version + '…'); N.installApk(m.apk.url); }
+        return;
+      }
+      /* 2. Nouveau code en ligne : téléchargé et appliqué tout de suite */
+      var running = B.running || VERSION;
+      if (m.version && m.file && vcmp(m.version, running) > 0 && vcmp(B.shell || VERSION, m.shell || '0') >= 0) {
+        toast('Téléchargement de la version ' + m.version + '…');
+        getJson(base + m.file, function (b) {
+          updBusy = false;
+          if (!b || b.v !== m.version || !b.js || b.js.length < 5000 || !b.css) { toast('Mise à jour impossible, réessaie plus tard'); return; }
+          b.shell = m.shell || B.shell;
+          try { localStorage.removeItem('kmsa_code_bad'); localStorage.setItem('kmsa_code', JSON.stringify(b)); } catch (e) { toast('Mémoire pleine : mise à jour impossible'); return; }
+          toast('Version ' + m.version + ' installée, redémarrage…');
+          setTimeout(function () { location.reload(); }, 900);
+        });
+        return;
+      }
+      updBusy = false;
+      toast('KMS Adhan est à jour (version ' + running + ')');
+    });
+  }
 
   /* ---------- Ma mosquée : API officielle Mawaqit (compte gratuit de l'utilisateur) ---------- */
   var MW = 'https://mawaqit.net/api';
