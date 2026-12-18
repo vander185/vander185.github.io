@@ -214,3 +214,6 @@ button { font: inherit; color: inherit; }
 #stage .login > * { width: 900px; }
 #stage .login .lead { font-size: 26px; } #stage .login label { font-size: 26px; } #stage .login input { font-size: 30px; padding: 16px 20px; } #stage .login .msg { font-size: 26px; } #stage .login .small { font-size: 20px; }
 #stage .login .item.f { outline: 4px solid #fff; }
+
+.item .sub { display: block; font-size: .72em; opacity: .6; font-weight: 400; margin-top: 3px; text-align: left; }
+.item > span:first-child { text-align: left; }
