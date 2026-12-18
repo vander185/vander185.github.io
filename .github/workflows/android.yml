@@ -34,6 +34,10 @@ jobs:
             cp app/build/outputs/apk/release/app-release-unsigned.apk out/KMSPlayer-unsigned.apk
           fi
           echo "${GITHUB_SHA}" > out/BUILT_FROM.txt
+          # Outil officiel de signature du SDK Android (pour signer l'APK hors de GitHub, sans y mettre la clé)
+          BT=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)
+          mkdir -p out/tools && cp "$BT/lib/apksigner.jar" out/tools/apksigner.jar && echo "$BT" > out/tools/SOURCE.txt
+          sha256sum out/tools/apksigner.jar >> out/tools/SOURCE.txt
           git config user.name "kms-build"
           git config user.email "kms-build@users.noreply.github.com"
           git add -A out
