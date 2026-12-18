@@ -1,0 +1,45 @@
+name: Build KMS Pack Android
+on:
+  push:
+    branches: [kms-pack-android]
+    paths-ignore: ['out/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build (journal complet dans out/build.log)
+        shell: bash
+        run: |
+          mkdir -p out
+          LOG=out/build.log
+          {
+            echo "commit ${GITHUB_SHA}"
+            echo "ANDROID_HOME=${ANDROID_HOME} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}"
+            java -version 2>&1
+            curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+            unzip -q /tmp/gradle.zip -d /tmp
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+            /tmp/gradle-8.9/bin/gradle --no-daemon --stacktrace assembleRelease
+          } > "$LOG" 2>&1 && echo OK >> "$LOG" || echo BUILD_FAILED >> "$LOG"
+          rm -f out/FAILED.txt
+          if [ -f app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp app/build/outputs/apk/release/app-release-unsigned.apk out/KMSPack-unsigned.apk
+          fi
+          echo "${GITHUB_SHA}" > out/BUILT_FROM.txt
+          # Outil officiel de signature du SDK Android (pour signer l'APK hors de GitHub, sans y mettre la clé)
+          BT=$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)
+          mkdir -p out/tools && cp "$BT/lib/apksigner.jar" out/tools/apksigner.jar && echo "$BT" > out/tools/SOURCE.txt
+          sha256sum out/tools/apksigner.jar >> out/tools/SOURCE.txt
+          git config user.name "kms-build"
+          git config user.email "kms-build@users.noreply.github.com"
+          git add -A out
+          git commit -m "Build ${GITHUB_RUN_NUMBER}" || true
+          git push
