@@ -217,3 +217,7 @@ button { font: inherit; color: inherit; }
 
 .item .sub { display: block; font-size: .72em; opacity: .6; font-weight: 400; margin-top: 3px; text-align: left; }
 .item > span:first-child { text-align: left; }
+
+.ph .top .loc { background: none; border: 0; color: var(--mut); font-family: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; margin: -6px -10px; border-radius: 12px; cursor: pointer; }
+.ph .top .loc:active { background: rgba(255,255,255,.08); }
+.ph .top .loc .chev { opacity: .7; }
