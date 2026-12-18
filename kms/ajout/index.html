@@ -38,6 +38,10 @@
   .done .ok svg { width: 46px; height: 46px; fill: #0B1424; }
   .done h1 { font-size: 24px; } .done p { color: var(--mut); }
   .again { background: rgba(255,255,255,.08); color: var(--txt); }
+  .pick { display: block; text-align: center; border: 2px dashed rgba(94,224,208,.6); border-radius: 16px; padding: 22px; font-weight: 800; color: var(--tq); cursor: pointer; }
+  .pick input { display: none; }
+  .prev { margin: 16px 0 4px; border-radius: 14px; overflow: hidden; background: #000; }
+  .prev canvas { display: block; width: 100%; height: auto; }
   footer { text-align: center; color: #5d6690; font-size: 12px; margin-top: 22px; }
 </style>
 </head>
@@ -71,6 +75,15 @@
       <span>Vos identifiants sont chiffrés sur ce téléphone avant l'envoi. Seule votre TV peut les lire. Rien n'est enregistré sur ce site.</span></div>
   </div>
 
+  <div class="card hidden" id="imgCard">
+    <h1>Envoyer une photo à la TV</h1>
+    <p class="sub" id="imgSub">Choisissez une photo dans votre galerie.</p>
+    <label class="pick"><input type="file" id="file" accept="image/*"><span>Choisir une photo</span></label>
+    <div class="prev hidden" id="prevBox"><canvas id="cv"></canvas></div>
+    <button class="send hidden" id="sendImg" type="button">Envoyer à la TV</button>
+    <div class="msg" id="msgImg"></div>
+  </div>
+
   <div class="card hidden" id="doneCard"><div class="done">
     <div class="ok"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
     <h1>Envoyé !</h1>
@@ -95,6 +108,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   if (!topic) { $('noCode').classList.remove('hidden'); return; }
+  if (h.m === 'img') { imageMode(h.s || 'bg'); return; }
   $('formCard').classList.remove('hidden');
 
   var type = 'xtream';
@@ -111,6 +125,61 @@
     var p = $('pass'); p.type = p.type === 'password' ? 'text' : 'password';
     this.textContent = p.type === 'password' ? 'Voir' : 'Cacher';
   });
+
+  function imageMode(kind) {
+    var size = kind === 'sq' ? [640, 640] : kind === 'tile' ? [1080, 620] : [1920, 1080];
+    $('imgCard').classList.remove('hidden');
+    $('imgSub').textContent = kind === 'sq' ? 'Elle sera recadrée en carré (logo).' : kind === 'tile' ? 'Elle sera recadrée pour la tuile.' : 'Elle sera recadrée au format de la TV (fond d\'écran).';
+    var cv = $('cv'), ready = false;
+    cv.width = size[0]; cv.height = size[1];
+    $('file').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      var url = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var c = cv.getContext('2d'), sc = Math.max(size[0] / im.width, size[1] / im.height);
+        var w = im.width * sc, hh = im.height * sc;
+        c.fillStyle = '#000'; c.fillRect(0, 0, size[0], size[1]);
+        c.drawImage(im, (size[0] - w) / 2, (size[1] - hh) / 2, w, hh);
+        URL.revokeObjectURL(url);
+        ready = true;
+        $('prevBox').classList.remove('hidden'); $('sendImg').classList.remove('hidden');
+        $('msgImg').textContent = '';
+      };
+      im.onerror = function () { $('msgImg').textContent = 'Cette photo ne peut pas être ouverte.'; };
+      im.src = url;
+    });
+    $('sendImg').addEventListener('click', function () {
+      if (!ready) return;
+      var btn = this, q = 0.8, data = cv.toDataURL('image/jpeg', q);
+      while (data.length > 450000 && q > 0.35) { q -= 0.08; data = cv.toDataURL('image/jpeg', q); }
+      btn.disabled = true; $('msgImg').className = 'msg'; $('msgImg').textContent = 'Envoi en cours…';
+      encrypt({ img: data }).then(function (body) {
+        /* envoi en morceaux de 2 800 caractères, puis l'en-tête qui annonce le nombre de morceaux */
+        var parts = []; for (var i = 0; i < body.length; i += 2800) parts.push(body.slice(i, i + 2800));
+        var next = 0, done = 0;
+        function put(path, d) {
+          return fetch(RELAY + path + '.json', { method: 'PUT', body: JSON.stringify({ d: d, t: { '.sv': 'timestamp' } }) }).then(function (r) {
+            if (r.status === 401 || r.status === 403) throw new Error('used');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+          });
+        }
+        function worker() {
+          if (next >= parts.length) return Promise.resolve();
+          var i = next++;
+          return put(topic + 'c' + i, parts[i]).then(function () { done++; $('msgImg').textContent = 'Envoi en cours… ' + Math.round(done / parts.length * 100) + ' %'; }).then(worker);
+        }
+        var w = []; for (var k = 0; k < 6; k++) w.push(worker());
+        return Promise.all(w).then(function () { return put(topic, 'IMG:' + parts.length); });
+      }).then(function () {
+        $('doneName').textContent = 'photo';
+        $('imgCard').classList.add('hidden'); $('doneCard').classList.remove('hidden');
+        document.querySelector('#doneCard p').textContent = 'Regardez votre TV : la photo s\'affiche dans quelques secondes.';
+      }).catch(function (err) {
+        $('msgImg').className = 'msg err';
+        $('msgImg').textContent = err && err.message === 'used' ? 'Ce QR code a déjà servi. Sur la TV, choisissez « Nouveau code ».' : 'Envoi impossible. Vérifiez la connexion Internet du téléphone.';
+      }).then(function () { btn.disabled = false; });
+    });
+  }
 
   function msg(t, err) { var m = $('msg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
   function b64u(bytes) {
