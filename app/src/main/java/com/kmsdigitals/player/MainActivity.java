@@ -1,0 +1,300 @@
+package com.kmsdigitals.player;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import androidx.annotation.OptIn;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.extractor.DefaultExtractorsFactory;
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
+import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.PlayerView;
+
+import org.json.JSONObject;
+
+/**
+ * KMS Player pour Android TV / Google TV et téléphones.
+ * L'interface est la même que sur Samsung (pages web dans assets/www) ;
+ * la vidéo est lue par ExoPlayer, placée sous l'interface (comme AVPlay sur Tizen).
+ */
+@OptIn(markerClass = UnstableApi.class)
+public class MainActivity extends Activity {
+
+    private static final String UA = "VLC/3.0.20 LibVLC/3.0.20";
+
+    private FrameLayout root;
+    private WebView web;
+    private PlayerView playerView;
+    private ExoPlayer player;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    private String currentUrl = null;
+    private boolean prepared = false;
+    private boolean resumeOnStart = false;
+    private volatile long posMs = 0;
+    private volatile long durMs = 0;
+
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (player != null && currentUrl != null) {
+                posMs = Math.max(0, player.getCurrentPosition());
+                long d = player.getDuration();
+                durMs = d == C.TIME_UNSET ? 0 : Math.max(0, d);
+                if (player.isPlaying()) event("time", String.valueOf(posMs), true);
+            }
+            ui.postDelayed(this, 500);
+        }
+    };
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+
+        // Vidéo (sous l'interface)
+        playerView = new PlayerView(this);
+        playerView.setUseController(false);
+        playerView.setShutterBackgroundColor(Color.BLACK);
+        playerView.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        playerView.setFocusable(false);
+        playerView.setVisibility(View.GONE);
+        root.addView(playerView, new FrameLayout.LayoutParams(1, 1));
+
+        // Interface (pages web transparentes par-dessus)
+        web = new WebView(this);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        s.setUseWideViewPort(false);
+        s.setLoadWithOverviewMode(false);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.addJavascriptInterface(new Bridge(), "KMSNative");
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return !r.getUrl().toString().startsWith("file:///android_asset/");
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        initPlayer();
+        web.loadUrl("file:///android_asset/www/index.html");
+        web.requestFocus();
+        ui.post(tick);
+    }
+
+    private void initPlayer() {
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent(UA)
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(15000)
+                .setReadTimeoutMs(20000);
+        DefaultExtractorsFactory extractors = new DefaultExtractorsFactory()
+                .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
+                        | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS);
+        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(http, extractors);
+        DefaultLoadControl load = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15000, 50000, 1500, 3000)
+                .build();
+        player = new ExoPlayer.Builder(this)
+                .setMediaSourceFactory(msf)
+                .setLoadControl(load)
+                .build();
+        playerView.setPlayer(player);
+        player.addListener(new Player.Listener() {
+            @Override public void onPlaybackStateChanged(int state) {
+                if (state == Player.STATE_BUFFERING) event("bufferingStart", null, false);
+                else if (state == Player.STATE_READY) {
+                    if (!prepared) { prepared = true; event("prepared", null, false); }
+                    event("bufferingEnd", null, false);
+                } else if (state == Player.STATE_ENDED) event("ended", null, false);
+            }
+            @Override public void onPlayerError(PlaybackException e) {
+                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    player.seekToDefaultPosition();
+                    player.prepare();
+                    return;
+                }
+                event("error", e.getErrorCodeName(), false);
+            }
+        });
+    }
+
+    /** Envoie un événement du lecteur à l'interface. */
+    private void event(String type, String arg, boolean number) {
+        if (web == null) return;
+        String a = arg == null ? "null" : (number ? arg : JSONObject.quote(arg));
+        final String js = "window.KMSNativeEvent&&KMSNativeEvent('" + type + "'," + a + ")";
+        ui.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void sendKey(int samsungCode) {
+        web.evaluateJavascript("window.KMSKey&&KMSKey(" + samsungCode + ")", null);
+    }
+
+    private static boolean isHls(String url) {
+        String u = url.toLowerCase();
+        return u.contains(".m3u8") || u.contains("type=m3u8") || u.contains("/hls/");
+    }
+
+    /** Pont appelé par js/native.js (habillé comme l'API AVPlay). */
+    private class Bridge {
+        @JavascriptInterface public void open(final String url) {
+            ui.post(() -> { currentUrl = url; prepared = false; posMs = 0; durMs = 0; });
+        }
+        @JavascriptInterface public void prepare() {
+            ui.post(() -> {
+                if (currentUrl == null) return;
+                MediaItem.Builder b = new MediaItem.Builder().setUri(currentUrl);
+                if (isHls(currentUrl)) b.setMimeType(MimeTypes.APPLICATION_M3U8);
+                player.setMediaItem(b.build());
+                player.setPlayWhenReady(false);
+                player.prepare();
+                playerView.setVisibility(View.VISIBLE);
+            });
+        }
+        @JavascriptInterface public void play() { ui.post(() -> player.play()); }
+        @JavascriptInterface public void pause() { ui.post(() -> player.pause()); }
+        @JavascriptInterface public void stop() { ui.post(() -> player.stop()); }
+        @JavascriptInterface public void close() {
+            ui.post(() -> {
+                player.stop();
+                player.clearMediaItems();
+                playerView.setVisibility(View.GONE);
+                currentUrl = null; prepared = false; posMs = 0; durMs = 0;
+            });
+        }
+        @JavascriptInterface public void seekTo(final long ms) { ui.post(() -> player.seekTo(ms)); }
+        @JavascriptInterface public long getDuration() { return durMs; }
+        @JavascriptInterface public long getPosition() { return posMs; }
+        @JavascriptInterface public void setRect(final int x, final int y, final int w, final int h) {
+            ui.post(() -> {
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.max(1, w), Math.max(1, h));
+                lp.leftMargin = x; lp.topMargin = y;
+                playerView.setLayoutParams(lp);
+            });
+        }
+        @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
+    }
+
+    /* ---------- Télécommande : on traduit en codes Samsung pour l'interface ---------- */
+    private static int samsungCode(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BACK: return 10009;
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: return 10252;
+            case KeyEvent.KEYCODE_MEDIA_PLAY: return 415;
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: return 19;
+            case KeyEvent.KEYCODE_MEDIA_STOP: return 413;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: return 417;
+            case KeyEvent.KEYCODE_MEDIA_REWIND: return 412;
+            case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_PAGE_UP: return 427;
+            case KeyEvent.KEYCODE_CHANNEL_DOWN:
+            case KeyEvent.KEYCODE_PAGE_DOWN: return 428;
+            case KeyEvent.KEYCODE_PROG_RED: return 403;
+            case KeyEvent.KEYCODE_PROG_GREEN: return 404;
+            case KeyEvent.KEYCODE_PROG_YELLOW: return 405;
+            case KeyEvent.KEYCODE_PROG_BLUE: return 406;
+            case KeyEvent.KEYCODE_INFO:
+            case KeyEvent.KEYCODE_GUIDE:
+            case KeyEvent.KEYCODE_MENU: return 457;
+            default: return 0;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = samsungCode(e.getKeyCode());
+        if (code != 0) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) sendKey(code);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() { sendKey(10009); }
+
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) immersive();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        immersive();
+        if (resumeOnStart && player != null) player.play();
+        resumeOnStart = false;
+    }
+
+    @Override
+    protected void onStop() {
+        if (player != null) { resumeOnStart = player.getPlayWhenReady() && currentUrl != null; player.pause(); }
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
+        if (player != null) { player.release(); player = null; }
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+}
