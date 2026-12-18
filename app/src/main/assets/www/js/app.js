@@ -200,6 +200,9 @@ var App = (function () {
     document.addEventListener('visibilitychange', function () { if (document.hidden) Player.suspend(); else Player.restore(); });
     A.tick(); setInterval(A.tick, 10000);
 
+    Theme.init().then(start, start);
+  };
+  function start() {
     var act = Store.get('active'), pl = null;
     if (act === 'demo') pl = { id: 'demo', name: 'Démo', type: 'demo' };
     else Store.playlists().forEach(function (p) { if (p.id === act) pl = p; });

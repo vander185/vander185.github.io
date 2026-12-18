@@ -2,6 +2,18 @@ package com.kmsdigitals.player;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.net.Uri;
+import android.util.Base64;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -231,6 +243,18 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
 
+        /* Choisir une photo dans la galerie (téléphone). Renvoie false s'il n'y a pas de galerie (TV). */
+        @JavascriptInterface public boolean pickImage(final String kind) {
+            final Intent it = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+            if (it.resolveActivity(getPackageManager()) == null) return false;
+            pickKind = kind == null ? "bg" : kind;
+            ui.post(() -> {
+                try { startActivityForResult(it, REQ_IMG); }
+                catch (Exception e) { web.evaluateJavascript("window.KMSImagePicked&&KMSImagePicked(null)", null); }
+            });
+            return true;
+        }
+
         /* Format d'image : fit | fill | zoom */
         @JavascriptInterface public void setResize(final String mode) {
             ui.post(() -> playerView.setResizeMode("fill".equals(mode) ? AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -258,6 +282,66 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    private static final int REQ_IMG = 41;
+    private String pickKind = "bg";
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_IMG) return;
+        final Uri uri = res == RESULT_OK && data != null ? data.getData() : null;
+        final String kind = pickKind;
+        new Thread(() -> {
+            String out = null;
+            if (uri != null) {
+                try { out = imageToDataUrl(uri, kind); } catch (Exception ignored) { }
+            }
+            final String js = "window.KMSImagePicked&&KMSImagePicked(" + (out == null ? "null" : JSONObject.quote(out)) + ")";
+            ui.post(() -> web.evaluateJavascript(js, null));
+        }).start();
+    }
+
+    /** Recadre la photo (fond 1920×1080, logo carré, tuile) et la renvoie en JPEG base64. */
+    private String imageToDataUrl(Uri uri, String kind) throws Exception {
+        int tw = "sq".equals(kind) ? 640 : "tile".equals(kind) ? 1080 : 1920;
+        int th = "sq".equals(kind) ? 640 : "tile".equals(kind) ? 620 : 1080;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) { BitmapFactory.decodeStream(in, null, o); }
+        int sample = 1;
+        while (o.outWidth / (sample * 2) >= tw && o.outHeight / (sample * 2) >= th) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        Bitmap src;
+        try (InputStream in = getContentResolver().openInputStream(uri)) { src = BitmapFactory.decodeStream(in, null, o2); }
+        if (src == null) return null;
+        int rot = 0;
+        if (Build.VERSION.SDK_INT >= 24) {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                android.media.ExifInterface ex = new android.media.ExifInterface(in);
+                int or = ex.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+                rot = or == 6 ? 90 : or == 3 ? 180 : or == 8 ? 270 : 0;
+            } catch (Exception ignored) { }
+        }
+        if (rot != 0) {
+            Matrix m = new Matrix(); m.postRotate(rot);
+            Bitmap r = Bitmap.createBitmap(src, 0, 0, src.getWidth(), src.getHeight(), m, true);
+            if (r != src) src.recycle();
+            src = r;
+        }
+        Bitmap dst = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(dst);
+        c.drawColor(Color.BLACK);
+        float sc = Math.max((float) tw / src.getWidth(), (float) th / src.getHeight());
+        float w = src.getWidth() * sc, h = src.getHeight() * sc;
+        c.drawBitmap(src, null, new RectF((tw - w) / 2f, (th - h) / 2f, (tw + w) / 2f, (th + h) / 2f), new Paint(Paint.FILTER_BITMAP_FLAG));
+        src.recycle();
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        dst.compress(Bitmap.CompressFormat.JPEG, 82, bo);
+        dst.recycle();
+        return "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
     }
 
     private static class TrackRef {

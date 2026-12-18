@@ -7,8 +7,8 @@ function q(root, sel) { return root.querySelector(sel); }
 function isNav(k) { return k === 'left' || k === 'right' || k === 'up' || k === 'down'; }
 
 function header(title, sub) {
-  return '<div class="hdr"><div class="brand"><img class="logo-mark" src="img/logo.png" alt="">' +
-    '<div class="brand-name">' + U.esc(CONFIG.name) + ' <b>' + U.esc(CONFIG.product) + '</b></div></div>' +
+  return '<div class="hdr"><div class="brand"><img class="logo-mark" src="' + Theme.logo() + '" alt="">' +
+    '<div class="brand-name">' + Theme.brandHtml() + '</div></div>' +
     '<div class="hdr-title">' + U.esc(title || '') + (sub ? '<span class="hdr-sub">' + U.esc(sub) + '</span>' : '') + '</div>' +
     '<div class="hdr-right"><div class="clock"></div><div class="date"></div></div></div>';
 }
@@ -70,7 +70,7 @@ Screens.playlists = function () {
   function find(id) { return Store.playlists().filter(function (p) { return p.id === id; })[0]; }
   function render() {
     var pls = Store.playlists();
-    s.el.innerHTML = '<div class="pl-left"><img class="logo-big" src="img/logo.png" alt=""><h1>' + U.esc(CONFIG.name) + ' <b>' + U.esc(CONFIG.product) + '</b></h1>' +
+    s.el.innerHTML = '<div class="pl-left"><img class="logo-big" src="' + Theme.logo() + '" alt=""><h1>' + Theme.brandHtml() + '</h1>' +
       '<p class="tagline">Votre lecteur IPTV pour Samsung Smart TV</p><div class="feat"><span>Xtream Codes</span><span>M3U</span><span>Guide TV</span><span>Films &amp; Séries</span></div>' +
       '<p class="legal">Lecteur multimédia uniquement : aucun contenu n\'est fourni avec l\'application.</p></div>' +
       '<div class="pl-right"><h2>Mes playlists</h2><div class="pl-list scroll">' +
@@ -212,36 +212,135 @@ Screens.qr = function () {
 
 /* ===================== Accueil ===================== */
 Screens.home = function () {
-  var s = withSpatial({});
-  var acc = App.account || {}, pl = App.playlist || {};
+  var s = withSpatial({}), P = App.provider, pid = App.pid;
+  var acc = App.account || {}, pl = App.playlist || {}, u = Theme.ui();
   var foot = ['Playlist : <b>' + U.esc(pl.name) + '</b>'];
   if (acc.demo) foot.push('Mode démo – flux de test publics');
   if (acc.exp) foot.push('Expire le <b>' + U.dateShort(acc.exp) + '</b>');
   else if (pl.type === 'xtream') foot.push('Abonnement <b>sans date d\'expiration</b>');
   if (acc.maxCon) foot.push('Connexions : <b>' + (acc.active || 0) + ' / ' + acc.maxCon + '</b>');
-  function big(act, title, sub, ic) {
-    return '<div class="tile big f t-' + act + '" data-act="' + act + '"><i class="deco d1"></i><i class="deco d2"></i><div class="tile-ic">' + U.icon(ic) + '</div>' +
-      '<div class="tile-t">' + title + '</div><div class="tile-s">' + sub + '</div></div>';
+  var railData = {};
+  s.el = mkScreen('scr-home');
+
+  function big(act) {
+    var t = Theme.tile(act);
+    return '<div class="tile big f t-' + act + (t.img ? ' has-img' : '') + '" data-act="' + act + '" style="background:' + (t.img ? 'url(' + t.img + ') center/cover no-repeat' : t.grad) + '">' +
+      (t.img ? '<i class="tile-shade"></i>' : '<i class="deco d1"></i><i class="deco d2"></i>') +
+      '<div class="tile-ic">' + U.icon(t.icon) + '</div><div class="tile-t">' + U.esc(t.name) + '</div><div class="tile-s">' + t.sub + '</div></div>';
   }
-  function small(act, title, ic) { return '<div class="tile small f" data-act="' + act + '">' + U.icon(ic) + '<span>' + title + '</span></div>'; }
-  s.el = mkScreen('scr-home', header('') +
-    '<div class="home-main">' + big('live', 'TV en direct', 'Chaînes &amp; guide TV', 'live') + big('movies', 'Films', 'Vidéo à la demande', 'movie') + big('series', 'Séries', 'Saisons &amp; épisodes', 'series') + '</div>' +
-    '<div class="home-row">' + small('search', 'Rechercher', 'search') + small('continue', 'Reprendre', 'history') + small('playlists', 'Playlists', 'list') + small('reload', 'Actualiser', 'refresh') + small('settings', 'Paramètres', 'settings') + small('exit', 'Quitter', 'exit') + '</div>' +
-    '<div class="home-foot">' + foot.join('<i>•</i>') + '</div>');
-  s.show = function () { s.focusAct('live'); };
-  s.resume = function () { if (s.fEl) s.focus(s.fEl); };
+  function small(act, ic) { return u.small[act] ? '<div class="tile small f" data-act="' + act + '">' + U.icon(ic) + '<span>' + Theme.SMALL[act] + '</span></div>' : ''; }
+  function card(kind, it, i) {
+    if (kind === 'live') {
+      return '<div class="hc hc-live f" data-rail="live" data-i="' + i + '"><span class="hc-num">' + it.num + '</span><span class="hc-logo"><b>' + U.esc(U.initials(it.name)) + '</b>' +
+        (it.logo ? '<img src="' + U.esc(it.logo) + '" onerror="this.style.display=\'none\'">' : '') + '</span><span class="hc-n">' + U.esc(it.name) + '</span></div>';
+    }
+    var pct = it.dur && it.pos ? Math.min(100, it.pos / it.dur * 100) : 0;
+    return '<div class="hc hc-poster f" data-rail="' + kind + '" data-i="' + i + '"><div class="poster">' + posterHtml(it.poster, it.name) +
+      (pct > 1 ? '<span class="pb"><i style="width:' + pct + '%"></i></span>' : '') + '</div><div class="ttl">' + U.esc(it.name) + '</div></div>';
+  }
+  function railHtml(key) {
+    var l = railData[key];
+    if (!l || !l.length) return '';
+    return '<div class="rail" data-rail-box="' + key + '"><div class="rail-h">' + Theme.RAILS[key] + '</div><div class="rail-track">' +
+      l.map(function (it, i) { return card(key === 'live' ? 'live' : key, it, i); }).join('') + '</div></div>';
+  }
+  function render(keepAct) {
+    u = Theme.ui();
+    var bg = Theme.bgUrl();
+    s.el.className = 'screen scr-home' + (u.compact ? ' compact' : '') + (u.posters ? ' with-rails' : '');
+    s.el.innerHTML = (bg ? '<div class="home-bg" style="background-image:url(' + bg + ')"></div><div class="home-dim" style="opacity:' + (u.dim / 100) + '"></div>' : '') +
+      header('') + '<div class="home-scroll"><div class="home-inner" id="hin">' +
+      '<div class="home-main">' + big('live') + big('movies') + big('series') + '</div>' +
+      '<div class="home-row">' + small('search', 'search') + small('continue', 'history') + small('playlists', 'list') + small('reload', 'refresh') +
+      '<div class="tile small f" data-act="custom">' + U.icon('tune') + '<span>Personnaliser</span></div>' + small('settings', 'settings') + small('exit', 'exit') + '</div>' +
+      (u.posters ? ['cont', 'movies', 'series', 'live'].filter(function (k) { return u.rails[k]; }).map(railHtml).join('') : '') +
+      '<div class="home-foot">' + foot.join('<i>•</i>') + '</div></div></div>';
+    App.tick();
+    s.fEl = null;
+    var el = keepAct && s.el.querySelector(keepAct);
+    s.focus(el || s.el.querySelector('[data-act=live]'));
+  }
+  /* Garde l'élément choisi visible (défilement vertical de l'accueil, horizontal des rangées) */
+  var baseFocus = s.focus;
+  s.focus = function (el) {
+    baseFocus(el);
+    if (!el) return;
+    var sc = App.scale || 1, st = document.getElementById('stage').getBoundingClientRect();
+    var track = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('rail-track') ? el.parentNode : null;
+    if (track) {
+      var off = Number(track.getAttribute('data-x') || 0), r = el.getBoundingClientRect();
+      var left = (r.left - st.left) / sc, right = (r.right - st.left) / sc;
+      if (right > 1840) off -= right - 1840;
+      if (left < 80) off += 80 - left;
+      off = Math.min(0, off);
+      track.setAttribute('data-x', off);
+      track.style.transform = 'translateX(' + off + 'px)'; track.style.webkitTransform = 'translateX(' + off + 'px)';
+    }
+    var inner = q(s.el, '#hin');
+    if (inner) {
+      var oy = Number(inner.getAttribute('data-y') || 0), box = el.closest ? (el.closest('.rail') || el.closest('.home-row') || el.closest('.home-main')) : el;
+      var rb = (box || el).getBoundingClientRect(), top = (rb.top - st.top) / sc, bot = (rb.bottom - st.top) / sc;
+      if (box && box.classList.contains('home-main')) oy = 0;
+      else {
+        if (bot > 1040) oy -= bot - 1040;
+        if (top < 150) oy += 150 - top;
+      }
+      oy = Math.min(0, oy);
+      inner.setAttribute('data-y', oy);
+      inner.style.transform = 'translateY(' + oy + 'px)'; inner.style.webkitTransform = 'translateY(' + oy + 'px)';
+    }
+  };
+  function loadRails() {
+    if (!u.posters) return Promise.resolve();
+    var safe = function (pr) { return pr.catch(function () { return []; }); };
+    var mode = Store.settings().adult;
+    function blockedCats(cats) { var b = {}; if (mode === 'show' || (mode === 'pin' && App.pinOk)) return b; cats.forEach(function (c) { if (Api.isAdult(c.name)) b[c.id] = 1; }); return b; }
+    function recent(list, cats) {
+      var b = blockedCats(cats), l = list.filter(function (x) { return !b[x.cat]; });
+      if (l.some(function (x) { return x.added > 0; })) l = l.slice().sort(function (a, c) { return c.added - a.added; });
+      return l.slice(0, 20);
+    }
+    railData.cont = Store.history(pid).filter(function (h) { return !(h.kind === 'movie' && h.dur && h.pos >= h.dur * 0.95); }).slice(0, 20);
+    var jobs = [];
+    if (u.rails.movies) jobs.push(Promise.all([safe(P.vodCategories()), safe(P.vod())]).then(function (r) { railData.movies = recent(r[1], r[0]); }));
+    if (u.rails.series) jobs.push(Promise.all([safe(P.seriesCategories()), safe(P.series())]).then(function (r) { railData.series = recent(r[1], r[0]); }));
+    if (u.rails.live) jobs.push(Promise.all([safe(P.liveCategories()), safe(P.live())]).then(function (r) {
+      var m = {}, b = blockedCats(r[0]); r[1].forEach(function (x) { if (!b[x.cat]) m[x.id] = x; });
+      railData.live = Store.recents(pid).map(function (id) { return m[id]; }).filter(Boolean);
+    }));
+    return Promise.all(jobs);
+  }
+  function openCard(el) {
+    var k = el.getAttribute('data-rail'), it = railData[k][Number(el.getAttribute('data-i'))];
+    if (!it) return;
+    if (k === 'live') App.go('live', { playId: it.id });
+    else if (k === 'movies') App.go('movie', { item: it });
+    else if (k === 'series') App.go('serie', { item: it });
+    else App.go(it.kind === 'movie' ? 'movie' : 'serie', { item: it });
+  }
+  s.show = function () {
+    render();
+    loadRails().then(function () { if (App.top() === s) render(s.fEl ? '[data-act="' + (s.fEl.getAttribute('data-act') || '') + '"]' : null); });
+  };
+  s.resume = function () {
+    var a = s.fEl && s.fEl.getAttribute('data-act');
+    loadRails().then(function () { render(a ? '[data-act="' + a + '"]' : null); });
+    render(a ? '[data-act="' + a + '"]' : null);
+  };
   s.key = function (k) {
     if (isNav(k)) { s.navigate(k); return true; }
     if (k === 'back') { App.confirmExit(); return true; }
     if (k !== 'enter' || !s.fEl) return false;
+    if (s.fEl.getAttribute('data-rail')) { openCard(s.fEl); return true; }
     var a = s.fEl.getAttribute('data-act');
     if (a === 'live') App.go('live');
     else if (a === 'movies' || a === 'series') App.go('vod', { section: a });
     else if (a === 'settings') App.go('settings');
     else if (a === 'search') App.go('search');
+    else if (a === 'custom') App.go('custom');
     else if (a === 'playlists') App.go('playlists');
     else if (a === 'exit') App.confirmExit();
-    else if (a === 'reload') { App.reloadProvider(); App.toast('Listes actualisées'); }
+    else if (a === 'reload') { App.reloadProvider(); P = App.provider; App.toast('Listes actualisées'); }
     else if (a === 'continue') {
       var h = Store.history(App.pid)[0];
       if (!h) App.toast('Rien à reprendre pour l\'instant');
@@ -1146,6 +1245,7 @@ Screens.settings = function () {
       row('adult', 'Catégories adultes', st.adult === 'hide' ? 'Masquées' : st.adult === 'pin' ? 'Protégées par code' : 'Affichées', 'lock') +
       (st.adult === 'pin' ? row('pin', 'Changer le code parental', '', 'lock') : '') +
       row('aspect', 'Format d\'image', ASPECTS[st.aspect], 'tune') +
+      row('custom', 'Personnaliser l\'accueil', 'Couleurs, photos, tuiles…', 'image') +
       row('clock', 'Format de l\'heure', st.clock24 ? '24 h' : '12 h', 'history') +
       row('reload', 'Recharger les listes', '', 'refresh') +
       row('hist', 'Effacer l\'historique et la progression', '', 'del') +
@@ -1178,6 +1278,7 @@ Screens.settings = function () {
     }
     else if (a === 'pin') App.askPin(function () { setPin(function () { App.toast('Code parental modifié'); }); });
     else if (a === 'aspect') { cycleAspect(); render(); }
+    else if (a === 'custom') App.go('custom');
     else if (a === 'clock') { st.clock24 = !st.clock24; Store.saveSettings(st); render(); App.tick(); }
     else if (a === 'reload') { App.reloadProvider(); App.toast('Les listes seront rechargées'); }
     else if (a === 'hist') App.dialog({ title: 'Effacer l\'historique ?', msg: 'La progression des films et séries sera remise à zéro.', buttons: [

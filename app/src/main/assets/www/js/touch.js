@@ -46,13 +46,37 @@
   });
 
   /* ---------- Glisser pour faire défiler ---------- */
-  var drag = null;
+  var drag = null, pan = null;
+  function setPan(el, axis, v) {
+    el.setAttribute(axis === 'x' ? 'data-x' : 'data-y', v);
+    var t = axis === 'x' ? 'translateX(' + v + 'px)' : 'translateY(' + v + 'px)';
+    el.style.transform = t; el.style.webkitTransform = t;
+  }
   document.addEventListener('touchstart', function (ev) {
+    pan = null;
+    var tr = closest(ev.target, '.rail-track'), hin = closest(ev.target, '.home-inner');
+    if ((tr || hin) && ev.touches.length === 1) {
+      pan = { tr: tr, hin: hin, x: ev.touches[0].clientX, y: ev.touches[0].clientY, axis: null,
+        ox: tr ? Number(tr.getAttribute('data-x') || 0) : 0, oy: hin ? Number(hin.getAttribute('data-y') || 0) : 0 };
+      drag = null; return;
+    }
     var box = closest(ev.target, '.vlist, .vgrid, .scroll');
     if (!box || ev.touches.length !== 1) { drag = null; return; }
     drag = { box: box, y: ev.touches[0].clientY, moved: false };
   }, { passive: true });
   document.addEventListener('touchmove', function (ev) {
+    if (pan) {
+      var sc0 = App.scale || 1, dx = (ev.touches[0].clientX - pan.x) / sc0, dy = (ev.touches[0].clientY - pan.y) / sc0;
+      if (!pan.axis && Math.abs(dx) + Math.abs(dy) > 12) pan.axis = pan.tr && Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (pan.axis === 'x') {
+        var maxX = Math.min(0, 1840 - 80 - pan.tr.scrollWidth);
+        setPan(pan.tr, 'x', Math.max(maxX, Math.min(0, pan.ox + dx)));
+      } else if (pan.axis === 'y' && pan.hin) {
+        var maxY = Math.min(0, (pan.hin.parentNode.clientHeight || 970) - pan.hin.scrollHeight);
+        setPan(pan.hin, 'y', Math.max(maxY, Math.min(0, pan.oy + dy)));
+      }
+      return;
+    }
     if (!drag) return;
     var y = ev.touches[0].clientY, sc = App.scale || 1, L = drag.box.__list;
     var step = (L && L.isGrid ? 420 : 80) * sc;
@@ -67,5 +91,5 @@
       dy = y - drag.y; drag.moved = true;
     }
   }, { passive: true });
-  document.addEventListener('touchend', function () { drag = null; }, { passive: true });
+  document.addEventListener('touchend', function () { drag = null; pan = null; }, { passive: true });
 })();

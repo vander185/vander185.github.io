@@ -36,10 +36,10 @@ var Remote = (function () {
   }
 
   /* Crée une session : canal + clé + adresse pour le QR */
-  function session() {
-    var s = { topic: topicName(), key: null };
+  function session(img) {
+    var s = { topic: topicName(), key: null, img: img || null };
     if (hasSubtle()) s.key = rnd(32);
-    s.url = PAGE + '?v=' + s.topic.slice(4, 10) + '#t=' + s.topic + (s.key ? '&k=' + b64u(s.key) : '');
+    s.url = PAGE + '?v=' + s.topic.slice(4, 10) + '#t=' + s.topic + (s.key ? '&k=' + b64u(s.key) : '') + (img ? '&m=img&s=' + img : '');
     return s;
   }
 
@@ -72,6 +72,27 @@ var Remote = (function () {
     return p;
   }
 
+  /* Une photo arrive en plusieurs morceaux : topic + 'c' + n° */
+  function fetchChunks(s, n) {
+    if (!n || n > 900) return Promise.reject(new Error('morceaux'));
+    var parts = new Array(n), next = 0;
+    function worker() {
+      if (next >= n) return Promise.resolve();
+      var i = next++, u = RELAY + s.topic + 'c' + i + '.json';
+      return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+        if (!v || typeof v.d !== 'string') throw new Error('morceau manquant');
+        parts[i] = v.d;
+        fetch(u, { method: 'DELETE' }).catch(function () {});
+      }).then(worker);
+    }
+    var w = []; for (var k = 0; k < 6; k++) w.push(worker());
+    return Promise.all(w).then(function () { return parts.join(''); });
+  }
+  function toImage(d) {
+    var u = d && d.img;
+    return typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(u) ? u : null;
+  }
+
   /* Interroge le relais ; appelle cb(playlist) au premier envoi valide */
   function poll(s, cb, onErr) {
     var stopped = false, timer = null, url = RELAY + s.topic + '.json';
@@ -82,7 +103,8 @@ var Remote = (function () {
         .then(function (v) {
           if (!v || typeof v.d !== 'string') return null;
           fetch(url, { method: 'DELETE' }).catch(function () {});
-          return decrypt(s, v.d).then(toPlaylist).catch(function () { return null; });
+          if (s.img && v.d.indexOf('IMG:') === 0) return fetchChunks(s, Number(v.d.slice(4)) || 0).then(function (c) { return decrypt(s, c); }).then(toImage).catch(function () { return null; });
+          return decrypt(s, v.d).then(s.img ? toImage : toPlaylist).catch(function () { return null; });
         })
         .then(function (pl) {
           if (stopped) return;
