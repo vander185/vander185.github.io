@@ -30,7 +30,7 @@ final class Scheduler {
             Calendar cal = Calendar.getInstance();
             cal.setTimeInMillis(after);
             for (int day = 0; day < 3; day++) {
-                long[] t = Prayer.adjust(Prayer.times(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH), lat, lon, method, asr), st);
+                long[] t = Prayer.day(st, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH), lat, lon);
                 for (int i = 0; i < 6; i++) {
                     boolean on = al == null ? i != 1 : al.optBoolean(Prayer.KEYS[i], i != 1);
                     if (!on) continue;

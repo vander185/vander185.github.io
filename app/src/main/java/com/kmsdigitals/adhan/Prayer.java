@@ -40,6 +40,38 @@ final class Prayer {
         return t;
     }
 
+    /** Horaires d'un jour : calendrier officiel de la mosquée (Mawaqit) s'il existe, sinon calcul. */
+    static long[] day(org.json.JSONObject st, int y, int m, int d, double lat, double lon) {
+        long[] mt = mosque(st, y, m, d);
+        if (mt != null) return adjust(mt, st);
+        String method = st == null ? "12" : st.optString("method", "12");
+        int asr = st == null ? 1 : st.optInt("asr", 1);
+        return adjust(times(y, m, d, lat, lon, method, asr), st);
+    }
+    private static long[] mosque(org.json.JSONObject st, int y, int m, int d) {
+        try {
+            if (st == null || st.optJSONObject("mosque") == null || st.optInt("mcy", 0) != y) return null;
+            org.json.JSONArray cal = st.optJSONArray("mcal");
+            if (cal == null || cal.length() != 12) return null;
+            org.json.JSONObject mo = cal.optJSONObject(m - 1);
+            org.json.JSONArray row = mo == null ? null : mo.optJSONArray(String.valueOf(d));
+            if (row == null || row.length() < 6) return null;
+            int off = row.length() - 6;
+            long[] out = new long[6];
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            for (int i = 0; i < 6; i++) {
+                String v = row.optString(i + off, "");
+                if (!v.matches("^\\d{1,2}:\\d{2}.*")) return null;
+                String[] p = v.substring(0, v.indexOf(':') + 3).split(":");
+                int h = Integer.parseInt(p[0]), mi = Integer.parseInt(p[1]);
+                if (h > 23 || mi > 59) return null;
+                c.clear(); c.set(y, m - 1, d, h, mi, 0);
+                out[i] = c.getTimeInMillis();
+            }
+            return out;
+        } catch (Exception e) { return null; }
+    }
+
     /** y, m (1-12), d : jour local. method : 12, 15, 18, 19, maroc. asr : 1 ou 2. */
     static long[] times(int y, int m, int d, double lat, double lon, String method, int asrFac) {
         double fa, ia = 0, ishaMin = 0;

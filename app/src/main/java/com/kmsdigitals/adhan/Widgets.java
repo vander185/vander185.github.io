@@ -57,13 +57,15 @@ final class Widgets {
         String method = st == null ? "12" : st.optString("method", "12");
         int asr = st == null ? 1 : st.optInt("asr", 1);
         Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
-        long[] t = Prayer.adjust(Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr), st);
+        long[] t = Prayer.day(st, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"));
         c.add(Calendar.DAY_OF_MONTH, 1);
-        long[] tm = Prayer.adjust(Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"), method, asr), st);
+        long[] tm = Prayer.day(st, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"));
         int idx = -1;
         for (int i = 0; i < 6; i++) if (i != 1 && t[i] > now) { idx = i; break; }
         long at = idx < 0 ? tm[0] : t[idx];
-        return new Object[]{t, tm, idx, at, loc.optString("city", "")};
+        JSONObject mq = st == null ? null : st.optJSONObject("mosque");
+        String place = mq != null && st.optInt("mcy", 0) == Calendar.getInstance().get(Calendar.YEAR) ? mq.optString("name", "") : "";
+        return new Object[]{t, tm, idx, at, place.isEmpty() ? loc.optString("city", "") : place};
     }
 
     private static void countdown(RemoteViews v, long at, long now) {

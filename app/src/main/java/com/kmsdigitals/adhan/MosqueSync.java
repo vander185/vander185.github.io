@@ -10,72 +10,55 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Calendar;
-import java.util.Locale;
+import java.util.Iterator;
 
-/** Récupère chaque jour les horaires de la mosquée choisie (Mawaqit) et les applique aux alertes et widgets. */
+/** API officielle Mawaqit (compte gratuit de l'utilisateur) : requêtes et mise à jour du calendrier de la mosquée. */
 final class MosqueSync {
-    static String get(String url) {
+    private static final String API = "https://mawaqit.net/api/";
+
+    /** Renvoie {code HTTP, corps}. Seules les adresses de l'API Mawaqit sont permises. */
+    static String[] request(String method, String url, String headersJson) {
+        if (url == null || !url.startsWith(API) || !("GET".equals(method) || "POST".equals(method))) return new String[]{"0", null};
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(12000); c.setReadTimeout(15000);
-            c.setRequestProperty("Accept", "application/json");
-            if (c.getResponseCode() != 200) return null;
-            try (InputStream in = c.getInputStream()) {
+            c.setRequestMethod(method);
+            c.setConnectTimeout(12000); c.setReadTimeout(20000);
+            c.setRequestProperty("User-Agent", "KMSAdhan/Android");
+            JSONObject h = headersJson == null ? new JSONObject() : new JSONObject(headersJson);
+            for (Iterator<String> it = h.keys(); it.hasNext(); ) { String k = it.next(); c.setRequestProperty(k, h.optString(k)); }
+            if ("POST".equals(method)) { c.setDoOutput(true); c.setFixedLengthStreamingMode(0); c.getOutputStream().close(); }
+            int code = c.getResponseCode();
+            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+            String body = null;
+            if (in != null) try (InputStream i = in) {
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] b = new byte[16384]; int n;
-                while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 4_000_000) break; }
-                return bo.toString("UTF-8");
+                while ((n = i.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 4_000_000) break; }
+                body = bo.toString("UTF-8");
             }
-        } catch (Exception e) { return null; }
+            return new String[]{String.valueOf(code), body};
+        } catch (Exception e) { return new String[]{"0", null}; }
         finally { if (c != null) c.disconnect(); }
     }
 
-    private static long hm(String s) {
-        try {
-            String[] p = s.trim().substring(0, 5).split(":");
-            Calendar c = Calendar.getInstance();
-            c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0])); c.set(Calendar.MINUTE, Integer.parseInt(p[1]));
-            c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
-            return c.getTimeInMillis();
-        } catch (Exception e) { return 0; }
-    }
-
+    /** En arrière-plan (à Fajr) : recharge le calendrier de la mosquée s'il a plus de 7 jours ou si l'année a changé. */
     static void run(Context ctx) {
         try {
             JSONObject all = new JSONObject(Scheduler.prefs(ctx).getString("cfg", "{}"));
-            JSONObject st = all.optJSONObject("settings"), loc = all.optJSONObject("loc");
-            if (st == null || loc == null || !loc.has("lat")) return;
-            JSONObject mo = st.optJSONObject("mosque");
-            if (mo == null || "off".equals(mo.optString("mode", "auto"))) return;
-            double lat = loc.getDouble("lat"), lon = loc.getDouble("lon");
-            String body = get(String.format(Locale.US, "https://mawaqit.net/api/2.0/mosque/search?lat=%.5f&lon=%.5f", lat, lon));
-            if (body == null) return;
-            JSONArray list = new JSONArray(body);
-            JSONObject best = null;
-            for (int i = 0; i < list.length(); i++) {
-                JSONObject m = list.optJSONObject(i);
-                if (m == null || m.optJSONArray("times") == null || m.optJSONArray("times").length() < 5) continue;
-                if ("manual".equals(mo.optString("mode")) && mo.optString("uuid").equals(m.optString("uuid"))) { best = m; break; }
-                if (best == null || m.optDouble("proximity", 1e9) < best.optDouble("proximity", 1e9)) best = m;
-            }
-            if (best == null || best.optDouble("proximity", 0) > 30000) return;
-            JSONArray t = best.getJSONArray("times");
-            String[] mt = t.length() >= 6 ? new String[]{t.getString(0), t.getString(1), t.getString(2), t.getString(3), t.getString(4), t.getString(5)}
-                    : new String[]{t.getString(0), null, t.getString(1), t.getString(2), t.getString(3), t.getString(4)};
-            Calendar c = Calendar.getInstance();
-            long[] calc = Prayer.times(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), lat, lon, st.optString("method", "12"), st.optInt("asr", 1));
-            JSONObject madj = new JSONObject(), uadj = st.optJSONObject("uadj"), adj = new JSONObject();
-            for (int i = 0; i < 6; i++) {
-                int d = 0;
-                if (i != 1 && mt[i] != null) { long ms = hm(mt[i]); if (ms > 0) { d = (int) Math.round((ms - calc[i]) / 60000.0); if (Math.abs(d) > 120) d = 0; } }
-                madj.put(Prayer.KEYS[i], d);
-                adj.put(Prayer.KEYS[i], d + (uadj == null ? 0 : uadj.optInt(Prayer.KEYS[i], 0)));
-            }
-            st.put("madj", madj); st.put("adj", adj);
-            mo.put("uuid", best.optString("uuid")); mo.put("name", best.optString("name", best.optString("label", "Mosquée")));
-            mo.put("dist", best.optInt("proximity", 0)); mo.put("t", System.currentTimeMillis());
-            st.put("mosque", mo); all.put("settings", st);
+            JSONObject st = all.optJSONObject("settings");
+            if (st == null) return;
+            JSONObject mo = st.optJSONObject("mosque"), mw = st.optJSONObject("mw");
+            if (mo == null || mw == null || mw.optString("token").isEmpty() || mo.optString("uuid").isEmpty()) return;
+            int year = Calendar.getInstance().get(Calendar.YEAR);
+            if (st.optInt("mcy", 0) == year && System.currentTimeMillis() - st.optLong("mct", 0) < 7L * 86400000L) return;
+            JSONObject h = new JSONObject().put("Accept", "application/json").put("Api-Access-Token", mw.optString("token"));
+            String[] r = request("GET", API + "2.0/mosque/" + java.net.URLEncoder.encode(mo.optString("uuid"), "UTF-8") + "/prayer-times", h.toString());
+            if (!"200".equals(r[0]) || r[1] == null) return;
+            JSONArray cal = new JSONObject(r[1]).optJSONArray("calendar");
+            if (cal == null || cal.length() != 12) return;
+            st.put("mcal", cal); st.put("mcy", year); st.put("mct", System.currentTimeMillis());
+            all.put("settings", st);
             Scheduler.prefs(ctx).edit().putString("cfg", all.toString()).apply();
             Scheduler.reschedule(ctx);
             Widgets.updateAll(ctx);

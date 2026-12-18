@@ -89,16 +89,21 @@ var Platform = (function () {
     if (P.kind === 'tizen') { try { tizen.application.getCurrentApplication().exit(); } catch (e) {} }
     else if (N && N.exit) N.exit();
   };
-  /* Requête HTTP : par l'appli Android (pas de blocage CORS) ou XHR */
+  /* Requête HTTP vers l'API Mawaqit : par l'appli Android (pas de blocage CORS) ou XHR (TV Samsung) */
   var hid = 0, hcb = {};
-  window.KMSHttp = function (id, status, body) { var f = hcb[id]; delete hcb[id]; if (f) f(status === 200 ? body : null); };
-  P.httpGet = function (url, done) {
-    if (N && N.httpGet) { var id = 'h' + (++hid); hcb[id] = done; try { N.httpGet(url, id); return; } catch (e) { delete hcb[id]; } }
+  P.hasHttp = !!(N && N.http);
+  window.KMSHttp = function (id, status, body) { var f = hcb[id]; delete hcb[id]; if (f) f(status, body); };
+  P.http = function (method, url, headers, done) {
+    if (N && N.http) { var id = 'h' + (++hid); hcb[id] = done; try { N.http(method, url, JSON.stringify(headers || {}), id); return; } catch (e) { delete hcb[id]; } }
+    if (P.kind === 'android') { done(0, null); return; }
     var x = new XMLHttpRequest();
-    x.open('GET', url, true); x.timeout = 15000;
-    x.onload = function () { done(x.status === 200 ? x.responseText : null); };
-    x.onerror = x.ontimeout = function () { done(null); };
-    try { x.send(); } catch (e) { done(null); }
+    try {
+      x.open(method, url, true); x.timeout = 20000;
+      for (var k in (headers || {})) x.setRequestHeader(k, headers[k]);
+      x.onload = function () { done(x.status, x.responseText); };
+      x.onerror = x.ontimeout = function () { done(0, null); };
+      x.send();
+    } catch (e) { done(0, null); }
   };
 
   /* Android : vraie notification / bannière de test */

@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -46,13 +46,28 @@
   var S = load('kmsadhan_settings', null);
   var L = load('kmsadhan_loc', null);
   function defaultMethod(cc) { return cc === 'MA' ? 'maroc' : cc === 'SA' ? '19' : (cc === 'US' || cc === 'CA') ? '15' : (cc === 'FR' || cc === 'CH') ? '12' : cc === 'BE' ? '15' : '18'; }
-  if (!S) S = { mosque: { mode: 'auto' }, method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
+  if (!S) S = { mosque: { mode: 'auto' }, mw: null, method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
   function saveAll() { store('kmsadhan_settings', S); store('kmsadhan_loc', L); reschedule(); }
 
-  function totalAdj() { var t = {}, u = S.adj || {}, m = (S.mosque && S.mosque.mode !== 'off' && S.madj) || {}; NAMES.forEach(function (p) { t[p.k] = (u[p.k] || 0) + (m[p.k] || 0); }); return t; }
-  function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr, adj: totalAdj() }; }
+  var MC = load('kmsadhan_mcal', null);   /* calendrier annuel de la mosquée (Mawaqit) */
+  if (S.madj) delete S.madj;
+  function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr, adj: S.adj || {} }; }
   function day(offset) { var d = new Date(); d.setDate(d.getDate() + offset); d.setHours(12, 0, 0, 0); return d; }
-  function timesFor(offset) { return L ? Prayer.forDate(day(offset), L.lat, L.lon, opts()) : null; }
+  /* Horaires officiels de la mosquée pour ce jour, ou null */
+  function mosqueTimes(d) {
+    if (!mwActive() || !MC || !MC.cal || MC.uuid !== S.mosque.uuid || MC.y !== d.getFullYear()) return null;
+    var mo = MC.cal[d.getMonth()], row = mo && mo[String(d.getDate())];
+    if (!row || row.length < 6) return null;
+    if (row.length >= 7) row = row.slice(row.length - 6);
+    var adj = S.adj || {}, out = [];
+    for (var i = 0; i < 6; i++) {
+      var m = /^(\d{1,2}):(\d{2})/.exec(row[i] || ''); if (!m || +m[1] > 23) return null;
+      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[1], +m[2], 0, 0).getTime();
+      out.push(x + (adj[NAMES[i].k] || 0) * 60000);
+    }
+    return out;
+  }
+  function timesFor(offset) { if (!L) return null; var d = day(offset); return mosqueTimes(d) || Prayer.forDate(d, L.lat, L.lon, opts()); }
   function nextPrayer(now) {
     var t = timesFor(0), tm = timesFor(1);
     for (var i = 0; i < 6; i++) if (i !== 1 && t[i] > now) return { idx: i, at: t[i], today: t, tomorrow: tm, tomorrowNext: false };
@@ -72,7 +87,10 @@
     out.sort(function (a, b) { return a.at - b.at; });
     return out.filter(function (e) { return e.at - now < 40 * 3600000; });
   }
-  function reschedule() { Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: totalAdj(), uadj: S.adj || {}, mosque: S.mosque || null, alerts: S.alerts, remind: S.remind, duration: S.duration }, L); }
+  function reschedule() {
+    var on = mwActive() && MC && MC.uuid === S.mosque.uuid;
+    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, alerts: S.alerts, remind: S.remind, duration: S.duration }, L);
+  }
 
   /* ---------- Mise à l'échelle TV ---------- */
   var stage = null;
@@ -91,7 +109,7 @@
   var view = 'main', live = {}, tvBtn = 0, modKey = null;
   function locLabel() {
     if (!L) return 'Localisation…';
-    if (S.mosque && S.mosque.mode !== 'off' && S.mosque.name) return S.mosque.name;
+    if (mosqueTimes(new Date()) && S.mosque.name) return S.mosque.name;
     return (L.city || (L.lat.toFixed(2) + ', ' + L.lon.toFixed(2))) + (L.src === 'gps' ? ' · position de l\'appareil' : L.src === 'ip' ? ' · position approximative' : '');
   }
   function renderMain() {
@@ -116,7 +134,7 @@
         '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cd num" id="cd"></div></div></div>' +
         '<div class="row6">' + cards + '</div>' +
-        '<div class="tvbar"><span>' + icon(PIN, 20).replace('<svg', '<svg style="vertical-align:-3px"') + ' ' + esc(locLabel()) + ' · ' + Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '') + '</span><span>◀ ▶ : choisir · OK : ouvrir · Retour : quitter</span></div>' +
+        '<div class="tvbar"><span>' + icon(PIN, 20).replace('<svg', '<svg style="vertical-align:-3px"') + ' ' + esc(locLabel()) + ' · ' + (mosqueTimes(new Date()) ? 'Horaires officiels Mawaqit' : Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '')) + '</span><span>◀ ▶ : choisir · OK : ouvrir · Retour : quitter</span></div>' +
         '</div></div>';
       stage = document.getElementById('stage'); fit();
     } else {
@@ -127,7 +145,7 @@
         return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tm num">' + hm(at) + '</span>' +
           '<button class="bell' + (on ? '' : ' mute') + '" data-bell="' + p.k + '" aria-label="' + (on ? 'Désactiver' : 'Activer') + ' la notification de ' + p.fr + '">' + (on ? BELL : BELL_OFF) + '</button></div>';
       }).join('');
-      root.innerHTML = '<div class="ph"><div class="top"><h1>KMS <span class="acc">Adhan</span></h1><div class="loc">' + icon(PIN, 16) + '<span>' + esc(S.mosque && S.mosque.mode !== 'off' && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span></div></div>' +
+      root.innerHTML = '<div class="ph"><div class="top"><h1>KMS <span class="acc">Adhan</span></h1><div class="loc">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span></div></div>' +
         '<div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div></div>' +
         '<div class="nx"><div class="lb">Prochaine prière</div><div class="r"><span>' + NAMES[n.idx].fr + '</span><span class="num">' + hm(n.at) + '</span></div><div class="cd" id="cd"></div></div>' +
         rows + '</div>' + tabsHtml('main');
@@ -159,12 +177,12 @@
       ['sec', 'Position'],
       ['locate', 'Actualiser ma position', L ? esc(L.city || 'Position trouvée') : '—'],
       ['city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique'],
-      ['sec', 'Ma mosquée (horaires Mawaqit)'],
-      ['mosque', 'Mosquée', esc(mosqueLabel())],
+      ['sec', 'Ma mosquée (horaires officiels Mawaqit)'],
+      ['mosque', S.mw && S.mw.token ? 'Mosquée' : 'Connecter Mawaqit (gratuit)', esc(mosqueLabel())],
       ['sec', 'Calcul des horaires'],
       ['method', 'Méthode', Prayer.METHODS[m].label],
       ['asr', 'Heure de Asr', S.asr === 2 ? 'Hanafite' : 'Standard (majorité)'],
-      ['sec', S.mosque && S.mosque.mode !== 'off' && S.mosque.name ? 'Ajustements en plus (minutes)' : 'Ajuster pour ma mosquée (minutes)']
+      ['sec', mosqueTimes(new Date()) ? 'Décaler les horaires de la mosquée (minutes)' : 'Ajuster pour ma mosquée (minutes)']
     ];
     var tdy = timesFor(0) || [];
     NAMES.forEach(function (p, i) { if (i !== 1) items.push(['adj:' + p.k, p.fr + (tdy[i] ? ' · ' + hm(tdy[i]) : ''), adjTxt(p.k)]); });
@@ -215,17 +233,8 @@
     }
   }
   function act(a) {
-    if (view === 'mosques') {
-      S.mosque = S.mosque || {};
-      if (a === 'm:off') { S.mosque = { mode: 'off' }; S.madj = {}; saveAll(); toast('Horaires calculés (sans mosquée)'); renderSettings('mosque'); return; }
-      if (a === 'm:reload') { toast('Recherche des mosquées…'); syncMosque(true, function () { renderMosques(); }); return; }
-      if (a === 'm:auto') S.mosque = { mode: 'auto' };
-      else { var mm = nearby[+a.slice(2)]; if (mm) S.mosque = { mode: 'manual', uuid: mm.uuid }; }
-      toast('Mise à jour des horaires de la mosquée…');
-      syncMosque(true, function (ok) { toast(ok ? 'Horaires de ' + (S.mosque.name || 'la mosquée') : 'Mosquée injoignable : horaires calculés'); renderSettings('mosque'); });
-      return;
-    }
-    if (a === 'mosque') { if (nearby.length) return renderMosques(); toast('Recherche des mosquées…'); syncMosque(true, function () { renderMosques(); }); return; }
+    if (view === 'mosques') return mosqueAct(a);
+    if (a === 'mosque') return openMosques();
     if (view === 'cities') {
       if (a === 'auto') { L = L && L.src === 'manual' ? null : L; locate(true); renderSettings('city'); return; }
       var c = CITIES[+a.slice(2)];
@@ -238,7 +247,7 @@
     if (a === 'locate') { if (L && L.src === 'manual') L.src = 'old'; locate(true); return; }
     if (a === 'city') return renderCities();
     if (a === 'back') return renderMain();
-    if (a === 'method') { var ks = Object.keys(Prayer.METHODS); S.method = ks[(ks.indexOf(opts().method) + 1) % ks.length]; if (S.mosque && S.mosque.mode !== 'off') S.mosque.t = 0; setTimeout(function () { syncMosque(true, function () { if (view === 'settings') renderSettings('method'); }); }, 0); }
+    if (a === 'method') { var ks = Object.keys(Prayer.METHODS); S.method = ks[(ks.indexOf(opts().method) + 1) % ks.length]; }
     else if (a === 'asr') S.asr = S.asr === 2 ? 1 : 2;
     else if (a.indexOf('al:') === 0) S.alerts[a.slice(3)] = !S.alerts[a.slice(3)];
     else if (a === 'remind') S.remind = !S.remind;
@@ -264,7 +273,7 @@
       r.t = Date.now();
       if (!r.cc && L && L.cc && Math.abs(L.lat - r.lat) < 1) r.cc = L.cc;
       L = r; saveAll();
-      syncMosque(true, function (ok) { if (ok && (view === 'main')) renderMain(); });
+      syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); });
       if (force) toast('Position : ' + (r.city || 'trouvée'));
       if (view === 'main' || first) renderMain(); else if (view === 'settings') renderSettings('locate');
     });
@@ -304,12 +313,13 @@
   /* ---------- Télécommande / clavier / toucher ---------- */
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
+    if (view === 'login' && !tv) return;
     if (alertEl) { if (k === 13 || k === 10009 || k === 27 || k === 8) { closeAlert(); e.preventDefault(); } return; }
     if (k === 10009 || k === 27 || k === 8) {
       e.preventDefault();
       if (modKey) { modKey('back'); return; }
       if (view === 'cities') renderSettings('city');
-      else if (view === 'mosques') renderSettings('mosque');
+      else if (view === 'mosques' || view === 'login') renderSettings('mosque');
       else if (view === 'settings') renderMain();
       else Platform.exit();
       return;
@@ -354,48 +364,145 @@
     reschedule();
   });
 
-  /* ---------- Mosquée la plus proche (Mawaqit) ---------- */
-  var MAWAQIT = 'https://mawaqit.net/api/2.0/mosque/search';
-  var nearby = [];
-  function hmToday(s) { var m = /^(\d{1,2}):(\d{2})/.exec(s || ''); if (!m) return null; var d = new Date(); d.setHours(+m[1], +m[2], 0, 0); return d.getTime(); }
-  function syncMosque(force, done) {
-    S.mosque = S.mosque || { mode: 'auto' };
-    if (!L || S.mosque.mode === 'off') { if (done) done(false); return; }
-    if (!force && S.mosque.t && Date.now() - S.mosque.t < 6 * 3600000 && new Date(S.mosque.t).toDateString() === new Date().toDateString()) { if (done) done(true); return; }
-    Platform.httpGet(MAWAQIT + '?lat=' + L.lat.toFixed(5) + '&lon=' + L.lon.toFixed(5), function (body) {
-      var list = null;
-      try { list = JSON.parse(body); } catch (e) {}
-      if (!list || !list.length) { if (done) done(false); return; }
-      list = list.filter(function (m) { return m && m.times && m.times.length >= 5; }).sort(function (a, b) { return (a.proximity || 1e9) - (b.proximity || 1e9); });
-      nearby = list.slice(0, 15);
-      var m = S.mosque.mode === 'manual' ? list.filter(function (x) { return x.uuid === S.mosque.uuid; })[0] : list[0];
-      if (!m) m = list[0];
-      if (!m || (m.proximity && m.proximity > 30000)) { if (done) done(false); return; }
-      var t = m.times, mt = t.length >= 6 ? [t[0], t[1], t[2], t[3], t[4], t[5]] : [t[0], null, t[1], t[2], t[3], t[4]];
-      var calc = Prayer.forDate(new Date(), L.lat, L.lon, { method: opts().method, asr: S.asr });
-      var madj = {};
-      NAMES.forEach(function (p, i) { var ms = hmToday(mt[i]); if (ms && i !== 1) { var d = Math.round((ms - calc[i]) / 60000); if (Math.abs(d) <= 120) madj[p.k] = d; } });
-      S.madj = madj;
-      S.mosque = { mode: S.mosque.mode, uuid: m.uuid, name: m.name || m.label || 'Mosquée', dist: m.proximity || 0, t: Date.now() };
-      saveAll();
-      if (done) done(true);
+  /* ---------- Ma mosquée : API officielle Mawaqit (compte gratuit de l'utilisateur) ---------- */
+  var MW = 'https://mawaqit.net/api';
+  var nearby = [], busy = false;
+  function mwActive() { return !!(S.mw && S.mw.token && S.mosque && S.mosque.mode !== 'off'); }
+  function mwReq(method, path, extra, done) {
+    var h = { Accept: 'application/json' };
+    if (S.mw && S.mw.token) h['Api-Access-Token'] = S.mw.token;
+    for (var k in (extra || {})) h[k] = extra[k];
+    Platform.http(method, MW + path, h, function (st, body) { var j = null; try { j = JSON.parse(body); } catch (e) {} done(st, j); });
+  }
+  function b64(s) { try { return btoa(unescape(encodeURIComponent(s))); } catch (e) { return btoa(s); } }
+  function mwError(st) {
+    if (st === 0) return Platform.kind === 'android' && !Platform.hasHttp ? 'Installe la nouvelle version de l’appli pour Mawaqit' : 'Mawaqit injoignable (connexion internet ?)';
+    if (st === 401) return 'Compte Mawaqit refusé : reconnecte-toi';
+    if (st === 403 || st === 429) return 'Limite d’appels Mawaqit atteinte, réessaie plus tard';
+    return 'Erreur Mawaqit (' + st + ')';
+  }
+  function mwLogin(email, pass, done) {
+    mwReq('POST', '/2.0/me', { Authorization: 'Basic ' + b64(email + ':' + pass) }, function (st, j) {
+      if (st === 200 && j && j.apiAccessToken) { S.mw = { token: j.apiAccessToken, email: email }; S.mosque = S.mosque && S.mosque.mode === 'manual' ? S.mosque : { mode: 'auto' }; saveAll(); done(true); }
+      else done(false, st === 401 || st === 403 ? 'E-mail ou mot de passe incorrect' : mwError(st));
     });
   }
+  function searchNearby(done) {
+    if (!L) { done(false, 'Position inconnue'); return; }
+    mwReq('GET', '/2.0/mosque/search?lat=' + L.lat.toFixed(5) + '&lon=' + L.lon.toFixed(5) + '&itemsPerPage=20', null, function (st, j) {
+      if (st !== 200 || !j || !j.length) { if (st === 200) nearby = []; done(false, st === 200 ? 'Aucune mosquée Mawaqit à moins de 20 km' : mwError(st)); return; }
+      nearby = j.filter(function (m) { return m && m.uuid && m.type !== 'HOME'; }).sort(function (a, b) { return (a.proximity == null ? 1e9 : a.proximity) - (b.proximity == null ? 1e9 : b.proximity); });
+      S.mosque.at = { lat: L.lat, lon: L.lon };
+      done(true);
+    });
+  }
+  function fetchCal(m, done) {
+    mwReq('GET', '/2.0/mosque/' + encodeURIComponent(m.uuid) + '/prayer-times', null, function (st, j) {
+      if (st !== 200 || !j || !j.calendar || j.calendar.length !== 12) { done(false, mwError(st)); return; }
+      MC = { uuid: m.uuid, y: new Date().getFullYear(), cal: j.calendar, t: Date.now() };
+      store('kmsadhan_mcal', MC);
+      S.mosque.uuid = m.uuid; S.mosque.name = (j.label || j.name || m.label || m.name || 'Mosquée').trim();
+      if (m.proximity != null) S.mosque.dist = m.proximity;
+      saveAll(); done(true);
+    });
+  }
+  function moved() { var a = S.mosque && S.mosque.at; if (!a || !L) return true; return Math.abs(a.lat - L.lat) > 0.01 || Math.abs(a.lon - L.lon) > 0.015; }
+  function syncMosque(force, done) {
+    done = done || function () {};
+    if (!mwActive() || !L || busy) { done(false); return; }
+    var fresh = MC && MC.uuid === S.mosque.uuid && MC.y === new Date().getFullYear() && Date.now() - MC.t < 7 * 86400000;
+    var needSearch = S.mosque.mode === 'auto' && (force || !S.mosque.uuid || moved());
+    if (fresh && !needSearch && !force) { done(true); return; }
+    busy = true;
+    var fin = function (ok, msg) { busy = false; done(ok, msg); };
+    if (!needSearch) { fetchCal({ uuid: S.mosque.uuid }, fin); return; }
+    searchNearby(function (ok, msg) {
+      if (!ok) { fin(false, msg); return; }
+      var m = nearby[0];
+      if (MC && MC.uuid === m.uuid && fresh && !force) { S.mosque.uuid = m.uuid; S.mosque.dist = m.proximity; saveAll(); fin(true); return; }
+      fetchCal(m, fin);
+    });
+  }
+  function distTxt(d) { return d == null ? '' : d < 1000 ? d + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'; }
   function mosqueLabel() {
+    if (!S.mw || !S.mw.token) return 'Non connecté';
     var m = S.mosque;
     if (!m || m.mode === 'off') return 'Aucune (calcul)';
-    if (!m.name) return 'Recherche…';
-    return m.name + (m.dist ? ' · ' + (m.dist < 1000 ? m.dist + ' m' : (m.dist / 1000).toFixed(1).replace('.', ',') + ' km') : '');
+    if (!m.name || !mosqueTimes(new Date())) return 'Recherche…';
+    return m.name + (m.dist != null ? ' · ' + distTxt(m.dist) : '');
   }
   function renderMosques() {
     view = 'mosques'; modKey = null;
-    var items = [['m:off', 'Aucune mosquée (calcul astronomique)', S.mosque && S.mosque.mode === 'off' ? '✓' : ''], ['m:auto', 'La plus proche automatiquement', S.mosque && S.mosque.mode === 'auto' ? '✓' : '']];
-    nearby.forEach(function (m, i) { items.push(['m:' + i, esc(m.name || m.label || 'Mosquée'), (m.proximity < 1000 ? m.proximity + ' m' : (m.proximity / 1000).toFixed(1).replace('.', ',') + ' km') + (S.mosque && S.mosque.mode === 'manual' && S.mosque.uuid === m.uuid ? ' ✓' : '')]); });
-    if (!nearby.length) items.push(['m:reload', 'Chercher les mosquées autour de moi', '']);
-    renderList('Ma mosquée', items, 'm:auto');
+    var auto = S.mosque && S.mosque.mode === 'auto', man = S.mosque && S.mosque.mode === 'manual';
+    var items = [['sec', 'Horaires officiels des mosquées (Mawaqit)'],
+      ['m:auto', 'La plus proche, automatiquement', auto ? '✓' : ''],
+      ['m:off', 'Aucune mosquée (calcul astronomique)', S.mosque && S.mosque.mode === 'off' ? '✓' : '']];
+    if (nearby.length) items.push(['sec', 'Mosquées autour de moi']);
+    nearby.forEach(function (m, i) { items.push(['m:' + i, esc((m.label || m.name || 'Mosquée').trim()), distTxt(m.proximity) + (man && S.mosque.uuid === m.uuid ? ' ✓' : '')]); });
+    items.push(['m:reload', nearby.length ? 'Actualiser la liste' : 'Chercher les mosquées autour de moi', '']);
+    items.push(['sec', 'Compte Mawaqit']);
+    items.push(['m:logout', 'Se déconnecter', esc(S.mw && S.mw.email || '')]);
+    renderList('Ma mosquée', items, auto ? 'm:auto' : 'm:reload');
+  }
+  function openMosques() {
+    if (!S.mw || !S.mw.token) return renderLogin();
+    if (nearby.length) return renderMosques();
+    toast('Recherche des mosquées…');
+    searchNearby(function (ok, msg) { if (!ok) toast(msg); renderMosques(); });
+  }
+  function mosqueAct(a) {
+    if (a === 'm:logout') { S.mw = null; S.mosque = { mode: 'auto' }; MC = null; store('kmsadhan_mcal', null); nearby = []; saveAll(); toast('Compte Mawaqit déconnecté'); renderSettings('mosque'); return; }
+    if (a === 'm:off') { S.mosque = { mode: 'off' }; saveAll(); toast('Horaires calculés (sans mosquée)'); renderSettings('mosque'); return; }
+    if (a === 'm:reload') { toast('Recherche des mosquées…'); searchNearby(function (ok, msg) { if (!ok) toast(msg); renderMosques(); }); return; }
+    var m = null;
+    if (a === 'm:auto') { S.mosque = { mode: 'auto', at: S.mosque && S.mosque.at }; m = nearby[0]; }
+    else { m = nearby[+a.slice(2)]; if (!m) return; S.mosque = { mode: 'manual', uuid: m.uuid, at: S.mosque && S.mosque.at }; }
+    toast('Téléchargement des horaires de la mosquée…');
+    var cb = function (ok, msg) { toast(ok ? 'Horaires de ' + S.mosque.name : (msg || 'Mosquée introuvable')); if (ok) renderMain(); else renderMosques(); };
+    if (m) fetchCal(m, cb); else syncMosque(true, cb);
+  }
+  /* Connexion : e-mail + mot de passe saisis par l'utilisateur, envoyés seulement à mawaqit.net.
+     Seule la clé d'accès est gardée, jamais le mot de passe. */
+  function renderLogin(msg) {
+    view = 'login'; setItems = [];
+    var body = '<div class="set login"><h2>Compte Mawaqit</h2>' +
+      '<p class="lead">Pour trouver les mosquées autour de toi et leurs horaires officiels, connecte ton compte Mawaqit (gratuit). Pas de compte ? Crée-le sur <b>mawaqit.net</b>.</p>' +
+      '<label>E-mail<input id="mwe" type="email" autocomplete="username" value="' + esc(S.mw && S.mw.email || '') + '"></label>' +
+      '<label>Mot de passe<input id="mwp" type="password" autocomplete="current-password"></label>' +
+      '<div class="msg" id="mwm">' + (msg ? esc(msg) : '') + '</div>' +
+      '<button class="item go" id="mwgo">Se connecter</button><button class="item" id="mwback">Retour</button>' +
+      '<p class="small">Ton mot de passe n’est pas enregistré : l’appli garde seulement la clé d’accès Mawaqit, sur cet appareil.</p>' +
+      (tv ? '<div class="hint">▲ ▼ : choisir · OK : écrire / valider · Retour : revenir</div>' : '') + '</div>';
+    root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>' + tabsHtml('settings');
+    stage = document.getElementById('stage'); fit();
+    var els = ['mwe', 'mwp', 'mwgo', 'mwback'].map(function (id) { return document.getElementById(id); }), li = 0;
+    function hl() { els.forEach(function (e, i) { e.classList.toggle('f', tv && i === li); }); }
+    function submit() {
+      var e = els[0].value.trim(), p = els[1].value;
+      if (!e || !p) { document.getElementById('mwm').textContent = 'Entre ton e-mail et ton mot de passe Mawaqit'; return; }
+      document.getElementById('mwm').textContent = 'Connexion…';
+      mwLogin(e, p, function (ok, err) {
+        els[1].value = ''; p = null;
+        if (!ok) { document.getElementById('mwm').textContent = err; return; }
+        toast('Compte connecté · recherche de ta mosquée…');
+        syncMosque(true, function (ok2, m2) { toast(ok2 ? 'Horaires de ' + S.mosque.name : (m2 || 'Aucune mosquée trouvée')); if (ok2) renderMain(); else openMosques(); });
+        renderSettings('mosque');
+      });
+    }
+    els[2].onclick = submit; els[3].onclick = function () { renderSettings('mosque'); };
+    els[0].onkeydown = els[1].onkeydown = function (ev) { if (ev.keyCode === 13 && !tv) { ev.preventDefault(); if (this === els[0]) els[1].focus(); else submit(); } };
+    modKey = function (k) {
+      if (k === 'back') { if (document.activeElement && document.activeElement.tagName === 'INPUT') { document.activeElement.blur(); return; } renderSettings('mosque'); return; }
+      if (k === 'up' || k === 'down') { if (document.activeElement) document.activeElement.blur(); li = Math.max(0, Math.min(3, li + (k === 'down' ? 1 : -1))); hl(); return; }
+      if (k === 'ok') {
+        if (li < 2) { if (document.activeElement === els[li]) { els[li].blur(); li++; hl(); } else els[li].focus(); }
+        else if (li === 2) submit(); else renderSettings('mosque');
+      }
+    };
+    if (!tv) modKey = null;
+    hl();
   }
 
-  /* ---------- Modules Coran et Qibla ---------- */
   function goTab(tn) {
     if (tn !== 'qibla' && window.Qibla) Qibla.stop();
     if (tn === 'main') { renderMain(); return; }
