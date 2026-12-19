@@ -85,28 +85,45 @@ final class Widgets {
 
     static RemoteViews small(Context ctx, long now, float w, float h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
-        /* Tout grandit avec le widget : base 150 × 60 dp */
+        /* Tout grandit avec le widget (base 150 × 60 dp), mais chaque texte est réduit
+           si besoin pour tenir en entier dans la largeur disponible (rien n'est coupé). */
         float k = clamp(Math.min(w / 150f, h / 60f), 0.85f, 3.2f);
-        sp(v, R.id.w_label, 9 * k); sp(v, R.id.w_next, 18 * k); sp(v, R.id.w_in, 12 * k); sp(v, R.id.w_cd, 17 * k); sp(v, R.id.w_cdtxt, 17 * k);
+        float ik = Math.min(38 * k, Math.min(w * 0.26f, h * 0.7f));          /* rond de l'icône */
+        float gap = ik * 0.26f;
+        float colW = Math.max(40f, w - 26 * k - ik - gap - 6);                   /* largeur de la colonne de texte */
         int pad = px(ctx, 12 * k);
         v.setViewPadding(R.id.w_root, pad, px(ctx, 8 * k), px(ctx, 14 * k), px(ctx, 8 * k));
         if (Build.VERSION.SDK_INT >= 31) {
-            v.setViewLayoutWidth(R.id.w_icon, 38 * k, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutHeight(R.id.w_icon, 38 * k, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutWidth(R.id.w_icon_img, 22 * k, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutHeight(R.id.w_icon_img, 22 * k, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutMargin(R.id.w_col, RemoteViews.MARGIN_LEFT, 10 * k, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(R.id.w_icon, ik, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(R.id.w_icon, ik, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutWidth(R.id.w_icon_img, ik * 0.58f, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutHeight(R.id.w_icon_img, ik * 0.58f, TypedValue.COMPLEX_UNIT_DIP);
+            v.setViewLayoutMargin(R.id.w_col, RemoteViews.MARGIN_LEFT, gap, TypedValue.COMPLEX_UNIT_DIP);
         }
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
+        String next = "Ouvrez KMS Athan";
+        int cdLen = 7;
         try {
             Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_next, "Ouvrez KMS Athan"); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE); return v; }
-            int idx = (int) s[2]; long at = (long) s[3];
-            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
-            v.setTextViewText(R.id.w_in, "dans ");
-            countdown(v, at, now);
+            if (s == null) {
+                v.setTextViewText(R.id.w_next, next); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE);
+            } else {
+                int idx = (int) s[2]; long at = (long) s[3];
+                SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
+                next = Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at));
+                v.setTextViewText(R.id.w_next, next);
+                v.setTextViewText(R.id.w_in, "dans ");
+                countdown(v, at, now);
+                cdLen = at - now >= 3600000L ? 7 : 5;
+            }
         } catch (Exception ignored) { }
+        /* Tailles (dp) : la plus grande possible sans dépasser la largeur ni la hauteur */
+        float label = Math.min(9 * k, colW / 11.8f);
+        float nx = Math.min(18 * k, colW / (0.62f * Math.max(6, next.length())));
+        float cd = Math.min(17 * k, colW / (1.8f + 0.6f * cdLen));
+        float total = 1.25f * (label + nx + cd), room = h - 16 * k;
+        if (total > room && room > 0) { float r = room / total; label *= r; nx *= r; cd *= r; }
+        sp(v, R.id.w_label, label); sp(v, R.id.w_next, nx); sp(v, R.id.w_in, cd * 0.68f); sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
         return v;
     }
 
@@ -116,8 +133,11 @@ final class Widgets {
         float k = clamp(Math.min(w / 290f, h / 120f), 0.85f, 2.8f);
         float pad = 12 * k, cellW = (w - 2 * pad - 5 * 4 * k) / 6f;
         float tSize = Math.min(15 * k, cellW / 2.9f), nSize = Math.min(10 * k, cellW / 4.9f);
-        sp(v, R.id.w_title, 13 * k); sp(v, R.id.w_date, 11 * k); sp(v, R.id.w_next, 13 * k);
-        sp(v, R.id.w_in, 11 * k); sp(v, R.id.w_cd, 16 * k); sp(v, R.id.w_cdtxt, 16 * k);
+        float half = (w - 2 * pad) * 0.5f;
+        float nxL = Math.min(13 * k, half / (0.62f * 11));
+        float cdL = Math.min(16 * k, half / (1.8f + 0.6f * 7));
+        sp(v, R.id.w_title, Math.min(13 * k, half / (0.6f * 20))); sp(v, R.id.w_date, Math.min(11 * k, half / (0.55f * 20))); sp(v, R.id.w_next, nxL);
+        sp(v, R.id.w_in, cdL * 0.68f); sp(v, R.id.w_cd, cdL); sp(v, R.id.w_cdtxt, cdL);
         int[] nIds = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
         int[] tIds = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
         int[] cIds = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
