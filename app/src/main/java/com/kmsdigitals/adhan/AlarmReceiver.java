@@ -4,17 +4,28 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Heure de la prière (ou rappel) : affiche l'alerte puis programme la suivante. */
+/** Heure de la prière (ou rappel) : affiche l'alerte (avec son) puis programme la suivante. */
 public class AlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context ctx, Intent it) {
+        final Context app = ctx.getApplicationContext();
         long at = it.getLongExtra("at", 0);
         String kind = it.getStringExtra("kind");
         int idx = it.getIntExtra("idx", 4);
         long late = System.currentTimeMillis() - at;
-        if (at > 0 && late < 3 * 60000L && late > -3 * 60000L) Alerts.show(ctx.getApplicationContext(), "remind".equals(kind), idx, at);
+        boolean shown = at > 0 && late < 3 * 60000L && late > -3 * 60000L;
+        if (shown) Alerts.show(app, "remind".equals(kind), idx, at);
         Scheduler.reschedule(ctx);
         Widgets.updateAll(ctx);
-        /* Une fois par jour (à Fajr) : horaires du jour de la mosquée */
-        if (idx == 0 && !"remind".equals(kind)) { final android.content.BroadcastReceiver.PendingResult pr = goAsync(); final Context app = ctx.getApplicationContext(); new Thread(() -> { try { MosqueSync.run(app); } finally { pr.finish(); } }).start(); }
+        final boolean sync = idx == 0 && !"remind".equals(kind);   // une fois par jour (Fajr) : horaires de la mosquée
+        if (!shown && !sync) return;
+        // Garder l'appli active le temps que le son se joue (et que la synchro se fasse)
+        final BroadcastReceiver.PendingResult pr = goAsync();
+        new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            try { if (sync) MosqueSync.run(app); } catch (Exception ignored) { }
+            long wait = 5000 - (System.currentTimeMillis() - t0);
+            if (shown && wait > 0) { try { Thread.sleep(wait); } catch (InterruptedException ignored) { } }
+            pr.finish();
+        }).start();
     }
 }

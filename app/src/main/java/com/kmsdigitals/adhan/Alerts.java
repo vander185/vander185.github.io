@@ -55,7 +55,39 @@ final class Alerts {
         catch (Exception e) { return 15; }
     }
 
+    /* ---------- Son de la notification (carillon / doux / aucun) ---------- */
+    private static android.media.MediaPlayer player;
+    static String soundName(Context c) {
+        try { return new JSONObject(Scheduler.prefs(c).getString("cfg", "{}")).optJSONObject("settings").optString("sound", "carillon"); }
+        catch (Exception e) { return "carillon"; }
+    }
+    static void playSound(Context ctx, boolean remind) {
+        try {
+            String s = soundName(ctx);
+            if ("off".equals(s)) return;
+            boolean tv = isTV(ctx);
+            if (!tv) {   // téléphone en silencieux / vibreur : on respecte
+                android.media.AudioManager am = (android.media.AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+                if (am != null && am.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL) return;
+            }
+            int res = remind ? R.raw.rappel : ("doux".equals(s) ? R.raw.doux : R.raw.carillon);
+            if (player != null) { try { player.release(); } catch (Exception ignored) { } player = null; }
+            android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(tv ? android.media.AudioAttributes.USAGE_MEDIA : android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            android.content.res.AssetFileDescriptor afd = ctx.getApplicationContext().getResources().openRawResourceFd(res);
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            mp.setOnCompletionListener(m -> { try { m.release(); } catch (Exception ignored) { } if (player == m) player = null; });
+            mp.prepare();
+            mp.start();
+            player = mp;
+        } catch (Exception ignored) { }
+    }
+
     static void show(final Context ctx, final boolean remind, final int idx, final long at) {
+        playSound(ctx, remind);
         final long prayerAt = remind ? at + 600000L : at;
         final String time = new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(prayerAt));
         if (isTV(ctx) && canOverlay(ctx)) {

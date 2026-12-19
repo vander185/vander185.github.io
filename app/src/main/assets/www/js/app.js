@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.6.1';
+  var VERSION = '1.7.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -50,6 +50,8 @@
   if (!S) S = { mosque: { mode: 'auto' }, mw: null, method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
   function saveAll() { store('kmsadhan_settings', S); store('kmsadhan_loc', L); reschedule(); }
 
+  var SOUNDS = { carillon: 'Carillon', doux: 'Doux', off: 'Aucun (silencieux)' };
+  if (!S.sound) S.sound = 'carillon';
   var MC = load('kmsadhan_mcal', null);   /* calendrier annuel de la mosquée (Mawaqit) */
   if (S.madj) delete S.madj;
   function opts() { return { method: S.method || defaultMethod(L && L.cc), asr: S.asr, adj: S.adj || {} }; }
@@ -90,7 +92,7 @@
   }
   function reschedule() {
     var on = mwActive() && MC && MC.uuid === S.mosque.uuid;
-    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, alerts: S.alerts, remind: S.remind, duration: S.duration }, L);
+    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, sound: S.sound || 'carillon', alerts: S.alerts, remind: S.remind, duration: S.duration }, L);
   }
 
   /* ---------- Mise à l'échelle TV ---------- */
@@ -191,6 +193,8 @@
     items.push(['sec', 'Notifications']);
     NAMES.forEach(function (p) { items.push(['al:' + p.k, p.fr, S.alerts[p.k] ? 'Oui' : 'Non']); });
     items.push(['remind', 'Rappel 10 min avant', S.remind ? 'Oui' : 'Non']);
+    items.push(['sound', 'Son de la notification', SOUNDS[S.sound || 'carillon']]);
+    if (S.sound !== 'off') items.push(['soundtest', '▶ Écouter le son', '']);
     if (tv) items.push(['dur', 'Durée d\'affichage sur la TV', S.duration + ' s']);
     var ov = Platform.overlayState();
     if (ov !== null) items.push(['overlay', 'Bannière par-dessus les autres applis', ov ? 'Autorisée' : 'À autoriser']);
@@ -256,6 +260,8 @@
     else if (a === 'asr') S.asr = S.asr === 2 ? 1 : 2;
     else if (a.indexOf('al:') === 0) S.alerts[a.slice(3)] = !S.alerts[a.slice(3)];
     else if (a === 'remind') S.remind = !S.remind;
+    else if (a === 'sound') { var so = ['carillon', 'doux', 'off'], ns = so[(so.indexOf(S.sound || 'carillon') + 1) % so.length]; S.sound = ns; if (ns !== 'off' && window.KMSSounds) KMSSounds.play(ns); }
+    else if (a === 'soundtest') { if (window.KMSSounds) KMSSounds.play(S.sound || 'carillon'); return; }
     else if (a === 'dur') S.duration = { 10: 15, 15: 20, 20: 30, 30: 10 }[S.duration] || 15;
     else if (a === 'overlay') { Platform.openOverlaySettings(); return; }
     else if (a === 'test') {
@@ -301,6 +307,7 @@
     alertFromLaunch = fromLaunch;
     var p = NAMES[ev.idx] || NAMES[4], rem = ev.kind === 'remind', dur = (tv ? S.duration : 8) * 1000;
     var prayerAt = rem ? ev.at + 600000 : ev.at;
+    if (S.sound !== 'off' && window.KMSSounds && !(Platform.kind === 'android' && !ev.demo)) KMSSounds.play(rem ? 'rappel' : (S.sound || 'carillon'));
     if (tv) {
       var wrap = document.createElement('div');
       wrap.innerHTML = '<div class="alertbg"></div><div class="alert' + (rem ? ' rem' : '') + '" role="status" aria-live="polite"><div class="ring"><svg width="138" height="138" viewBox="0 0 138 138"><circle cx="69" cy="69" r="63" fill="none" stroke="#1E2C47" stroke-width="7"/><circle class="rc" cx="69" cy="69" r="63" fill="none" stroke="' + (rem ? '#F6C76A' : '#5EE0D0') + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="396" style="animation-duration:' + dur + 'ms"/></svg><div class="ico">' + icon(ICON, 54) + '</div></div>' +
