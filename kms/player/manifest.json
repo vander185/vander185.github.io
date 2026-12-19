@@ -1,10 +1,10 @@
 {
- "version": "1.0.4",
- "file": "kmsp-1.0.4.json",
+ "version": "1.0.5",
+ "file": "kmsp-1.0.5.json",
  "shell": "1.0.4",
  "apk": {
-  "code": 5,
-  "version": "1.0.4",
+  "code": 6,
+  "version": "1.0.5",
   "url": "https://vander185.github.io/kms.apk"
  }
 }
