@@ -49,7 +49,7 @@ html.tv .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
 var APPS=[
  {id:'player',name:'KMS Player',pkg:'com.kmsdigitals.player',img:'img/player.png',url:'https://vander185.github.io/kms.apk',desc:'Lecteur IPTV : TV en direct, films, séries, guide TV, replay.'},
  {id:'tv',name:'KMS TV',pkg:'be.mediashield.tv',img:'img/tv.png',url:'https://github.com/vander185/SmartTube/releases/download/latest/KMS_TV_universal.apk',desc:'YouTube sans publicité, pour la télé (Android TV / Google TV).'},
- {id:'adhan',name:'KMS Adhan',pkg:'com.kmsdigitals.adhan',img:'img/adhan.png',url:'https://vander185.github.io/adhan.apk',desc:'Horaires de prière de votre mosquée (Mawaqit), Coran, Qibla et notification discrète.'}
+ {id:'adhan',name:'KMS Athan',pkg:'com.kmsdigitals.adhan',img:'img/adhan.png',url:'https://vander185.github.io/adhan.apk',desc:'Horaires de prière de votre mosquée (Mawaqit), calendrier islamique, Coran, Qibla et notification discrète.'}
 ];
 var N=window.KMSPackNative||null, queue=[], busy=null;
 var TV=(function(){try{return N?!!N.isTV():matchMedia('(min-width:1200px)').matches}catch(e){return false}})();
