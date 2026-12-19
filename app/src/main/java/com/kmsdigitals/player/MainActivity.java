@@ -42,6 +42,9 @@ import androidx.media3.common.Tracks;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.extractor.DefaultExtractorsFactory;
@@ -85,7 +88,7 @@ public class MainActivity extends Activity {
                 durMs = d == C.TIME_UNSET ? 0 : Math.max(0, d);
                 if (player.isPlaying()) event("time", String.valueOf(posMs), true);
             }
-            ui.postDelayed(this, 500);
+            ui.postDelayed(this, 700);
         }
     };
 
@@ -130,6 +133,8 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         web.addJavascriptInterface(new Bridge(), "KMSNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -146,37 +151,65 @@ public class MainActivity extends Activity {
         ui.post(tick);
     }
 
+    private long bufStart = 0;
+    private int nativeRetry = 0;
+    /** Lecture fluide : grand tampon, nouvelles tentatives réseau, décodeur de secours, relance si blocage. */
     private void initPlayer() {
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(UA)
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(15000)
-                .setReadTimeoutMs(20000);
+                .setKeepPostFor302Redirects(true)
+                .setConnectTimeoutMs(10000)
+                .setReadTimeoutMs(15000);
         DefaultExtractorsFactory extractors = new DefaultExtractorsFactory()
                 .setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
-                        | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS);
-        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(http, extractors);
+                        | DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS)
+                .setTsExtractorTimestampSearchBytes(1500 * 188);
+        // Coupures réseau : jusqu'à 8 nouvelles tentatives (1 s, 2 s, 3 s… 5 s max) avant d'abandonner
+        LoadErrorHandlingPolicy retry = new DefaultLoadErrorHandlingPolicy(8) {
+            @Override public long getRetryDelayMsFor(LoadErrorHandlingPolicy.LoadErrorInfo info) {
+                return Math.min(5000, 1000L * info.errorCount);
+            }
+        };
+        DefaultMediaSourceFactory msf = new DefaultMediaSourceFactory(http, extractors).setLoadErrorHandlingPolicy(retry);
         DefaultLoadControl load = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15000, 50000, 1500, 3000)
+                .setBufferDurationsMs(25000, 60000, 1500, 4000)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .setBackBuffer(0, false)
                 .build();
-        player = new ExoPlayer.Builder(this)
+        DefaultRenderersFactory rf = new DefaultRenderersFactory(this)
+                .setEnableDecoderFallback(true)
+                .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
+        player = new ExoPlayer.Builder(this, rf)
                 .setMediaSourceFactory(msf)
                 .setLoadControl(load)
+                .setHandleAudioBecomingNoisy(true)
                 .build();
+        player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
         playerView.setPlayer(player);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) event("bufferingStart", null, false);
+                if (state == Player.STATE_BUFFERING) { if (bufStart == 0) bufStart = System.currentTimeMillis(); event("bufferingStart", null, false); }
                 else if (state == Player.STATE_READY) {
+                    bufStart = 0; nativeRetry = 0;
                     if (!prepared) { prepared = true; event("prepared", null, false); }
                     event("bufferingEnd", null, false);
-                } else if (state == Player.STATE_ENDED) event("ended", null, false);
+                } else if (state == Player.STATE_ENDED) { bufStart = 0; event("ended", null, false); }
+                else bufStart = 0;
             }
             @Override public void onTracksChanged(Tracks tracks) { updateTracks(tracks); }
             @Override public void onPlayerError(PlaybackException e) {
-                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
-                    player.seekToDefaultPosition();
-                    player.prepare();
+                // Direct en retard / coupure réseau : on relance tout seul 2 fois avant de prévenir l'interface
+                boolean net = e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
+                        || (e.errorCode >= 2000 && e.errorCode < 3000);
+                if (net && nativeRetry < 2 && currentUrl != null) {
+                    nativeRetry++;
+                    final long at = player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET ? C.TIME_UNSET : player.getCurrentPosition();
+                    ui.postDelayed(() -> {
+                        if (currentUrl == null) return;
+                        if (at == C.TIME_UNSET) player.seekToDefaultPosition(); else player.seekTo(at);
+                        player.prepare(); player.play();
+                    }, 800L * nativeRetry);
                     return;
                 }
                 event("error", e.getErrorCodeName(), false);
@@ -213,7 +246,7 @@ public class MainActivity extends Activity {
                 if (isHls(currentUrl)) b.setMimeType(MimeTypes.APPLICATION_M3U8);
                 player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
                         .clearOverrides().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build());
-                tracksJson = "[]";
+                tracksJson = "[]"; nativeRetry = 0; bufStart = 0;
                 player.setMediaItem(b.build());
                 player.setPlayWhenReady(false);
                 player.prepare();

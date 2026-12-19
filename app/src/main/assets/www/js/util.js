@@ -1,6 +1,6 @@
 'use strict';
 /* Utilitaires communs (compatibles Tizen 3+ / Chromium 47) */
-var CONFIG = { name: 'KMS', product: 'Player', version: '1.0.4' };
+var CONFIG = { name: 'KMS', product: 'Player', version: '1.0.5' };
 
 var ICONS = {
   image: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',

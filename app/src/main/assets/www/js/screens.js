@@ -502,6 +502,7 @@ Screens.live = function (params) {
     updateInfo(ch);
     fit();
     setPaused(false);
+    lastTimeAt = Date.now(); bufSince = Date.now();
     Player.play(P.liveUrl(ch), { live: true });
     if (!ch._epg || Date.now() - (ch._epgT || 0) > 300000) {
       ch._epg = null; renderEpg();
@@ -596,25 +597,42 @@ Screens.live = function (params) {
     });
   }
 
-  /* Reconnexion automatique quand une chaîne coupe (3 essais) */
-  function reconnect() {
+  /* Reconnexion automatique quand une chaîne coupe ou se fige (5 essais) */
+  var lastTimeAt = 0, bufSince = 0, wdI = null, okT = null, MAXR = 5;
+  function reconnect(why) {
     if (!playing || livePaused) return;
-    if (retries >= 3) {
+    if (retries >= MAXR) {
       q(s.el, '#buf').classList.add('hidden');
       var m = q(s.el, '#holeMsg'); m.innerHTML = U.icon('info') + '<div>Flux indisponible</div>'; m.classList.remove('hidden');
       App.toast('Cette chaîne ne répond pas');
       return;
     }
     retries++;
-    App.toast('Reconnexion… (' + retries + '/3)');
+    App.toast((why === 'fige' ? 'Image figée, reconnexion… (' : 'Reconnexion… (') + retries + '/' + MAXR + ')');
     clearTimeout(retryT);
     var ch = playing;
-    retryT = setTimeout(function () { if (playing === ch) { fit(); Player.play(P.liveUrl(ch), { live: true }); } }, 1500 * retries);
+    q(s.el, '#buf').classList.remove('hidden');
+    retryT = setTimeout(function () {
+      retryT = null;
+      if (playing === ch) { fit(); lastTimeAt = Date.now(); bufSince = Date.now(); Player.play(P.liveUrl(ch), { live: true }); }
+    }, retries === 1 ? 300 : 1200 * (retries - 1));
+  }
+  /* Surveillance : chargement trop long ou image qui n'avance plus → reconnexion */
+  function watchdog() {
+    if (!playing || livePaused || retryT || !Player.isActive() || Player.isPaused()) return;
+    var now = Date.now();
+    if (bufSince && now - bufSince > 12000) { bufSince = 0; reconnect('fige'); return; }
+    if (!bufSince && lastTimeAt && now - lastTimeAt > 9000) { lastTimeAt = now; reconnect('fige'); }
   }
   function handlers() {
+    lastTimeAt = Date.now(); bufSince = 0;
+    clearInterval(wdI); wdI = setInterval(watchdog, 2000);
     Player.setHandlers({
-      buffering: function (b) { q(s.el, '#buf').classList[b ? 'remove' : 'add']('hidden'); if (!b) retries = 0; },
-      time: function () { retries = 0; },
+      buffering: function (b) {
+        q(s.el, '#buf').classList[b ? 'remove' : 'add']('hidden');
+        if (b) { if (!bufSince) bufSince = Date.now(); } else { bufSince = 0; lastTimeAt = Date.now(); }
+      },
+      time: function () { lastTimeAt = Date.now(); bufSince = 0; if (retries && !retryT && !okT) okT = setTimeout(function () { okT = null; if (Date.now() - lastTimeAt < 3000) retries = 0; }, 20000); },
       end: function () { reconnect(); },
       error: function () { reconnect(); }
     });
@@ -640,14 +658,14 @@ Screens.live = function (params) {
       App.alert('Chargement impossible', 'Les chaînes n\'ont pas pu être chargées : ' + e.message, function () { App.back(); });
     });
   };
-  s.pause = function () { clearTimeout(retryT); retries = 0; closeFsl(); };
+  s.pause = function () { clearTimeout(retryT); retryT = null; retries = 0; clearInterval(wdI); closeFsl(); };
   s.resume = function () {
     handlers();
     if (cats.length) { cats[1].count = Store.favs(pid, 'live').length; cats[3].count = Store.recents(pid).length; catList.refresh(); }
     if (playing) { setPaused(false); fit(); Player.play(P.liveUrl(playing), { live: true }); }
     if (fs) showOsd();
   };
-  s.destroy = function () { Player.stop(); clearTimeout(retryT); clearInterval(epgI); clearTimeout(osdT); clearTimeout(numT); clearTimeout(catT); clearTimeout(fslT); };
+  s.destroy = function () { Player.stop(); clearTimeout(retryT); clearInterval(wdI); clearInterval(epgI); clearTimeout(osdT); clearTimeout(numT); clearTimeout(catT); clearTimeout(fslT); };
   s.key = function (k) {
     if (k !== 'up' && k !== 'down' && k !== 'chup' && k !== 'chdown') flushCat();
     if (/^d\d$/.test(k)) { digit(k.charAt(1)); return true; }
@@ -1179,22 +1197,42 @@ Screens.player = function (p) {
   }
   function exit() { save(); App.back(); }
 
+  /* Films / séries : reprise automatique si la lecture se bloque (3 essais) */
+  var vRetry = 0, vBufSince = 0, vLastT = 0, vWd = null, vRT = null, vOk = null;
+  function vResume(why) {
+    if (vRT) return true;
+    if (vRetry >= 3) return false;
+    vRetry++; App.toast('Reconnexion… (' + vRetry + '/3)');
+    q(s.el, '#pbuf').classList.remove('hidden');
+    vRT = setTimeout(function () { vRT = null; vBufSince = Date.now(); vLastT = Date.now(); start(Math.max(0, pos - 2)); }, 600 * vRetry);
+    return true;
+  }
+  function vWatch() {
+    if (vRT || paused || !Player.isActive() || Player.isPaused() || seekTarget != null) return;
+    var now = Date.now();
+    if (vBufSince && now - vBufSince > 15000) { vBufSince = 0; vResume('fige'); }
+    else if (!vBufSince && vLastT && now - vLastT > 12000) { vLastT = now; vResume('fige'); }
+  }
   s.show = function () {
     setup();
+    clearInterval(vWd); vWd = setInterval(vWatch, 2000); vLastT = Date.now(); vBufSince = Date.now();
     Player.setHandlers({
       time: function (t) {
+        vLastT = Date.now(); vBufSince = 0; if (vRetry && !vOk) vOk = setTimeout(function () { vOk = null; if (Date.now() - vLastT < 3000) vRetry = 0; }, 20000);
         pos = t; var d2 = Player.duration(); if (d2) dur = d2;
         if (seekTarget == null) drawBar();
         if (Date.now() - saveT > 10000) save();
       },
-      buffering: function (b) { q(s.el, '#pbuf').classList[b ? 'remove' : 'add']('hidden'); },
+      buffering: function (b) { q(s.el, '#pbuf').classList[b ? 'remove' : 'add']('hidden'); if (b) { if (!vBufSince) vBufSince = Date.now(); } else { vBufSince = 0; vLastT = Date.now(); } },
       end: function () {
+        if (dur && pos < dur - 60 && vResume('fin')) return;   /* coupure avant la fin : on reprend */
         if (dur && cur.key) Store.saveProgress(pid, cur.key, dur, dur);
         var n = nextEp();
         if (n) { App.toast('Épisode suivant…'); p.s = n.s; p.e = n.e; setup(); start(0); }
         else App.back();
       },
       error: function (msg) {
+        if (pos > 5 && vResume('erreur')) return;
         q(s.el, '#pbuf').classList.add('hidden');
         App.dialog({ title: 'Lecture impossible', msg: 'Ce contenu ne peut pas être lu pour le moment (' + msg + ').', buttons: [
           { label: 'Réessayer', primary: true, fn: function () { start(pos); } },
@@ -1203,7 +1241,7 @@ Screens.player = function (p) {
     });
     start(p.startAt || 0);
   };
-  s.destroy = function () { clearTimeout(osdT); clearTimeout(seekT); Player.stop(); };
+  s.destroy = function () { clearTimeout(osdT); clearTimeout(seekT); clearInterval(vWd); clearTimeout(vRT); Player.stop(); };
   s.key = function (k) {
     if (k === 'enter' || k === 'playpause') togglePause();
     else if (k === 'play') { if (paused) togglePause(); }
