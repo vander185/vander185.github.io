@@ -87,7 +87,7 @@ final class Widgets {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
         /* Tout grandit avec le widget : base 150 × 60 dp */
         float k = clamp(Math.min(w / 150f, h / 60f), 0.85f, 3.2f);
-        sp(v, R.id.w_label, 9 * k); sp(v, R.id.w_next, 18 * k); sp(v, R.id.w_in, 12 * k); sp(v, R.id.w_cd, 12 * k); sp(v, R.id.w_cdtxt, 12 * k);
+        sp(v, R.id.w_label, 9 * k); sp(v, R.id.w_next, 18 * k); sp(v, R.id.w_in, 12 * k); sp(v, R.id.w_cd, 17 * k); sp(v, R.id.w_cdtxt, 17 * k);
         int pad = px(ctx, 12 * k);
         v.setViewPadding(R.id.w_root, pad, px(ctx, 8 * k), px(ctx, 14 * k), px(ctx, 8 * k));
         if (Build.VERSION.SDK_INT >= 31) {
@@ -100,7 +100,7 @@ final class Widgets {
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         try {
             Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_next, "Ouvrez KMS Adhan"); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE); return v; }
+            if (s == null) { v.setTextViewText(R.id.w_next, "Ouvrez KMS Athan"); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE); return v; }
             int idx = (int) s[2]; long at = (long) s[3];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
@@ -117,7 +117,7 @@ final class Widgets {
         float pad = 12 * k, cellW = (w - 2 * pad - 5 * 4 * k) / 6f;
         float tSize = Math.min(15 * k, cellW / 2.9f), nSize = Math.min(10 * k, cellW / 4.9f);
         sp(v, R.id.w_title, 13 * k); sp(v, R.id.w_date, 11 * k); sp(v, R.id.w_next, 13 * k);
-        sp(v, R.id.w_in, 11 * k); sp(v, R.id.w_cd, 11 * k); sp(v, R.id.w_cdtxt, 11 * k);
+        sp(v, R.id.w_in, 11 * k); sp(v, R.id.w_cd, 16 * k); sp(v, R.id.w_cdtxt, 16 * k);
         int[] nIds = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
         int[] tIds = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
         int[] cIds = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
@@ -130,10 +130,10 @@ final class Widgets {
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         try {
             Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_title, "KMS Adhan"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); v.setViewVisibility(R.id.w_cd, View.GONE); v.setTextViewText(R.id.w_in, ""); return v; }
+            if (s == null) { v.setTextViewText(R.id.w_title, "KMS Athan"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); v.setViewVisibility(R.id.w_cd, View.GONE); v.setTextViewText(R.id.w_in, ""); return v; }
             long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String city = (String) s[4];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            v.setTextViewText(R.id.w_title, city.isEmpty() ? "KMS Adhan" : "KMS Adhan · " + city);
+            v.setTextViewText(R.id.w_title, city.isEmpty() ? "KMS Athan" : "KMS Athan · " + city);
             v.setTextViewText(R.id.w_date, hijri(now) + " H");
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
             countdown(v, at, now);

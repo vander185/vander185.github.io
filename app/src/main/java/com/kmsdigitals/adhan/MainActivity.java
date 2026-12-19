@@ -230,7 +230,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
                                 Uri.parse("package:" + getPackageName())));
                     } catch (Exception ignored) { }
                 });
-                jsCall("window.KMSApkDone&&KMSApkDone(" + JSONObject.quote("Autorisez KMS Adhan à installer des applis (écran qui vient de s'ouvrir), puis revenez et choisissez à nouveau « Installer ».") + ")");
+                jsCall("window.KMSApkDone&&KMSApkDone(" + JSONObject.quote("Autorisez KMS Athan à installer des applis (écran qui vient de s'ouvrir), puis revenez et choisissez à nouveau « Installer ».") + ")");
                 return;
             }
             java.io.File dir = new java.io.File(getCacheDir(), "update");

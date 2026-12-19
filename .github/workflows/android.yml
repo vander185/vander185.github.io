@@ -1,4 +1,4 @@
-name: Build KMS Adhan Android
+name: Build KMS Athan Android
 on:
   push:
     branches: [kms-adhan-android]

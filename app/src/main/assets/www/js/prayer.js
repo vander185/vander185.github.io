@@ -1,10 +1,10 @@
 'use strict';
 /* Calcul des horaires de prière (formules astronomiques classiques, type PrayTimes).
-   Renvoie des instants UTC (ms) : [Fajr, Chourouk, Dhuhr, Asr, Maghrib, Isha]. */
+   Renvoie des instants UTC (ms) : [Fajr, Chourouk, Duhr, Asr, Maghrib, Isha]. */
 var Prayer = (function () {
   var NAMES = [
     { k: 'fajr', fr: 'Fajr', ar: 'الفجر' }, { k: 'sunrise', fr: 'Chourouk', ar: 'الشروق' },
-    { k: 'dhuhr', fr: 'Dhuhr', ar: 'الظهر' }, { k: 'asr', fr: 'Asr', ar: 'العصر' },
+    { k: 'dhuhr', fr: 'Duhr', ar: 'الظهر' }, { k: 'asr', fr: 'Asr', ar: 'العصر' },
     { k: 'maghrib', fr: 'Maghrib', ar: 'المغرب' }, { k: 'isha', fr: 'Isha', ar: 'العشاء' }
   ];
   var METHODS = {
@@ -53,24 +53,36 @@ var Prayer = (function () {
   /* Horaires pour le jour local de « date » */
   function forDate(date, lat, lon, o) { return times(date.getFullYear(), date.getMonth() + 1, date.getDate(), lat, lon, o); }
 
-  /* Date hégirienne (Intl si possible, sinon calcul arithmétique) */
+  /* Date hégirienne (Intl si possible, sinon calcul arithmétique).
+     ADJ : décalage choisi par l'utilisateur (−2 à +2 jours) pour suivre sa mosquée / l'observation de la lune */
   var HM = ['Mouharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Joumada al-Oula', 'Joumada al-Thania', 'Rajab', 'Chaabane', 'Ramadan', 'Chawwal', 'Dhou al-Qi\'da', 'Dhou al-Hijja'];
-  function hijri(date) {
-    try {
-      var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
-      if (f.resolvedOptions().calendar.indexOf('islamic') === 0 && f.formatToParts) {
-        var p = {}; f.formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
-        var mi = parseInt(p.month, 10) - 1, yy = parseInt(p.year, 10);
-        if (mi >= 0 && mi < 12 && yy > 1400) return p.day + ' ' + HM[mi] + ' ' + yy;
-      }
-    } catch (e) {}
-    var jd = Math.floor(date.getTime() / 86400000 + 2440587.5) + 1, l = jd - 1948440 + 10632, n = Math.floor((l - 1) / 10631);
+  var HM_AR = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+  var ADJ = 0;
+  try { ADJ = parseInt(localStorage.getItem('kmsadhan_hadj'), 10) || 0; } catch (e) { ADJ = 0; }
+  var FMT = null, FMT_OK = null;
+  /* { d, m (1-12), y } pour le jour local de « date » */
+  function hijriParts(date) {
+    var dd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + ADJ, 12, 0, 0, 0);
+    if (FMT_OK !== false) {
+      try {
+        if (!FMT) { FMT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }); FMT_OK = FMT.resolvedOptions().calendar.indexOf('islamic') === 0 && !!FMT.formatToParts; }
+        if (FMT_OK) {
+          var p = {}; FMT.formatToParts(dd).forEach(function (x) { p[x.type] = x.value; });
+          var mi = parseInt(p.month, 10), yy = parseInt(p.year, 10), da = parseInt(p.day, 10);
+          if (mi >= 1 && mi <= 12 && yy > 1400 && da >= 1 && da <= 30) return { d: da, m: mi, y: yy };
+        }
+      } catch (e) { FMT_OK = false; }
+    }
+    var jd = Math.floor(Date.UTC(dd.getFullYear(), dd.getMonth(), dd.getDate()) / 86400000 + 2440587.5) + 1, l = jd - 1948440 + 10632, n = Math.floor((l - 1) / 10631);
     l = l - 10631 * n + 354;
     var j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
     l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
-    var mo = Math.floor(24 * l / 709), da = l - Math.floor(709 * mo / 24), ye = 30 * n + j - 30;
-    return da + ' ' + HM[mo - 1] + ' ' + ye;
+    var mo = Math.floor(24 * l / 709), da2 = l - Math.floor(709 * mo / 24), ye = 30 * n + j - 30;
+    return { d: da2, m: mo, y: ye };
   }
-  return { NAMES: NAMES, METHODS: METHODS, times: times, forDate: forDate, hijri: hijri };
+  function hijri(date) { var p = hijriParts(date); return p.d + ' ' + HM[p.m - 1] + ' ' + p.y; }
+  function getAdj() { return ADJ; }
+  function setAdj(n) { ADJ = Math.max(-2, Math.min(2, n | 0)); try { localStorage.setItem('kmsadhan_hadj', String(ADJ)); } catch (e) {} }
+  return { NAMES: NAMES, METHODS: METHODS, times: times, forDate: forDate, hijri: hijri, hijriParts: hijriParts, HM: HM, HM_AR: HM_AR, getAdj: getAdj, setAdj: setAdj };
 })();
 if (typeof module !== 'undefined') module.exports = Prayer;

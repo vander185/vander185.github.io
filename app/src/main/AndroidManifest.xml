@@ -40,11 +40,11 @@
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".WidgetTick" android:exported="false" />
-        <receiver android:name=".WidgetSmall" android:exported="false" android:label="KMS Adhan – prochaine prière">
+        <receiver android:name=".WidgetSmall" android:exported="false" android:label="KMS Athan – prochaine prière">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
         </receiver>
-        <receiver android:name=".WidgetLarge" android:exported="false" android:label="KMS Adhan – horaires du jour">
+        <receiver android:name=".WidgetLarge" android:exported="false" android:label="KMS Athan – horaires du jour">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
         </receiver>

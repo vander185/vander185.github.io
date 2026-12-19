@@ -10,10 +10,10 @@
  * Si une version téléchargée ne démarre pas, elle est écartée et la copie installée reprend la main.
  */
 (function () {
-  var SHELL = '1.7.0';                                   /* version de l'appli installée (copie de secours) */
+  var SHELL = '1.8.0';                                   /* version de l'appli installée (copie de secours) */
   var BASE = 'https://vander185.github.io/kms/adhan/';
   var CSS = 'css/style.css';
-  var FILES = ['js/prayer.js', 'js/platform.js', 'js/sounds.js', 'js/quran.js', 'js/qibla.js', 'js/app.js'];
+  var FILES = ['js/prayer.js', 'js/platform.js', 'js/sounds.js', 'js/quran.js', 'js/qibla.js', 'js/calendar.js', 'js/app.js'];
   var K_BUNDLE = 'kmsa_code', K_BAD = 'kmsa_code_bad', K_BOOT = 'kmsa_code_booting', K_APK = 'kmsa_apk_ask';
 
   function ls(k, v) {
@@ -134,7 +134,7 @@
     var last = ls(K_APK) || '', today = new Date().toDateString();
     if (last === apk.code + '|' + today) return;
     ls(K_APK, apk.code + '|' + today);
-    dialog('Nouvelle version de KMS Adhan', 'La version ' + (apk.version || '') + ' est disponible. L\'installer maintenant ? Vos réglages sont conservés.', function () { B.installApk(apk.url); });
+    dialog('Nouvelle version de KMS Athan', 'La version ' + (apk.version || '') + ' est disponible. L\'installer maintenant ? Vos réglages sont conservés.', function () { B.installApk(apk.url); });
   }
   function dialog(title, msg, onYes, yesLabel, noLabel) {
     var w = document.createElement('div');

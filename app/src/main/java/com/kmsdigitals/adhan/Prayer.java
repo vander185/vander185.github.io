@@ -3,7 +3,7 @@ package com.kmsdigitals.adhan;
 /** Calcul des horaires de prière – même formule que js/prayer.js (instants UTC en ms). */
 final class Prayer {
     static final String[] KEYS = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
-    static final String[] FR = {"Fajr", "Chourouk", "Dhuhr", "Asr", "Maghrib", "Isha"};
+    static final String[] FR = {"Fajr", "Chourouk", "Duhr", "Asr", "Maghrib", "Isha"};
     static final String[] AR = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
 
     private static double dr = Math.PI / 180;

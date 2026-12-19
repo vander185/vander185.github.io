@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -23,13 +23,13 @@
     back: '<path d="M15 18l-6-6 6-6"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>',
     moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
   function ic(n) { return '<svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
   function tabsHtml(active) {
     if (tv) return '';
-    return '<nav class="tabs">' + [['main', 'clock', 'Horaires'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (t) {
+    return '<nav class="tabs">' + [['main', 'clock', 'Horaires'], ['calendar', 'cal', 'Calendrier'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (t) {
       return '<button data-tab="' + t[0] + '" class="' + (t[0] === active ? 'on' : '') + '"' + (t[0] === active ? ' aria-current="page"' : '') + '>' + ic(t[1]) + '<span>' + t[2] + '</span></button>';
     }).join('') + '</nav>';
   }
@@ -118,12 +118,12 @@
   function renderMain() {
     view = 'main'; modKey = null;
     if (!L) {
-      root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Adhan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
-        : '<div class="ph" style="justify-content:center;align-items:center"><div class="brand"><div class="ic" style="width:48px;height:48px;border-radius:14px">' + icon(ICON, 28) + '</div><h1 style="font-size:26px">KMS <b>Adhan</b></h1></div><div style="color:#B9C7DD">Recherche de votre position…</div></div>';
+      root.innerHTML = tv ? '<div id="stage"><div class="tv" style="align-items:center;justify-content:center;gap:30px"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Athan</b></h1></div><div style="font-size:34px;color:#B9C7DD">Recherche de votre position…</div></div></div>'
+        : '<div class="ph" style="justify-content:center;align-items:center"><div class="brand"><div class="ic" style="width:48px;height:48px;border-radius:14px">' + icon(ICON, 28) + '</div><h1 style="font-size:26px">KMS <b>Athan</b></h1></div><div style="color:#B9C7DD">Recherche de votre position…</div></div>';
       stage = document.getElementById('stage'); fit();
       return;
     }
-    var now = Date.now(), n = nextPrayer(now), d = new Date();
+    var now = Date.now(), n = nextPrayer(now), d = new Date(), evLine = window.Calendar ? Calendar.nextEventLine() : '';
     if (tv) {
       var cards = NAMES.map(function (p, i) {
         var at = n.tomorrowNext && i === 0 ? n.tomorrow[0] : n.today[i];
@@ -132,10 +132,10 @@
       }).join('');
       root.innerHTML = '<div id="stage"><div class="tv">' +
         '<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5EE0D0" stroke-width=".6"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="42"/></g></svg>' +
-        '<div class="top"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Adhan</b></h1></div><div class="tvnav">' +
-          [['place', 'pin', 'Mosquée'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (b, i) { return '<button class="btn' + (i === tvBtn ? ' f' : '') + '" data-act="' + b[0] + '">' + (b[1] === 'pin' ? icon(PIN, 26) : ic(b[1])) + '<span>' + b[2] + '</span></button>'; }).join('') + '</div></div>' +
-        '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div></div>' +
-        '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cd num" id="cd"></div></div></div>' +
+        '<div class="top"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Athan</b></h1></div><div class="tvnav">' +
+          [['place', 'pin', 'Mosquée'], ['calendar', 'cal', 'Calendrier'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (b, i) { return '<button class="btn' + (i === tvBtn ? ' f' : '') + '" data-act="' + b[0] + '">' + (b[1] === 'pin' ? icon(PIN, 26) : ic(b[1])) + '<span>' + b[2] + '</span></button>'; }).join('') + '</div></div>' +
+        '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div>' + (evLine ? '<div class="evl">' + esc(evLine) + '</div>' : '') + '</div>' +
+        '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cdl">Temps restant</div><div class="cd num" id="cd"></div></div></div>' +
         '<div class="row6">' + cards + '</div>' +
         '<div class="tvbar"><span>' + icon(PIN, 20).replace('<svg', '<svg style="vertical-align:-3px"') + ' ' + esc(locLabel()) + ' · ' + (mosqueTimes(new Date()) ? 'Horaires officiels Mawaqit' : Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '')) + '</span><span>◀ ▶ : choisir · OK : ouvrir · Retour : quitter</span></div>' +
         '</div></div>';
@@ -148,9 +148,9 @@
         return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tm num">' + hm(at) + '</span>' +
           '<button class="bell' + (on ? '' : ' mute') + '" data-bell="' + p.k + '" aria-label="' + (on ? 'Désactiver' : 'Activer') + ' la notification de ' + p.fr + '">' + (on ? BELL : BELL_OFF) + '</button></div>';
       }).join('');
-      root.innerHTML = '<div class="ph"><div class="top"><h1><img class="logo" src="' + LOGO + '" alt="">KMS <span class="acc">Adhan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
-        '<div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div></div>' +
-        '<div class="nx"><div class="lb">Prochaine prière</div><div class="r"><span>' + NAMES[n.idx].fr + '</span><span class="num">' + hm(n.at) + '</span></div><div class="cd" id="cd"></div></div>' +
+      root.innerHTML = '<div class="ph"><div class="top"><h1><img class="logo" src="' + LOGO + '" alt="">KMS <span class="acc">Athan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+        '<button class="dtb" data-tab="calendar" aria-label="Ouvrir le calendrier islamique"><div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div>' + (evLine ? '<div class="evl">' + esc(evLine) + '</div>' : '') + '</div>' + ic('cal') + '</button>' +
+        '<div class="nx"><div class="lb">Prochaine prière' + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="r"><span>' + NAMES[n.idx].fr + ' <span class="ar">' + NAMES[n.idx].ar + '</span></span><span class="num">' + hm(n.at) + '</span></div><div class="cdl">Temps restant</div><div class="cd num" id="cd"></div></div>' +
         rows + '</div>' + tabsHtml('main');
       stage = null;
     }
@@ -165,8 +165,8 @@
     el = document.getElementById('ss'); if (el) el.textContent = pad(d.getSeconds());
     var left = Math.max(0, Math.floor((live.next.at - now) / 1000));
     el = document.getElementById('cd');
-    if (el) el.textContent = tv ? '− ' + pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60)
-      : 'dans ' + (left >= 3600 ? Math.floor(left / 3600) + ' h ' : '') + pad(Math.floor(left / 60) % 60) + ' min ' + pad(left % 60) + ' s';
+    if (el) el.textContent = tv ? pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60)
+      : (left >= 3600 ? Math.floor(left / 3600) + ':' : '') + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60);
     if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) renderMain();
   }
   setInterval(tick, 1000);
@@ -200,7 +200,7 @@
     if (ov !== null) items.push(['overlay', 'Bannière par-dessus les autres applis', ov ? 'Autorisée' : 'À autoriser']);
     items.push(['test', 'Voir un exemple de notification', '']);
     items.push(['sec', '']);
-    items.push(['back', tv ? 'Retour aux horaires' : 'Retour', 'KMS Adhan ' + VERSION]);
+    items.push(['back', tv ? 'Retour aux horaires' : 'Retour', 'KMS Athan ' + VERSION]);
     renderList('Réglages', items, focusAct);
   }
   function adjTxt(k) { var v = (S.adj || {})[k] || 0; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' min'; }
@@ -251,6 +251,7 @@
     }
     if (a === 'update') return checkUpdate();
     if (a === 'settings') return renderSettings();
+    if (a === 'calendar') return goTab('calendar');
     if (a === 'quran') return goTab('quran');
     if (a === 'qibla') return goTab('qibla');
     if (a === 'locate') { if (L && L.src === 'manual') L.src = 'old'; locate(true); return; }
@@ -317,7 +318,7 @@
     } else {
       var a = document.createElement('div');
       a.className = 'ph-alert'; a.setAttribute('role', 'status');
-      a.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#0B1424;display:flex;align-items:center;justify-content:center">' + icon(ICON, 22, '#5EE0D0') + '</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#4A5872">KMS Adhan · exemple</span><b style="font-size:16px">' + (rem ? p.fr + ' dans 10 minutes' : p.fr + ' · ' + hm(prayerAt)) + '</b><span style="font-size:14px;color:#33415C">' + (rem ? 'Prière à ' + hm(prayerAt) : 'C\'est l\'heure de la prière') + (L && L.city ? ' à ' + esc(L.city) : '') + '</span></div>';
+      a.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#0B1424;display:flex;align-items:center;justify-content:center">' + icon(ICON, 22, '#5EE0D0') + '</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#4A5872">KMS Athan · exemple</span><b style="font-size:16px">' + (rem ? p.fr + ' dans 10 minutes' : p.fr + ' · ' + hm(prayerAt)) + '</b><span style="font-size:14px;color:#33415C">' + (rem ? 'Prière à ' + hm(prayerAt) : 'C\'est l\'heure de la prière') + (L && L.city ? ' à ' + esc(L.city) : '') + '</span></div>';
       document.body.appendChild(a); alertEl = a;
       a.addEventListener('click', function () { closeAlert(); });
     }
@@ -351,8 +352,8 @@
       return;
     }
     if (view === 'main') {
-      if (k === 37 || k === 39) { e.preventDefault(); tvBtn = (tvBtn + (k === 39 ? 1 : 3)) % 4; Array.prototype.forEach.call(root.querySelectorAll('.tvnav .btn'), function (b, i) { b.classList.toggle('f', i === tvBtn); }); }
-      else if (k === 13) { e.preventDefault(); act(['place', 'quran', 'qibla', 'settings'][tvBtn]); }
+      if (k === 37 || k === 39) { e.preventDefault(); tvBtn = (tvBtn + (k === 39 ? 1 : 4)) % 5; Array.prototype.forEach.call(root.querySelectorAll('.tvnav .btn'), function (b, i) { b.classList.toggle('f', i === tvBtn); }); }
+      else if (k === 13) { e.preventDefault(); act(['place', 'calendar', 'quran', 'qibla', 'settings'][tvBtn]); }
       return;
     }
     if (k === 38 || k === 40) { e.preventDefault(); fIdx = Math.max(0, Math.min(setItems.length - 1, fIdx + (k === 40 ? 1 : -1))); focusItem(); }
@@ -365,7 +366,7 @@
     var t = e.target.closest ? e.target.closest('[data-tab]') : null;
     if (t) { goTab(t.getAttribute('data-tab')); return; }
     var mk = e.target.closest ? e.target.closest('[data-k]') : null;
-    if (mk) { var kk = mk.getAttribute('data-k'); if (view === 'qibla') Qibla.act(kk); else Quran.act(kk); return; }
+    if (mk) { var kk = mk.getAttribute('data-k'); if (view === 'qibla') Qibla.act(kk); else if (view === 'calendar') Calendar.act(kk); else Quran.act(kk); return; }
     var b = e.target.closest ? e.target.closest('[data-act],[data-bell]') : null;
     if (!b) return;
     if (b.getAttribute('data-bell')) { var k = b.getAttribute('data-bell'); S.alerts[k] = !S.alerts[k]; saveAll(); renderMain(); toast(S.alerts[k] ? 'Notification activée' : 'Notification coupée'); return; }
@@ -431,7 +432,7 @@
         return;
       }
       updBusy = false;
-      toast('KMS Adhan est à jour (version ' + running + ')');
+      toast('KMS Athan est à jour (version ' + running + ')');
     });
   }
 
@@ -654,12 +655,14 @@
     if (tn !== 'qibla' && window.Qibla) Qibla.stop();
     if (tn === 'main') { renderMain(); return; }
     if (tn === 'settings') { renderSettings(); return; }
+    if (tn === 'calendar' && window.Calendar) { Calendar.open(); return; }
     if (tn === 'quran') { Quran.openIndex(); return; }
     if (tn === 'qibla') { Qibla.open(); return; }
   }
   var Core = {
     root: root, tv: tv, toast: toast, icon: ic, tabs: tabsHtml,
     loc: function () { return L; },
+    times: function () { return timesFor(0); }, hm: hm,
     home: function () { renderMain(); },
     setView: function (name, keyFn) { view = name; modKey = keyFn; Core.view = name; },
     render: function (html, cls) {
@@ -669,6 +672,7 @@
   };
   if (window.Quran) Quran.init(Core);
   if (window.Qibla) Qibla.init(Core);
+  if (window.Calendar) Calendar.init(Core);
 
   /* ---------- Démarrage ---------- */
   Platform.registerKeys();

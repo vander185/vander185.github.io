@@ -29,7 +29,8 @@ button { font: inherit; color: inherit; }
 .next .nm span:first-child { font-size: 66px; font-weight: 700; }
 .next .nm .ar { font-size: 39px; color: var(--mut); }
 .next .at { font-size: 30px; color: var(--mut); margin-top: 6px; }
-.next .cd { font-size: 78px; font-weight: 600; color: var(--acc); margin-top: 14px; }
+.next .cdl { font-size: 22px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--mut); margin-top: 26px; }
+.next .cd { font-size: 104px; font-weight: 800; color: var(--acc); margin-top: 10px; line-height: 1; letter-spacing: -2px; }
 .row6 { display: flex; gap: 21px; position: relative; }
 .pc { position: relative; flex: 1; min-width: 0; padding: 27px 27px 24px; border-radius: 27px; background: var(--card); border: 2px solid var(--line); }
 .pc .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 27px; font-weight: 600; }
@@ -91,7 +92,9 @@ button { font: inherit; color: inherit; }
 .ph .nx .lb { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
 .ph .nx .r { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
 .ph .nx .r span { font-size: 32px; font-weight: 700; }
-.ph .nx .cd { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.ph .nx .cdl { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; opacity: .7; margin-top: 12px; }
+.ph .nx .cd { font-size: 58px; font-weight: 800; line-height: 1.05; letter-spacing: -1.5px; margin-top: 2px; }
+.ph .nx .r span .ar { font-size: 18px; font-weight: 600; opacity: .7; }
 .ph .pr { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
 .ph .pr.past { color: var(--dim); }
 .ph .pr.on { background: #1D3156; border-color: var(--acc); }
@@ -225,3 +228,75 @@ button { font: inherit; color: inherit; }
 .brand .logo { width: 72px; height: 72px; display: block; }
 .ph .top h1 { display: flex; align-items: center; gap: 9px; }
 .ph .top h1 .logo { width: 34px; height: 34px; display: block; }
+
+/* ---------- Ligne « prochaine fête » et date cliquable ---------- */
+.evl { font-size: 28px; font-weight: 600; color: var(--gold); margin-top: 12px; }
+.dtb { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0; border: none; background: none; color: var(--txt); text-align: left; font: inherit; cursor: pointer; }
+.dtb .ic2 { font-size: 24px; color: var(--acc); flex-shrink: 0; }
+.ph .evl { font-size: 13px; margin-top: 3px; }
+
+/* ---------- Calendrier islamique ---------- */
+.cl { display: flex; flex-direction: column; gap: 14px; padding-bottom: 76px; }
+.cl-body { display: flex; flex-direction: column; gap: 16px; }
+.cl-cal { border-radius: 20px; background: var(--card); border: 1px solid var(--line); padding: 14px 12px; }
+.cl-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cl-nav .q-btn { font-size: 24px; width: 44px; }
+.cl-mt { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cl-mt b { font-size: 19px; } .cl-mt .ar { font-size: 15px; color: var(--acc); direction: rtl; } .cl-mt small { font-size: 12px; color: var(--mut); }
+.cl-wd { display: grid; grid-template-columns: repeat(7, 1fr); margin: 12px 0 6px; text-align: center; font-size: 11px; font-weight: 700; color: var(--dim); }
+.cl-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cl-c { position: relative; aspect-ratio: 1 / 1.05; border-radius: 10px; background: #0F1B31; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cl-c.x { background: none; }
+.cl-c b { font-size: 16px; font-weight: 700; line-height: 1.1; } .cl-c small { font-size: 10px; color: var(--dim); }
+.cl-c.fri b { color: var(--acc); }
+.cl-c.ram { background: #13263F; }
+.cl-c.ev { box-shadow: inset 0 0 0 2px rgba(246, 199, 106, .55); }
+.cl-c.big { background: var(--gold); } .cl-c.big b, .cl-c.big small { color: #2A1D05; }
+.cl-c.t { background: var(--acc); } .cl-c.t b, .cl-c.t small { color: var(--bg); }
+.cl-c .wd, .cl-leg .wd { position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: #9DB3D8; }
+.cl-leg .wd { position: static; display: inline-block; margin-right: 5px; }
+.cl-mevs { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--txt); }
+.cl-mevs .g { color: var(--dim); } .cl-mevs .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--gold); margin-right: 6px; } .cl-mevs .dot.big { background: var(--gold); }
+.cl-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 11px; color: var(--mut); }
+.cl-leg .sq { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.cl-leg .sq.t { background: var(--acc); } .cl-leg .sq.big { background: var(--gold); } .cl-leg .sq.ev { box-shadow: inset 0 0 0 2px var(--gold); }
+.cl-side { display: flex; flex-direction: column; gap: 12px; }
+.cl-ram { border-radius: 20px; padding: 16px 18px; background: linear-gradient(135deg, #1D3156, #14213A); border: 1px solid var(--line); }
+.cl-ram.on { background: linear-gradient(135deg, #2B2A12, #3E3410); border-color: var(--gold); }
+.cl-ram .lb { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); }
+.cl-ram .big { font-size: 40px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+.cl-ram .sub { font-size: 14px; color: var(--mut); margin-top: 2px; }
+.cl-ram .iftar { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--txt); } .cl-ram .iftar b { color: var(--gold); font-size: 18px; }
+.cl-h { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--acc); margin: 6px 4px 0; }
+.cl-evs { display: flex; flex-direction: column; gap: 8px; }
+.cl-ev { border-radius: 16px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); }
+.cl-ev.big { border-color: rgba(246, 199, 106, .6); }
+.cl-ev .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cl-ev .nm b { font-size: 16px; } .cl-ev.big .nm b { color: var(--gold); } .cl-ev .nm .ar { font-size: 14px; color: var(--dim); direction: rtl; }
+.cl-ev .dt { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--mut); } .cl-ev .dt em { font-style: normal; font-weight: 700; color: var(--acc); white-space: nowrap; }
+.cl-adj { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--mut); }
+.cl-adj .b { display: flex; gap: 6px; } .cl-adj .q-btn { font-size: 13px; height: 36px; }
+.cl-note { margin: 0; font-size: 11px; color: var(--dim); line-height: 1.4; }
+.cl-screen .f { outline: none; box-shadow: 0 0 0 3px rgba(94, 224, 208, .55); border-color: var(--acc) !important; }
+/* Calendrier sur TV : grille à gauche, Ramadan et fêtes à droite */
+.tvx .cl { padding-bottom: 0; gap: 22px; height: 100%; }
+.tvx .cl-body { flex-direction: row; gap: 36px; flex: 1; min-height: 0; }
+.tvx .cl-cal { width: 860px; padding: 24px 26px; border-radius: 30px; border-width: 2px; }
+.tvx .cl-nav .q-btn { width: 72px; font-size: 40px; }
+.tvx .cl-mt b { font-size: 36px; } .tvx .cl-mt .ar { font-size: 28px; } .tvx .cl-mt small { font-size: 22px; }
+.tvx .cl-wd { font-size: 20px; margin: 16px 0 8px; }
+.tvx .cl-grid { gap: 8px; }
+.tvx .cl-c { aspect-ratio: auto; height: 84px; border-radius: 16px; }
+.tvx .cl-c b { font-size: 30px; } .tvx .cl-c small { font-size: 17px; }
+.tvx .cl-c .wd { width: 8px; height: 8px; bottom: 6px; }
+.tvx .cl-mevs { font-size: 21px; gap: 6px; margin-top: 14px; }
+.tvx .cl-leg { font-size: 18px; gap: 8px 22px; }
+.tvx .cl-side { flex: 1; min-width: 0; gap: 16px; }
+.tvx .cl-ram { padding: 26px 32px; border-radius: 30px; border-width: 2px; }
+.tvx .cl-ram .lb { font-size: 22px; } .tvx .cl-ram .big { font-size: 72px; } .tvx .cl-ram .sub { font-size: 25px; }
+.tvx .cl-ram .iftar { font-size: 25px; } .tvx .cl-ram .iftar b { font-size: 32px; }
+.tvx .cl-h { font-size: 21px; }
+.tvx .cl-ev { padding: 16px 24px; border-radius: 22px; border-width: 2px; }
+.tvx .cl-ev .nm b { font-size: 27px; } .tvx .cl-ev .nm .ar { font-size: 24px; } .tvx .cl-ev .dt { font-size: 20px; }
+.tvx .cl-adj { font-size: 21px; } .tvx .cl-adj .q-btn { height: 56px; font-size: 21px; } .tvx .cl-note { font-size: 18px; }
+.tvx .cl-hint { margin-top: 0; text-align: center; }

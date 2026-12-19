@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KMS Adhan</string>
+    <string name="app_name">KMS Athan</string>
     <string name="w_small">Prochaine prière et temps restant</string>
     <string name="w_large">Les horaires du jour et la prochaine prière</string>
 </resources>
