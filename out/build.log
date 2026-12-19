@@ -1,4 +1,4 @@
-commit c037123610f13ec6ca6596037dac0d879960f47e
+commit 0cd6b61ba9c9a28b6480a051f6025260c6aa95d6
 ANDROID_HOME=/usr/local/lib/android/sdk ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
 openjdk version "17.0.21.1" 2026-11-17
 OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
@@ -50,8 +50,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:mergeReleaseStartupProfile
 > Task :app:lintVitalAnalyzeRelease
 > Task :app:lintVitalReportRelease
-> Task :app:lintVitalRelease
 > Task :app:mergeReleaseArtProfile
+> Task :app:lintVitalRelease
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
@@ -60,19 +60,19 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:processReleaseJavaRes NO-SOURCE
-> Task :app:mergeExtDexRelease
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
 > Task :app:writeReleaseAppMetadata
-> Task :app:optimizeReleaseResources
 > Task :app:writeReleaseSigningConfigVersions
+> Task :app:optimizeReleaseResources
 > Task :app:mergeReleaseJavaResource
+> Task :app:mergeExtDexRelease
 > Task :app:mergeDexRelease
 > Task :app:compileReleaseArtProfile
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
 
-BUILD SUCCESSFUL in 1m 18s
+BUILD SUCCESSFUL in 1m 3s
 42 actionable tasks: 42 executed
 OK
