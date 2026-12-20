@@ -10,11 +10,11 @@
  * Si une version téléchargée ne démarre pas, elle est écartée et la copie installée reprend la main.
  */
 (function () {
-  var SHELL = '1.0.5';                                   /* version de l'appli installée (copie de secours) */
+  var SHELL = '1.0.6';                                   /* version de l'appli installée (copie de secours) */
   var BASE = 'https://vander185.github.io/kms/player/';
   var CSS = 'css/style.css';
   var FILES = ['js/util.js', 'js/keys.js', 'js/storage.js', 'js/theme.js', 'js/api.js', 'js/remote.js', 'js/player.js',
-    'js/components.js', 'js/screens.js', 'js/screens2.js', 'js/screens3.js', 'js/app.js', 'js/touch.js'];
+    'js/components.js', 'js/screens.js', 'js/screens2.js', 'js/screens3.js', 'js/app.js', 'js/touch.js', 'js/priere.js'];
   var K_BUNDLE = 'kmsp_code', K_BAD = 'kmsp_code_bad', K_BOOT = 'kmsp_code_booting', K_APK = 'kmsp_apk_ask';
 
   function ls(k, v) {
