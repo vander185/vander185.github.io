@@ -71,95 +71,78 @@ final class Widgets {
     private static void countdown(RemoteViews v, long at, long now) {
         long left = Math.max(0, at - now);
         if (Build.VERSION.SDK_INT >= 24) {
-            v.setChronometer(R.id.w_cd, SystemClock.elapsedRealtime() + left, null, true);
+            v.setChronometer(R.id.w_cd, SystemClock.elapsedRealtime() + left, "dans %s", true);
             v.setChronometerCountDown(R.id.w_cd, true);
             v.setViewVisibility(R.id.w_cd, View.VISIBLE);
             v.setViewVisibility(R.id.w_cdtxt, View.GONE);
         } else {
             long min = (left + 59999) / 60000;
-            v.setTextViewText(R.id.w_cdtxt, min >= 60 ? (min / 60) + " h " + String.format(Locale.FRANCE, "%02d", min % 60) : min + " min");
+            v.setTextViewText(R.id.w_cdtxt, "dans " + (min >= 60 ? (min / 60) + " h " + String.format(Locale.FRANCE, "%02d", min % 60) : min + " min"));
             v.setViewVisibility(R.id.w_cd, View.GONE);
             v.setViewVisibility(R.id.w_cdtxt, View.VISIBLE);
         }
     }
 
+    private static void noCountdown(RemoteViews v, String msg) {
+        v.setViewVisibility(R.id.w_cd, View.GONE);
+        v.setViewVisibility(R.id.w_cdtxt, View.VISIBLE);
+        v.setTextViewText(R.id.w_cdtxt, msg);
+    }
+
+    /* Android 8 et plus : chaque texte se réduit tout seul pour tenir dans sa place (autoSize dans le layout).
+       Avant Android 8 : tailles calculées ici, prudentes, pour ne jamais couper. */
     static RemoteViews small(Context ctx, long now, float w, float h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
-        /* Tout grandit avec le widget (base 150 × 60 dp), mais chaque texte est réduit
-           si besoin pour tenir en entier dans la largeur disponible (rien n'est coupé). */
-        float k = clamp(Math.min(w / 150f, h / 60f), 0.85f, 3.2f);
-        float ik = Math.min(38 * k, Math.min(w * 0.26f, h * 0.7f));          /* rond de l'icône */
-        float gap = ik * 0.26f;
-        float colW = Math.max(40f, w - 26 * k - ik - gap - 6);                   /* largeur de la colonne de texte */
-        int pad = px(ctx, 12 * k);
-        v.setViewPadding(R.id.w_root, pad, px(ctx, 8 * k), px(ctx, 14 * k), px(ctx, 8 * k));
-        if (Build.VERSION.SDK_INT >= 31) {
-            v.setViewLayoutWidth(R.id.w_icon, ik, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutHeight(R.id.w_icon, ik, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutWidth(R.id.w_icon_img, ik * 0.58f, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutHeight(R.id.w_icon_img, ik * 0.58f, TypedValue.COMPLEX_UNIT_DIP);
-            v.setViewLayoutMargin(R.id.w_col, RemoteViews.MARGIN_LEFT, gap, TypedValue.COMPLEX_UNIT_DIP);
-        }
+        float logo = Math.max(30f, Math.min(h - 12f, w * 0.36f));
+        if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
-        String next = "Ouvrez KMS Athan";
-        int cdLen = 7;
+        String place = "Prochaine prière", next = "Ouvrez KMS Athan";
         try {
             Object[] s = state(ctx, now);
-            if (s == null) {
-                v.setTextViewText(R.id.w_next, next); v.setTextViewText(R.id.w_in, "pour trouver votre position"); v.setViewVisibility(R.id.w_cd, View.GONE);
-            } else {
+            if (s == null) noCountdown(v, "pour trouver votre position");
+            else {
                 int idx = (int) s[2]; long at = (long) s[3];
-                SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-                next = Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at));
-                v.setTextViewText(R.id.w_next, next);
-                v.setTextViewText(R.id.w_in, "dans ");
+                if (!((String) s[4]).isEmpty()) place = (String) s[4];
+                next = Prayer.FR[idx < 0 ? 0 : idx] + " " + new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(at));
                 countdown(v, at, now);
-                cdLen = at - now >= 3600000L ? 7 : 5;
             }
         } catch (Exception ignored) { }
-        /* Tailles (dp) : la plus grande possible sans dépasser la largeur ni la hauteur */
-        float label = Math.min(9 * k, colW / 11.8f);
-        float nx = Math.min(18 * k, colW / (0.62f * Math.max(6, next.length())));
-        float cd = Math.min(17 * k, colW / (1.8f + 0.6f * cdLen));
-        float total = 1.25f * (label + nx + cd), room = h - 16 * k;
-        if (total > room && room > 0) { float r = room / total; label *= r; nx *= r; cd *= r; }
-        sp(v, R.id.w_label, label); sp(v, R.id.w_next, nx); sp(v, R.id.w_in, cd * 0.68f); sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
+        v.setTextViewText(R.id.w_place, place);
+        v.setTextViewText(R.id.w_next, next);
+        if (Build.VERSION.SDK_INT < 26) {
+            float colW = Math.max(40f, w - 28f - logo), rows = Math.max(30f, h - 12f);
+            sp(v, R.id.w_place, Math.min(rows * 0.2f, colW / (0.66f * Math.max(8, place.length()))));
+            sp(v, R.id.w_next, Math.min(rows * 0.32f, colW / (0.66f * Math.max(8, next.length()))));
+            float cd = Math.min(rows * 0.22f, colW / (0.66f * 13));
+            sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
+        }
         return v;
     }
 
     static RemoteViews large(Context ctx, long now, float w, float h) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_large);
-        /* Tout grandit avec le widget : base 290 × 120 dp ; les heures restent dans leur case */
-        float k = clamp(Math.min(w / 290f, h / 120f), 0.85f, 2.8f);
-        float pad = 12 * k, cellW = (w - 2 * pad - 5 * 4 * k) / 6f;
-        float tSize = Math.min(15 * k, cellW / 2.9f), nSize = Math.min(10 * k, cellW / 4.9f);
-        float half = (w - 2 * pad) * 0.5f;
-        float nxL = Math.min(13 * k, half / (0.62f * 11));
-        float cdL = Math.min(16 * k, half / (1.8f + 0.6f * 7));
-        sp(v, R.id.w_title, Math.min(13 * k, half / (0.6f * 20))); sp(v, R.id.w_date, Math.min(11 * k, half / (0.55f * 20))); sp(v, R.id.w_next, nxL);
-        sp(v, R.id.w_in, cdL * 0.68f); sp(v, R.id.w_cd, cdL); sp(v, R.id.w_cdtxt, cdL);
-        int[] nIds = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
-        int[] tIds = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
-        int[] cIds = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
-        for (int i = 0; i < 6; i++) {
-            sp(v, nIds[i], nSize); sp(v, tIds[i], tSize);
-            if (Build.VERSION.SDK_INT >= 31 && i > 0) v.setViewLayoutMargin(cIds[i], RemoteViews.MARGIN_LEFT, 4 * k, TypedValue.COMPLEX_UNIT_DIP);
-        }
-        int p = px(ctx, pad);
-        v.setViewPadding(R.id.w_root, p, p, p, p);
+        float head = (h - 28f) * 0.44f;
+        float logo = Math.max(30f, Math.min(head, w * 0.2f));
+        if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
+        int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
+        int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
+        int[] ts = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+        if (Build.VERSION.SDK_INT < 26) {
+            float cellW = (w - 20f - 20f) / 6f, cellH = (h - 28f) * 0.56f, half = (w - 36f - logo) / 2f;
+            for (int i = 0; i < 6; i++) { sp(v, ns[i], Math.min(cellH * 0.25f, cellW / 5.6f)); sp(v, ts[i], Math.min(cellH * 0.36f, cellW / 3.3f)); }
+            sp(v, R.id.w_place, Math.min(head * 0.36f, half / (0.66f * 16))); sp(v, R.id.w_date, Math.min(head * 0.28f, half / (0.6f * 16)));
+            float nx = Math.min(head * 0.34f, half / (0.66f * 13)); sp(v, R.id.w_next, nx); sp(v, R.id.w_cd, nx); sp(v, R.id.w_cdtxt, nx);
+        }
         try {
             Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_title, "KMS Athan"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); v.setViewVisibility(R.id.w_cd, View.GONE); v.setTextViewText(R.id.w_in, ""); return v; }
-            long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String city = (String) s[4];
+            if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
+            long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String place = (String) s[4];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            v.setTextViewText(R.id.w_title, city.isEmpty() ? "KMS Athan" : "KMS Athan · " + city);
+            v.setTextViewText(R.id.w_place, place.isEmpty() ? "KMS Athan" : place);
             v.setTextViewText(R.id.w_date, hijri(now) + " H");
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
             countdown(v, at, now);
-            int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
-            int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
-            int[] ts = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
             for (int i = 0; i < 6; i++) {
                 boolean on = idx < 0 ? i == 0 : i == idx;
                 boolean past = idx < 0 || t[i] <= now;

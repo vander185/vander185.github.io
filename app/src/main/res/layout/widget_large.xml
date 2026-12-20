@@ -1,70 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Grand widget : en haut, grand logo KMS Athan + nom de la mosquée + date de l'hégire, et à droite la prochaine prière avec le temps restant ;
+     en bas, les six horaires du jour. Chaque texte se réduit tout seul pour tenir en entier dans sa place (jamais coupé). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/w_bg" android:orientation="vertical" android:padding="12dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-            <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="KMS Athan · Bruxelles" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" />
-            <TextView android:id="@+id/w_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="9 Rajab 1448" android:textColor="#B9C7DD" android:textSize="11sp" android:singleLine="true" />
+    android:background="@drawable/w_bg" android:orientation="vertical" android:padding="10dp">
+    <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.44"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/w_logo" android:layout_width="50dp" android:layout_height="match_parent"
+            android:src="@drawable/w_logo" android:scaleType="fitCenter" android:contentDescription="KMS Athan" />
+        <LinearLayout android:id="@+id/w_col" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15"
+            android:layout_marginLeft="8dp" android:orientation="vertical">
+            <TextView android:id="@+id/w_place" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.56" android:text="Mosquée" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="bottom|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" />
+            <TextView android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.44" android:text="9 Rajab 1448 H" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="top|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
         </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="right">
-            <TextView android:id="@+id/w_next" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Maghrib 16:38" android:textColor="#5EE0D0" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" />
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:id="@+id/w_in" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom"
-                    android:text="dans " android:textColor="#B9C7DD" android:textSize="11sp" />
-                <Chronometer android:id="@+id/w_cd" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="11sp" />
-                <TextView android:id="@+id/w_cdtxt" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="1 h 12" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="11sp" android:visibility="gone" />
-            </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginLeft="8dp" android:orientation="vertical">
+            <TextView android:id="@+id/w_next" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.52" android:text="Maghrib 16:38" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="12sp" android:gravity="bottom|right" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" />
+            <Chronometer android:id="@+id/w_cd" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.48" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="12sp" android:gravity="top|right" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" />
+            <TextView android:id="@+id/w_cdtxt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.48" android:text="dans 1 h 12" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="12sp" android:gravity="top|right" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:layout_marginTop="10dp" android:orientation="horizontal">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.56"
+        android:layout_marginTop="8dp" android:orientation="horizontal">
         <LinearLayout android:id="@+id/w_c0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="0dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n0" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Fajr" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t0" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="06:58" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="0dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Fajr" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="07:00" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_c1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n1" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Chourouk" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t1" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="08:41" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Chourouk" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="08:42" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_c2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n2" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Duhr" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t2" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="12:39" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Duhr" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="12:40" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_c3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n3" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Asr" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t3" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="14:21" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Asr" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="14:22" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_c4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n4" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Maghrib" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t4" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="16:38" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Maghrib" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="16:38" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/w_c5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:gravity="center">
-            <TextView android:id="@+id/w_n5" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Isha" android:textColor="#B9C7DD" android:textSize="10sp" android:singleLine="true" />
-            <TextView android:id="@+id/w_t5" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="18:20" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" />
+            android:layout_marginLeft="4dp" android:background="@drawable/w_cell" android:orientation="vertical" android:paddingLeft="3dp" android:paddingRight="3dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <TextView android:id="@+id/w_n5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Isha" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="bottom|center_horizontal" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_t5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.6" android:text="18:21" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
