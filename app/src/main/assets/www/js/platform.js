@@ -64,6 +64,9 @@ var Platform = (function () {
     try {
       var appId = tizen.application.getCurrentApplication().appInfo.id;
       tizen.alarm.removeAll();
+      /* Par défaut sur la TV Samsung : KMS Athan ne s'ouvre plus tout seul en plein écran
+         (ça coupait l'appli regardée). Le bandeau s'affiche dans KMS Player et KMS TV. */
+      if (!settings || !settings.tvOpen) return;
       events.forEach(function (ev) {
         var ac = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/default', null, null, null,
           [new tizen.ApplicationControlData('kmsadhan', [JSON.stringify(ev)])]);

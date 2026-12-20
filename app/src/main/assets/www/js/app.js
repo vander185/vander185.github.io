@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -92,7 +92,7 @@
   }
   function reschedule() {
     var on = mwActive() && MC && MC.uuid === S.mosque.uuid;
-    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, sound: S.sound || 'carillon', alerts: S.alerts, remind: S.remind, duration: S.duration }, L);
+    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, sound: S.sound || 'carillon', alerts: S.alerts, remind: S.remind, duration: S.duration, tvOpen: !!S.tvOpen }, L);
   }
 
   /* ---------- Mise à l'échelle TV ---------- */
@@ -160,7 +160,13 @@
   function tick() {
     if (view !== 'main' || !L) return;
     var now = Date.now(), d = new Date();
-    if (live.next && now >= live.next.at) return renderMain();
+    if (live.next && now >= live.next.at) {
+      var nx = live.next;
+      renderMain();
+      /* TV Samsung, appli ouverte : l'alerte s'affiche ici (plus d'ouverture automatique en plein écran) */
+      if (Platform.kind === 'tizen' && !S.tvOpen && now - nx.at < 120000 && S.alerts[NAMES[nx.idx].k]) showAlert({ kind: 'now', idx: nx.idx, at: nx.at }, false);
+      return;
+    }
     var el = document.getElementById('hm'); if (el) el.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
     el = document.getElementById('ss'); if (el) el.textContent = pad(d.getSeconds());
     var left = Math.max(0, Math.floor((live.next.at - now) / 1000));
@@ -195,6 +201,7 @@
     items.push(['remind', 'Rappel 10 min avant', S.remind ? 'Oui' : 'Non']);
     items.push(['sound', 'Son de la notification', SOUNDS[S.sound || 'carillon']]);
     if (S.sound !== 'off') items.push(['soundtest', '▶ Écouter le son', '']);
+    if (Platform.kind === 'tizen') items.push(['tvopen', 'À l\'heure de la prière', S.tvOpen ? 'Ouvrir KMS Athan en plein écran' : 'Bandeau dans KMS Player et KMS TV']);
     if (tv) items.push(['dur', 'Durée d\'affichage sur la TV', S.duration + ' s']);
     var ov = Platform.overlayState();
     if (ov !== null) items.push(['overlay', 'Bannière par-dessus les autres applis', ov ? 'Autorisée' : 'À autoriser']);
@@ -261,6 +268,7 @@
     else if (a === 'asr') S.asr = S.asr === 2 ? 1 : 2;
     else if (a.indexOf('al:') === 0) S.alerts[a.slice(3)] = !S.alerts[a.slice(3)];
     else if (a === 'remind') S.remind = !S.remind;
+    else if (a === 'tvopen') { S.tvOpen = !S.tvOpen; toast(S.tvOpen ? 'KMS Athan s\'ouvrira en plein écran (l\'appli regardée sera coupée)' : 'Bandeau discret dans KMS Player et KMS TV, sans rien fermer'); }
     else if (a === 'sound') { var so = ['carillon', 'doux', 'off'], ns = so[(so.indexOf(S.sound || 'carillon') + 1) % so.length]; S.sound = ns; if (ns !== 'off' && window.KMSSounds) KMSSounds.play(ns); }
     else if (a === 'soundtest') { if (window.KMSSounds) KMSSounds.play(S.sound || 'carillon'); return; }
     else if (a === 'dur') S.duration = { 10: 15, 15: 20, 20: 30, 30: 10 }[S.duration] || 15;
@@ -379,7 +387,10 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     var ev = Platform.launchAlert();
-    if (ev && ev.at !== (window.__lastAlertAt || 0)) { window.__lastAlertAt = ev.at; showAlert(ev, true); }
+    if (ev && ev.at !== (window.__lastAlertAt || 0)) {
+      window.__lastAlertAt = ev.at;
+      if (Platform.kind === 'tizen' && !S.tvOpen && !ev.demo) Platform.backToPrevious(); else showAlert(ev, true);
+    }
     if (view === 'main') renderMain();
     else if (view === 'qibla' && window.Qibla) Qibla.open();
     locate(false);
@@ -680,7 +691,9 @@
   locate(false);
   if (L) { reschedule(); syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); }); }
   var ev0 = Platform.launchAlert();
-  if (ev0) { window.__lastAlertAt = ev0.at; showAlert(ev0, Platform.kind === 'tizen'); }
+  /* Ancienne alarme encore enregistrée sur la TV : on rend tout de suite la main à l'appli regardée */
+  if (ev0 && Platform.kind === 'tizen' && !S.tvOpen && !ev0.demo) { window.__lastAlertAt = ev0.at; Platform.backToPrevious(); }
+  else if (ev0) { window.__lastAlertAt = ev0.at; showAlert(ev0, Platform.kind === 'tizen'); }
   if (window.KMSBoot) KMSBoot.ready();
   window.KMSAdhan = { version: VERSION, showAlert: showAlert, settings: function () { return S; }, loc: function () { return L; }, events: events };
 })();
