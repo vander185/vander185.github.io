@@ -26,6 +26,16 @@ var Quran = (function () {
     ['bazzi', 'Al-Bazzî ‘an Ibn Kathîr', 'البزي عن ابن كثير', ''],
     ['qumbul', 'Qunbul ‘an Ibn Kathîr', 'قنبل عن ابن كثير', '']
   ];
+  /* Écritures (polices). « uth » = écriture othmanie du Mushaf de Médine (police KFGQPC propre à chaque lecture) */
+  var FONTS = [
+    ['uth', 'Othmani', 'عثماني', '', 1],
+    ['amiri', 'Amiri', 'أميري', 'Amiri Quran', 1],
+    ['scheh', 'Schéhérazade', 'شهرزاد', 'KFX_scheh', 1.05],
+    ['naskh', 'Naskh', 'نسخ', 'KFX_naskh', 0.95],
+    ['lateef', 'Lateef', 'لطيف', 'KFX_lateef', 1.3]
+  ];
+  var FONT_FILES = { scheh: 'scheherazade', naskh: 'naskh', lateef: 'lateef' };
+  function font() { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === st.font) return FONTS[i]; return FONTS[0]; }
   function riw(k) { for (var i = 0; i < RIW.length; i++) if (RIW[i][0] === k) return RIW[i]; return RIW[0]; }
   function reciters() { return st.riw === 'warsh' ? RECITERS_W : st.riw === 'hafs' ? RECITERS_H : null; }
   function recKey() { var R = reciters(); if (!R) return null; var k = st.riw === 'hafs' ? st.recH : st.reciter; return R[k] ? k : Object.keys(R)[0]; }
@@ -38,20 +48,26 @@ var Quran = (function () {
   var D = null, K = null, tab = 'sura', fIdx = 0, items = [];
   var st = load('kmsadhan_quran', null) || { page: 1, size: 0, night: false, reciter: 'dosary', last: null };
   if (!st.riw) st.riw = 'warsh';
+  if (!st.font) st.font = 'uth';
   if (!st.lastBy) st.lastBy = { warsh: st.last || null };
   st.last = st.lastBy[st.riw] || null;
   var fontsDone = {};
-  function addFont(k) {
-    if (fontsDone[k] || k === 'warsh') return;
-    fontsDone[k] = 1;
+  function addFont(k, fam) {
+    if (fontsDone[fam]) return;
+    fontsDone[fam] = 1;
     var css = document.createElement('style');
-    css.textContent = "@font-face { font-family: 'KFG_" + k + "'; src: url(fonts/" + k + ".woff2) format('woff2'), url(" + REMOTE + 'fonts/' + k + ".woff2) format('woff2'); font-display: block; }";
+    css.textContent = "@font-face { font-family: '" + fam + "'; src: url(fonts/" + k + ".woff2) format('woff2'), url(" + REMOTE + 'fonts/' + k + ".woff2) format('woff2'); font-display: block; }";
     document.head.appendChild(css);
+  }
+  function loadFonts() {
+    var f = font();
+    if (f[0] === 'uth') addFont(st.riw, 'KFG_' + st.riw);
+    else if (FONT_FILES[f[0]]) addFont(FONT_FILES[f[0]], f[3]);
   }
 
   function ensure(done) {
     var k = st.riw, g = k === 'warsh' ? 'KMSQuranData' : 'KMSQuran_' + k, f = k === 'warsh' ? 'data/quran.js' : 'data/q-' + k + '.js';
-    addFont(k);
+    loadFonts();
     if (window[g]) { D = window[g]; return done(); }
     K.toast('Chargement du Coran (' + riw(k)[1] + ')…');
     function add(src, fail) {
@@ -138,19 +154,24 @@ var Quran = (function () {
   function open(p) { page = Math.max(1, Math.min(pages(), p)); read(); }
   function read() {
     K.setView('qread', keyRead);
-    var vs = pageVerses(page), s0 = vs[0][0], html = '';
+    var vs = pageVerses(page), s0 = vs[0][0], html = '', F = font(), uth = F[0] === 'uth';
+    loadFonts();
     vs.forEach(function (x) {
       var s = x[0], v = x[1];
       if (v === 1) {
         html += '<div class="q-head"><span>' + D.s[s - 1][0] + '</span></div>';
         if (s !== 9 && !(s === 1 && (!D.k || D.b1))) html += '<div class="q-basm">' + (D.b || D.t[0][0]) + '</div>';
       }
-      /* Textes KFGQPC : le numéro du verset est déjà dans le texte (dessiné en rosette par la police) */
-      html += '<span class="q-v" id="v' + s + '_' + v + '">' + D.t[s - 1][v - 1] + (D.k ? '' : ' <span class="q-m">\u06DD' + arNum(v) + '</span>') + '</span> ';
+      /* Écriture othmanie : la police KFGQPC dessine elle-même le numéro en rosette.
+         Autres écritures : texte sans numéro + rosette ۝ classique. */
+      var tx = D.t[s - 1][v - 1], num;
+      if (uth) num = D.k ? '' : ' ' + arNum(v);
+      else { if (D.k) tx = tx.split('\u00a0')[0]; num = ' <span class="q-m">\u06DD' + arNum(v) + '</span>'; }
+      html += '<span class="q-v" id="v' + s + '_' + v + '">' + tx + num + '</span> ';
     });
     st.last = { s: s0, page: page }; st.lastBy[st.riw] = st.last; store('kmsadhan_quran', st);
     var RC = reciters(), rec = RC ? RC[recKey()] : null;
-    var ff = st.riw === 'warsh' ? '' : "font-family:'KFG_" + st.riw + "','Amiri Quran',serif;";
+    var ff = "font-family:'" + (uth ? 'KFG_' + st.riw : F[3]) + "','Amiri Quran',serif;";
     K.render('<div class="q-read' + (st.night ? ' night' : '') + (bar ? '' : ' nobar') + '">' +
       '<div class="q-bar"><button class="q-btn" data-k="back" aria-label="Sourates">' + K.icon('back') + '</button>' +
       '<div class="q-bt"><b>' + D.s[s0 - 1][1] + '</b><span>' + riw(st.riw)[1] + ' · Juz ' + juzOf(page) + ' · page ' + page + ' / ' + pages() + '</span></div>' +
@@ -158,10 +179,11 @@ var Quran = (function () {
       '<button class="q-btn" data-k="minus" aria-label="Texte plus petit">A−</button><button class="q-btn" data-k="plus" aria-label="Texte plus grand">A+</button>' +
       '<button class="q-btn" data-k="night" aria-label="Mode nuit">' + K.icon(st.night ? 'sun' : 'moon') + '</button>' +
       '<button class="q-btn q-rec q-riw" data-k="riwsel">✎ ' + riw(st.riw)[1] + '</button>' +
+      '<button class="q-btn q-rec q-riw" dir="rtl" data-k="font">الخط : ' + F[2] + '</button>' +
       (rec ? '<button class="q-btn q-rec" data-k="rec">' + rec[0] + '</button>' : '') + '</div>' +
-      '<div class="q-page" id="qpage"><div class="q-frame"><div class="q-txt ar" style="' + ff + 'font-size:' + size() + 'px">' + html + '</div>' +
+      '<div class="q-page" id="qpage"><div class="q-frame"><div class="q-txt ar" style="' + ff + 'font-size:' + Math.round(size() * F[4]) + 'px">' + html + '</div>' +
       '<div class="q-pn">' + arNum(page) + '</div></div></div>' +
-      (K.tv ? '<div class="q-hint">◀ page suivante · ▶ page précédente · ▲▼ défiler · OK : écouter / pause · Retour : sourates</div>' : '') +
+      (K.tv ? '<div class="q-hint">◀ page suivante · ▶ page précédente · ▲▼ défiler · OK : écouter / pause · Rouge : écriture · Vert : lecture · Retour : sourates</div>' : '') +
       '</div>' + (K.tv ? '' : ''), 'q-screen');
     if (playing) markPlaying();
     var pg = document.getElementById('qpage');
@@ -175,11 +197,19 @@ var Quran = (function () {
     if (k === 'right') { turn(-1); return true; }
     if (k === 'up' || k === 'down') { if (pg) pg.scrollTop += (k === 'down' ? 1 : -1) * (K.tv ? 220 : 120); return true; }
     if (k === 'ok') { toggle(); return true; }
+    if (k === 'red') { act('font'); return true; }
+    if (k === 'green') { act('riwsel'); return true; }
   }
   function act(k) {
     if (k === 'back') return K.view === 'qread' ? (stop(), index()) : K.home();
     if (k === 'play') return toggle();
     if (k === 'riwsel') { stop(); tab = 'riw'; return index('r:' + st.riw); }
+    if (k === 'font') {
+      var fi = 0; for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === font()[0]) fi = i;
+      st.font = FONTS[(fi + 1) % FONTS.length][0]; store('kmsadhan_quran', st);
+      K.toast('Écriture : ' + font()[1] + ' · ' + font()[2]); loadFonts();
+      return read();
+    }
     if (k === 'minus' || k === 'plus') { st.size = Math.max(16, Math.min(80, size() + (k === 'plus' ? 2 : -2))); store('kmsadhan_quran', st); return read(); }
     if (k === 'night') { st.night = !st.night; store('kmsadhan_quran', st); return read(); }
     if (k === 'rec') {

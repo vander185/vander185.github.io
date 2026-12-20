@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.4';
+  var VERSION = '1.9.5';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -355,7 +355,7 @@
       return;
     }
     if (modKey) {
-      var map = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok' };
+      var map = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 403: 'red', 404: 'green' };
       if (map[k]) { e.preventDefault(); modKey(map[k]); }
       return;
     }
