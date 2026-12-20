@@ -300,3 +300,5 @@ button { font: inherit; color: inherit; }
 .tvx .cl-ev .nm b { font-size: 27px; } .tvx .cl-ev .nm .ar { font-size: 24px; } .tvx .cl-ev .dt { font-size: 20px; }
 .tvx .cl-adj { font-size: 21px; } .tvx .cl-adj .q-btn { height: 56px; font-size: 21px; } .tvx .cl-note { font-size: 18px; }
 .tvx .cl-hint { margin-top: 0; text-align: center; }
+
+.q-btn.q-riw { background: #5EE0D0; color: #0B1424; border-color: #5EE0D0; font-weight: 700; }

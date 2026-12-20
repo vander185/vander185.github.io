@@ -157,6 +157,7 @@ var Quran = (function () {
       (rec ? '<button class="q-btn" data-k="play" aria-label="Écouter">' + K.icon(playing ? 'pause' : 'play') + '</button>' : '') +
       '<button class="q-btn" data-k="minus" aria-label="Texte plus petit">A−</button><button class="q-btn" data-k="plus" aria-label="Texte plus grand">A+</button>' +
       '<button class="q-btn" data-k="night" aria-label="Mode nuit">' + K.icon(st.night ? 'sun' : 'moon') + '</button>' +
+      '<button class="q-btn q-rec q-riw" data-k="riwsel">✎ ' + riw(st.riw)[1] + '</button>' +
       (rec ? '<button class="q-btn q-rec" data-k="rec">' + rec[0] + '</button>' : '') + '</div>' +
       '<div class="q-page" id="qpage"><div class="q-frame"><div class="q-txt ar" style="' + ff + 'font-size:' + size() + 'px">' + html + '</div>' +
       '<div class="q-pn">' + arNum(page) + '</div></div></div>' +
@@ -178,6 +179,7 @@ var Quran = (function () {
   function act(k) {
     if (k === 'back') return K.view === 'qread' ? (stop(), index()) : K.home();
     if (k === 'play') return toggle();
+    if (k === 'riwsel') { stop(); tab = 'riw'; return index('r:' + st.riw); }
     if (k === 'minus' || k === 'plus') { st.size = Math.max(16, Math.min(80, size() + (k === 'plus' ? 2 : -2))); store('kmsadhan_quran', st); return read(); }
     if (k === 'night') { st.night = !st.night; store('kmsadhan_quran', st); return read(); }
     if (k === 'rec') {
