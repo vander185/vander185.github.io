@@ -92,9 +92,11 @@ final class Widgets {
     /* Android 8 et plus : chaque texte se réduit tout seul pour tenir dans sa place (autoSize dans le layout).
        Avant Android 8 : tailles calculées ici, prudentes, pour ne jamais couper. */
     static RemoteViews small(Context ctx, long now, float w, float h) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_small);
-        float logo = Math.max(30f, Math.min(h - 12f, w * 0.36f));
-        if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
+        /* Widget carré ou plus haut que large : logo en haut et texte en dessous (tout est plus grand) */
+        boolean tall = h > w * 0.62f;
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), tall ? R.layout.widget_small_tall : R.layout.widget_small);
+        float logo = tall ? Math.min(w - 24f, (h - 20f) * 0.52f) : Math.max(30f, Math.min(h - 12f, w * 0.36f));
+        if (!tall && Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         String place = "Prochaine prière", next = "Ouvrez KMS Athan";
         try {
@@ -110,7 +112,7 @@ final class Widgets {
         v.setTextViewText(R.id.w_place, place);
         v.setTextViewText(R.id.w_next, next);
         if (Build.VERSION.SDK_INT < 26) {
-            float colW = Math.max(40f, w - 28f - logo), rows = Math.max(30f, h - 12f);
+            float colW = tall ? w - 24f : Math.max(40f, w - 28f - logo), rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
             sp(v, R.id.w_place, Math.min(rows * 0.2f, colW / (0.66f * Math.max(8, place.length()))));
             sp(v, R.id.w_next, Math.min(rows * 0.32f, colW / (0.66f * Math.max(8, next.length()))));
             float cd = Math.min(rows * 0.22f, colW / (0.66f * 13));

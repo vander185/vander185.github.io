@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petit widget carré ou haut : grand logo en haut, texte en dessous. Sinon voir widget_small.xml.
+     (ancien commentaire) Petit widget : grand logo KMS Athan à gauche ; à droite le nom de la mosquée, la prochaine prière et le temps restant.
+     Chaque ligne a sa part de hauteur et le texte se réduit tout seul pour tenir en entier (jamais coupé). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg" android:orientation="vertical" android:gravity="center_horizontal"
+    android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+    <ImageView android:id="@+id/w_logo" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.52"
+        android:src="@drawable/w_logo" android:scaleType="fitCenter" android:adjustViewBounds="false"
+        android:contentDescription="KMS Athan" />
+    <LinearLayout android:id="@+id/w_col" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.48"
+        android:layout_marginTop="6dp" android:orientation="vertical">
+        <TextView android:id="@+id/w_place" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.27"
+            android:text="Mosquée" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="11sp"
+            android:maxLines="1" android:gravity="bottom|center_horizontal" android:includeFontPadding="false"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" android:autoSizeStepGranularity="0.5sp" />
+        <TextView android:id="@+id/w_next" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.43"
+            android:text="Maghrib 16:38" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="18sp"
+            android:maxLines="1" android:gravity="center" android:includeFontPadding="false"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="80sp" android:autoSizeStepGranularity="0.5sp" />
+        <Chronometer android:id="@+id/w_cd" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.30"
+            android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="13sp"
+            android:maxLines="1" android:gravity="top|center_horizontal" android:includeFontPadding="false"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="50sp" android:autoSizeStepGranularity="0.5sp" />
+        <TextView android:id="@+id/w_cdtxt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.30"
+            android:text="dans 1 h 12" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="13sp"
+            android:maxLines="1" android:gravity="top|center_horizontal" android:includeFontPadding="false" android:visibility="gone"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="50sp" android:autoSizeStepGranularity="0.5sp" />
+    </LinearLayout>
+</LinearLayout>
