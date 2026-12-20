@@ -28,13 +28,14 @@ var Quran = (function () {
   ];
   /* Écritures (polices). « uth » = écriture othmanie du Mushaf de Médine (police KFGQPC propre à chaque lecture) */
   var FONTS = [
-    ['uth', 'Othmani', 'عثماني', '', 1],
+    ['magh', 'Maghribi (moushaf marocain)', 'مغربي', 'KFX_magh', 1.2],
+    ['uth', 'Médine (othmani)', 'مصحف المدينة', '', 1],
     ['amiri', 'Amiri', 'أميري', 'Amiri Quran', 1],
     ['scheh', 'Schéhérazade', 'شهرزاد', 'KFX_scheh', 1.05],
     ['naskh', 'Naskh', 'نسخ', 'KFX_naskh', 0.95],
     ['lateef', 'Lateef', 'لطيف', 'KFX_lateef', 1.3]
   ];
-  var FONT_FILES = { scheh: 'scheherazade', naskh: 'naskh', lateef: 'lateef' };
+  var FONT_FILES = { scheh: 'scheherazade', naskh: 'naskh', lateef: 'lateef', magh: 'aalmaghribi' };
   function font() { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === st.font) return FONTS[i]; return FONTS[0]; }
   function riw(k) { for (var i = 0; i < RIW.length; i++) if (RIW[i][0] === k) return RIW[i]; return RIW[0]; }
   function reciters() { return st.riw === 'warsh' ? RECITERS_W : st.riw === 'hafs' ? RECITERS_H : null; }
@@ -48,7 +49,8 @@ var Quran = (function () {
   var D = null, K = null, tab = 'sura', fIdx = 0, items = [];
   var st = load('kmsadhan_quran', null) || { page: 1, size: 0, night: false, reciter: 'dosary', last: null };
   if (!st.riw) st.riw = 'warsh';
-  if (!st.font) st.font = 'uth';
+  /* Écriture par défaut : maghribi (moushaf marocain) */
+  if (!st.font || st.fontV !== 2) { st.font = 'magh'; st.fontV = 2; }
   if (!st.lastBy) st.lastBy = { warsh: st.last || null };
   st.last = st.lastBy[st.riw] || null;
   var fontsDone = {};
@@ -166,7 +168,13 @@ var Quran = (function () {
          Autres écritures : texte sans numéro + rosette ۝ classique. */
       var tx = D.t[s - 1][v - 1], num;
       if (uth) num = D.k ? '' : ' ' + arNum(v);
-      else { if (D.k) tx = tx.split('\u00a0')[0]; num = ' <span class="q-m">\u06DD' + arNum(v) + '</span>'; }
+      else {
+        if (D.k) tx = tx.split('\u00a0')[0];
+        /* Police maghribi : le yâ final sans points (ے) s'écrit avec ى ; la rosette reste en Amiri */
+        /* + tanwîn « ouvert » dessiné par la police avec le signe de tanwîn habituel */
+        if (F[0] === 'magh') tx = tx.replace(/\u06D2/g, '\u0649').replace(/\u08F0/g, '\u064B').replace(/\u08F1/g, '\u064C').replace(/\u08F2/g, '\u064D');
+        num = ' <span class="q-m"' + (F[0] === 'magh' ? ' style="font-family:\'Amiri Quran\';font-size:.8em"' : '') + '>\u06DD' + arNum(v) + '</span>';
+      }
       html += '<span class="q-v" id="v' + s + '_' + v + '">' + tx + num + '</span> ';
     });
     st.last = { s: s0, page: page }; st.lastBy[st.riw] = st.last; store('kmsadhan_quran', st);

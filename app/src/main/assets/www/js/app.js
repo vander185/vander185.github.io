@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.5';
+  var VERSION = '1.9.6';
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
