@@ -1,0 +1,3 @@
+Textes du Coran (data/q-*.js) et polices (fonts/*.woff2, sauf amiri-quran) :
+Complexe du Roi Fahd pour l'impression du Noble Coran (KFGQPC), https://qurancomplex.gov.sa/en/techquran/dev/
+Fichiers repris sans modification du texte (via github.com/thetruetruth/quran-data-kfgqpc), mis au format de l'appli.
