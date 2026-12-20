@@ -128,9 +128,13 @@ final class Widgets {
         int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
         int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
         int[] ts = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+        /* Même taille pour toutes les cases : calculée sur le nom le plus long (Chourouk) et sur « 00:00 » */
+        float cellW = (w - 20f - 20f) / 6f - 6f, cellH = (h - 28f) * 0.56f - 8f;
+        float nSize = Math.max(6f, Math.min(cellH * 0.30f, cellW / (0.6f * 8.4f)));
+        float tSize = Math.max(7f, Math.min(cellH * 0.46f, cellW / 3.0f));
+        for (int i = 0; i < 6; i++) { sp(v, ns[i], nSize); sp(v, ts[i], tSize); }
         if (Build.VERSION.SDK_INT < 26) {
-            float cellW = (w - 20f - 20f) / 6f, cellH = (h - 28f) * 0.56f, half = (w - 36f - logo) / 2f;
-            for (int i = 0; i < 6; i++) { sp(v, ns[i], Math.min(cellH * 0.25f, cellW / 5.6f)); sp(v, ts[i], Math.min(cellH * 0.36f, cellW / 3.3f)); }
+            float half = (w - 36f - logo) / 2f;
             sp(v, R.id.w_place, Math.min(head * 0.36f, half / (0.66f * 16))); sp(v, R.id.w_date, Math.min(head * 0.28f, half / (0.6f * 16)));
             float nx = Math.min(head * 0.34f, half / (0.66f * 13)); sp(v, R.id.w_next, nx); sp(v, R.id.w_cd, nx); sp(v, R.id.w_cdtxt, nx);
         }
