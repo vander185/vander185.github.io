@@ -302,3 +302,6 @@ button { font: inherit; color: inherit; }
 .tvx .cl-hint { margin-top: 0; text-align: center; }
 
 .q-btn.q-riw { background: #5EE0D0; color: #0B1424; border-color: #5EE0D0; font-weight: 700; }
+
+/* Barre d'options du Coran : bouton choisi à la télécommande bien visible */
+.tvx .q-bar .q-btn.f { background: var(--acc) !important; color: var(--bg) !important; transform: scale(1.1); }

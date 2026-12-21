@@ -151,7 +151,7 @@ var Quran = (function () {
   }
 
   /* ---------- Lecture ---------- */
-  var page = 1, audio = null, playing = null, bar = true;
+  var page = 1, audio = null, playing = null, bar = true, barF = -1;
   function size() { return st.size || (K.tv ? 46 : 27); }
   function open(p) { page = Math.max(1, Math.min(pages(), p)); read(); }
   function read() {
@@ -191,15 +191,38 @@ var Quran = (function () {
       (rec ? '<button class="q-btn q-rec" data-k="rec">' + rec[0] + '</button>' : '') + '</div>' +
       '<div class="q-page" id="qpage"><div class="q-frame"><div class="q-txt ar" style="' + ff + 'font-size:' + Math.round(size() * F[4]) + 'px">' + html + '</div>' +
       '<div class="q-pn">' + arNum(page) + '</div></div></div>' +
-      (K.tv ? '<div class="q-hint">◀ page suivante · ▶ page précédente · ▲▼ défiler · OK : écouter / pause · Rouge : écriture · Vert : lecture · Retour : sourates</div>' : '') +
+      (K.tv ? '<div class="q-hint">◀ page suivante · ▶ page précédente · ▲▼ défiler · ▲ tout en haut : options (taille, écriture, nuit…) · OK : écouter / pause · Retour : sourates</div>' : '') +
       '</div>' + (K.tv ? '' : ''), 'q-screen');
     if (playing) markPlaying();
     var pg = document.getElementById('qpage');
     if (pg) pg.scrollTop = 0;
+    barFocus();
+  }
+  /* Télécommande : ▲ en haut de la page monte sur la barre d'options ; ◀ ▶ pour choisir, OK pour valider, ▼ pour revenir au texte */
+  function barBtns() { return K.root.querySelectorAll('.q-bar [data-k]'); }
+  function barFocus() {
+    if (!K.tv) return;
+    var b = barBtns();
+    if (barF >= b.length) barF = b.length - 1;
+    Array.prototype.forEach.call(b, function (e, i) { e.classList.toggle('f', i === barF); });
   }
   function turn(d) { if (page + d < 1 || page + d > pages()) return; page += d; read(); }
   function keyRead(k) {
     var pg = document.getElementById('qpage');
+    if (barF >= 0) {
+      var b = barBtns();
+      if (k === 'left') { barF = Math.max(0, barF - 1); barFocus(); return true; }
+      if (k === 'right') { barF = Math.min(b.length - 1, barF + 1); barFocus(); return true; }
+      if (k === 'down' || k === 'up') { if (k === 'down') { barF = -1; barFocus(); } return true; }
+      if (k === 'ok') {
+        var key = b[barF] && b[barF].getAttribute('data-k');
+        if (key === 'back' || key === 'riwsel') barF = -1;
+        if (key) act(key);
+        return true;
+      }
+      if (k === 'back') { barF = -1; barFocus(); return true; }
+    }
+    if (k === 'up' && (!pg || pg.scrollTop <= 0)) { barF = Math.min(2, barBtns().length - 1); barFocus(); return true; }
     if (k === 'back') { stop(); index(); return true; }
     if (k === 'left') { turn(1); return true; }
     if (k === 'right') { turn(-1); return true; }
