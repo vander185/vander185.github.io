@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://vander185.github.io/kms/adhan" version="1.8.0" viewmodes="maximized">
+    <tizen:application id="KMSAdhan01.KMSAdhan" package="KMSAdhan01" required_version="3.0"/>
+    <tizen:profile name="tv-samsung"/>
+    <name>KMS Athan</name>
+    <author href="https://vander185.github.io/kms">KMS Digitals</author>
+    <description>Horaires de prière selon votre position, avec une notification discrète à l'heure de chaque prière.</description>
+    <content src="index.html"/>
+    <icon src="icon.png" width="512" height="512"/>
+    <icon src="icon_16b9.png" width="1920" height="1080"/>
+    <access origin="*" subdomains="true"/>
+    <feature name="http://tizen.org/feature/screen.size.all"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/alarm"/>
+    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="false"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
