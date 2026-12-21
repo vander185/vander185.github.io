@@ -100,6 +100,55 @@
   }
 
   var MOSQUE = '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path fill="#5EE0D0" d="M32 6c1.2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2.8-5 4-8zM14 30c0-9.4 8-15.6 18-15.6S50 20.6 50 30v4H14v-4zM6 22h5v36H6zM53 22h5v36h-5zM8.5 14l2.5 6H6l2.5-6zM55.5 14l2.5 6h-5l2.5-6zM14 36h36v22H38V46a6 6 0 0 0-12 0v12H14z"/></svg>';
+  /* Petit carillon généré dans l'appli (sans fichier son) :
+     3 notes à l'heure de la prière, 1 note douce pour le rappel 10 minutes avant. */
+  var actx = null, K_MUTE = 'kms_priere_muet';
+  function wav(notes, vol, len) {
+    var sr = 22050, n = Math.floor(sr * (notes[notes.length - 1][1] + len)), d = new Int16Array(n);
+    for (var i = 0; i < n; i++) {
+      var tt = i / sr, v = 0;
+      for (var k = 0; k < notes.length; k++) {
+        var u = tt - notes[k][1];
+        if (u < 0 || u > len) continue;
+        var env = Math.min(1, u / 0.02) * Math.exp(-u * 3.2);
+        v += env * (Math.sin(2 * Math.PI * notes[k][0] * u) + 0.25 * Math.sin(4 * Math.PI * notes[k][0] * u));
+      }
+      d[i] = Math.max(-1, Math.min(1, v * vol)) * 32767;
+    }
+    var b = new DataView(new ArrayBuffer(44 + n * 2)), p = 0;
+    function str(s) { for (var j = 0; j < s.length; j++) b.setUint8(p++, s.charCodeAt(j)); }
+    function u32(x) { b.setUint32(p, x, true); p += 4; } function u16(x) { b.setUint16(p, x, true); p += 2; }
+    str('RIFF'); u32(36 + n * 2); str('WAVEfmt '); u32(16); u16(1); u16(1); u32(sr); u32(sr * 2); u16(2); u16(16); str('data'); u32(n * 2);
+    for (var q = 0; q < n; q++) { b.setInt16(p, d[q], true); p += 2; }
+    var bin = '', by = new Uint8Array(b.buffer);
+    for (var z = 0; z < by.length; z += 8192) bin += String.fromCharCode.apply(null, by.subarray(z, z + 8192));
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+  function chime(remind) {
+    if (ls(K_MUTE) === '1') return;
+    var notes = remind ? [[784, 0]] : [[659, 0], [784, 0.38], [988, 0.76]], vol = remind ? 0.2 : 0.3, len = 1.6;
+    var viaAudio = function () { try { var a = new Audio(wav(notes, vol, len)); a.volume = 1; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} };
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { viaAudio(); return; }
+      actx = actx || new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      var t0 = actx.currentTime + 0.05;
+      notes.forEach(function (nt) {
+        [1, 2].forEach(function (h) {
+          var o = actx.createOscillator(), g = actx.createGain(), st = t0 + nt[1];
+          o.type = 'sine'; o.frequency.value = nt[0] * h;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(vol / (h === 1 ? 1 : 4), st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+          o.connect(g); g.connect(actx.destination);
+          o.start(st); o.stop(st + len + 0.05);
+        });
+      });
+      /* si la télé bloque ce mode de son, on rejoue avec un lecteur audio classique */
+      setTimeout(function () { if (actx.state !== 'running') viaAudio(); }, 400);
+    } catch (e) { viaAudio(); }
+  }
   var el = null, hideT = null;
   function show(idx, at, remind) {
     if (!document.body) return;
@@ -123,6 +172,8 @@
     clearTimeout(hideT);
     setTimeout(function () { el.style.transform = 'translateY(0)'; el.style.opacity = '1'; }, 30);
     hideT = setTimeout(function () { el.style.transform = 'translateY(-160%)'; el.style.opacity = '0'; }, remind ? 10000 : 20000);
+
+    chime(remind);
   }
 
   function check() {
@@ -148,7 +199,7 @@
   }
 
   window.KMSPriere = { show: function (idx, remind) { show(idx == null ? 2 : idx, Date.now() + (remind ? 600000 : 0), !!remind); }, check: check,
-    off: function (v) { ls(K_OFF, v ? '1' : null); }, times: function () { return loc ? dayTimes(0).map(hm) : null; } };
+    off: function (v) { ls(K_OFF, v ? '1' : null); }, muet: function (v) { ls(K_MUTE, v ? '1' : null); }, times: function () { return loc ? dayTimes(0).map(hm) : null; } };
   if (!TIZEN_ONLY || (typeof window.tizen !== 'undefined' && window.tizen.application)) {
     locate();
     setInterval(locate, 6 * 3600000);
