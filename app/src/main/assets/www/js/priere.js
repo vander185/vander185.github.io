@@ -70,18 +70,25 @@
   try { loc = JSON.parse(ls(K_LOC) || 'null'); } catch (e) { loc = null; }
 
   function locate() {
-    if (loc && Date.now() - (loc.t || 0) < 3 * 86400000) return;
-    var urls = ['https://ipwho.is/?fields=success,latitude,longitude,city,country_code', 'https://ipapi.co/json/'];
+    if (loc && !loc.def && Date.now() - (loc.t || 0) < 3 * 86400000) return;
+    var urls = ['https://ipwho.is/?fields=success,latitude,longitude,city,country_code', 'https://ipapi.co/json/', 'https://get.geojs.io/v1/ip/geo.json'];
     (function next(i) {
-      if (i >= urls.length) return;
+      if (i >= urls.length) {
+        /* aucune source n'a répondu : Bruxelles par défaut (on réessaiera plus tard) */
+        if (!loc) { loc = { lat: 50.8503, lon: 4.3517, city: 'Bruxelles', cc: 'BE', t: 0, def: 1 }; }
+        report('localisation par défaut');
+        return;
+      }
       var x = new XMLHttpRequest();
       try { x.open('GET', urls[i], true); x.timeout = 10000; } catch (e) { return; }
       x.onload = function () {
         try {
           var j = JSON.parse(x.responseText);
-          if (j && j.success !== false && isFinite(j.latitude) && isFinite(j.longitude)) {
-            loc = { lat: +j.latitude, lon: +j.longitude, city: j.city || '', cc: j.country_code || '', t: Date.now() };
+          if (j && j.success !== false && j.latitude != null && isFinite(+j.latitude) && isFinite(+j.longitude)) {
+            loc = { lat: +j.latitude, lon: +j.longitude, city: j.city || '', cc: j.country_code || j.country_code3 || '', t: Date.now() };
+            if (loc.cc && loc.cc.length === 3 && loc.cc === 'BEL') loc.cc = 'BE';
             ls(K_LOC, JSON.stringify(loc));
+            report('localisation ' + urls[i].split('/')[2]);
             return;
           }
         } catch (e) {}
@@ -189,8 +196,8 @@
     });
     for (var i = 0; i < list.length; i++) {
       var e = list[i], key = (e.remind ? 'r' : 'n') + e.at;
-      /* fenêtre de 2 minutes : si la télé était en veille, on n'affiche pas une vieille alerte */
-      if (now >= e.ev && now - e.ev < 120000 && seen.indexOf(key) < 0) {
+      /* fenêtre de 5 minutes : si la télé était en veille plus longtemps, on n'affiche pas une vieille alerte */
+      if (now >= e.ev && now - e.ev < 300000 && seen.indexOf(key) < 0) {
         ls(K_SEEN, (key + ',' + seen).slice(0, 400));
         show(e.idx, e.at, e.remind);
         return;
@@ -198,6 +205,18 @@
     }
   }
 
+  var reported = false;
+  function report(src) {
+    if (reported) return; reported = true;
+    try {
+      var r = { t: new Date().toISOString(), src: src, loc: loc, off: ls(K_OFF), mute: ls(K_MUTE), times: loc ? dayTimes(0).map(hm) : null, tz: new Date().getTimezoneOffset() };
+      var x = new XMLHttpRequest();
+      x.open('POST', 'https://vmhznuivhwwfphmypsic.supabase.co/functions/v1/kms-sauvegarde', true);
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.send(JSON.stringify({ id: '9d0b90387b7552b5b8b7dd48349aad367ca9ea4d47a5a63c46f442baf88f7e17', kind: 'kmsp-priere',
+        data: btoa(unescape(encodeURIComponent(JSON.stringify(r)))) }));
+    } catch (e) {}
+  }
   window.KMSPriere = { show: function (idx, remind) { show(idx == null ? 2 : idx, Date.now() + (remind ? 600000 : 0), !!remind); }, check: check,
     off: function (v) { ls(K_OFF, v ? '1' : null); }, muet: function (v) { ls(K_MUTE, v ? '1' : null); }, times: function () { return loc ? dayTimes(0).map(hm) : null; } };
   if (!TIZEN_ONLY || (typeof window.tizen !== 'undefined' && window.tizen.application)) {
@@ -205,5 +224,7 @@
     setInterval(locate, 6 * 3600000);
     setTimeout(check, 3000);
     setInterval(check, 15000);
+    setTimeout(function () { report(loc && !loc.def ? 'localisation en mémoire' : 'sans localisation'); }, 25000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(check, 500); });
   }
 })();
