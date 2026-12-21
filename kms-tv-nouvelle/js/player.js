@@ -39,7 +39,10 @@ var Player = (function () {
     var d = video.duration && isFinite(video.duration) ? video.duration : (cur && cur.dur) || 0;
     document.getElementById('pcur').textContent = fmt(video.currentTime);
     document.getElementById('pdur').textContent = cur && cur.live ? 'DIRECT' : fmt(d);
-    document.getElementById('pfill').style.width = d ? Math.min(100, video.currentTime / d * 100) + '%' : '0';
+    var pc = d ? Math.min(100, video.currentTime / d * 100) : 0;
+    document.getElementById('pfill').style.width = pc + '%';
+    document.getElementById('pdot').style.left = pc + '%';
+    document.getElementById('pico').innerHTML = video.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
   }
   function stopAll() {
     clearInterval(tickT);
@@ -79,7 +82,9 @@ var Player = (function () {
         if (p && p.then) p.then(function () { if (!done) { done = true; ok(t[0]); } }, function (e) { if (!done) { done = true; bad(e && e.name); } });
       }
     })(0);
-    function ok(mode) { spin.classList.remove('on'); video.onerror = null; report('lecture OK', mode + ' via ' + s.client); tickT = setInterval(tick, 500); showBar(); }
+    function ok(mode) {
+      try { var T = JSON.parse(localStorage.getItem('kmstv_t') || '{}'); if (!cur.live && T[cur.id] > 20) { video.currentTime = T[cur.id]; App.toast('Reprise là où tu t\u2019étais arrêté'); } } catch (e) {}
+      spin.classList.remove('on'); video.onerror = null; report('lecture OK', mode + ' via ' + s.client); tickT = setInterval(tick, 500); showBar(); }
   }
   function fail(msg) { spin.classList.remove('on'); App.toast(msg); close(); }
 
@@ -87,6 +92,7 @@ var Player = (function () {
     onClose = closed;
     cur = { id: item.id, dur: 0, live: !!item.live, mode: null };
     document.getElementById('ptitle').textContent = item.title || '';
+    document.getElementById('pchan').textContent = item.channel || '';
     box.classList.remove('hidden'); spin.classList.add('on'); showBar(); tick();
     YT.streams(item.id, function (s, why) {
       if (!cur || cur.id !== item.id) return;
@@ -95,8 +101,18 @@ var Player = (function () {
       start(s, report);
     });
   }
+  function savePos() {
+    try {
+      if (!cur || cur.live) return;
+      var d = video.duration && isFinite(video.duration) ? video.duration : cur.dur, t = video.currentTime || 0;
+      var P = JSON.parse(localStorage.getItem('kmstv_pos') || '{}'), T = JSON.parse(localStorage.getItem('kmstv_t') || '{}');
+      if (d && t > 20 && t < d - 30) { P[cur.id] = Math.round(t / d * 100); T[cur.id] = Math.floor(t); } else { delete P[cur.id]; delete T[cur.id]; }
+      var ks = Object.keys(T); if (ks.length > 80) ks.slice(0, ks.length - 80).forEach(function (k) { delete T[k]; delete P[k]; });
+      localStorage.setItem('kmstv_pos', JSON.stringify(P)); localStorage.setItem('kmstv_t', JSON.stringify(T));
+    } catch (e) {}
+  }
   function close() {
-    stopAll(); cur = null; box.classList.add('hidden'); spin.classList.remove('on');
+    savePos(); stopAll(); cur = null; box.classList.add('hidden'); spin.classList.remove('on');
     if (onClose) { var f = onClose; onClose = null; f(); }
   }
   function seek(d) { if (!cur || cur.live) return; var t = Math.max(0, (video.currentTime || 0) + d); video.currentTime = t; tick(); showBar(); }
@@ -108,7 +124,7 @@ var Player = (function () {
   function key(k) {
     if (box.classList.contains('hidden')) return false;
     if (k === 'back') { close(); return true; }
-    if (k === 'ok' || k === 'playpause') { if (video.paused) video.play(); else video.pause(); showBar(); return true; }
+    if (k === 'ok' || k === 'playpause') { if (video.paused) video.play(); else video.pause(); tick(); showBar(); return true; }
     if (k === 'play') { video.play(); showBar(); return true; }
     if (k === 'pause') { video.pause(); showBar(); return true; }
     if (k === 'left' || k === 'rew') { seek(-10); return true; }

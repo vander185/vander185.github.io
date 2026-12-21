@@ -50,7 +50,7 @@ var YT = (function () {
       var len = txt(v.lengthText);
       var live = !len && JSON.stringify(v.badges || v.thumbnailOverlays || '').indexOf('LIVE') >= 0;
       out.push({ id: v.videoId, title: txt(v.title), channel: txt(v.ownerText || v.longBylineText || v.shortBylineText),
-        len: len || (live ? 'DIRECT' : ''), views: txt(v.viewCountText || v.shortViewCountText),
+        len: len || (live ? 'EN DIRECT' : ''), views: txt(v.shortViewCountText || v.viewCountText), ago: txt(v.publishedTimeText),
         thumb: 'https://i.ytimg.com/vi/' + v.videoId + '/mqdefault.jpg', live: live });
       return;
     }

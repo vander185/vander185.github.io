@@ -12,8 +12,12 @@
   <video id="video"></video>
   <div id="pbar" class="pbar">
     <div class="ptitle" id="ptitle"></div>
-    <div class="pline"><span id="pcur">0:00</span><div class="ptrack"><i id="pfill"></i></div><span id="pdur">0:00</span></div>
-    <div class="phint">OK : pause / lecture · ◀ ▶ : -10 s / +10 s · ▲ ▼ : -1 min / +1 min · Retour : quitter</div>
+    <div class="pchan" id="pchan"></div>
+    <div class="ptrack"><i id="pfill"></i><b id="pdot"></b></div>
+    <div class="pline">
+      <div class="pctl"><svg id="pico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span><span id="pcur">0:00</span> / <span id="pdur">0:00</span></span></div>
+      <div class="phint">OK : pause · ◀ ▶ : 10 s · ▲ ▼ : 1 min · Retour : quitter</div>
+    </div>
   </div>
   <div id="pspin" class="spin"></div>
 </div>
