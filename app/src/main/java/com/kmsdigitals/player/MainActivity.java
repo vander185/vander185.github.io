@@ -277,6 +277,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }
 
         /* Mise à jour de l'appli Android (voir js/boot.js) */
+        /** Identifiant stable de l'appareil (pour la sauvegarde en ligne des playlists). */
+        @JavascriptInterface public String deviceId() {
+            try { return android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); }
+            catch (Exception e) { return ""; }
+        }
         @JavascriptInterface public int versionCode() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
         }
