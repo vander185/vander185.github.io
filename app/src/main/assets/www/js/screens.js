@@ -1335,7 +1335,7 @@ Screens.settings = function () {
       row('reload', 'Recharger les listes', '', 'refresh') +
       row('hist', 'Effacer l\'historique et la progression', '', 'del') +
       row('pls', 'Gérer les playlists', App.playlist ? App.playlist.name : '', 'list') +
-      row('about', 'À propos', 'Version ' + CONFIG.version, 'tv') + '</div>';
+      row('about', 'À propos', 'Version ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version), 'tv') + '</div>';
     s.fEl = null; s.focusAct(act || 'custom');
   }
   function setPin(done) {
@@ -1370,7 +1370,7 @@ Screens.settings = function () {
       { label: 'Effacer', danger: true, fn: function () { Store.clearHistory(App.pid); App.toast('Historique effacé'); } }, { label: 'Annuler' }] });
     else if (a === 'pls') App.go('playlists');
     else if (a === 'update') checkUpdate();
-    else if (a === 'about') App.alert(CONFIG.name + ' ' + CONFIG.product + ' ' + CONFIG.version,
+    else if (a === 'about') App.alert(CONFIG.name + ' ' + CONFIG.product + ' ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version),
       'Lecteur IPTV pour Samsung Smart TV et Android. Compatible Xtream Codes et M3U.\n\nCette application est uniquement un lecteur : elle ne fournit aucune chaîne ni aucun contenu. Utilisez-la avec un abonnement légal.');
     return true;
   };
