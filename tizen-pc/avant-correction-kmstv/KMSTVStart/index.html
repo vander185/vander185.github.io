@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KMS TV</title>
+<style>
+  body { margin: 0; height: 100vh; background: #131A2D; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Roboto, Arial, sans-serif; }
+  img { width: 260px; height: 260px; border-radius: 50%; margin-bottom: 28px; }
+  h1 { font-size: 80px; margin: 0; }
+  #st { font-size: 32px; color: #9fb3c8; margin-top: 30px; }
+  .bar { position: relative; width: 300px; height: 4px; margin-top: 30px; background: rgba(94,224,208,.25); border-radius: 2px; overflow: hidden; }
+  .bar i { position: absolute; top: 0; left: 0; height: 100%; width: 40%; background: #5EE0D0; animation: b 1.4s ease-in-out infinite; }
+  @keyframes b { 0% { left: -40%; } 100% { left: 100%; } }
+</style>
+</head>
+<body>
+<img src="logo.png" alt="">
+<h1>KMS TV</h1>
+<div class="bar"><i></i></div>
+<div id="st">Démarrage…</div>
+<script>
+/* Lanceur KMS TV : démarre le service proxy (sur Tizen 9/10 la TV ne le lance pas toute seule),
+   attend qu'il réponde, puis ouvre le moteur KMS TV (lecteur YouTube de Samsung + proxy). */
+"use strict";
+var PKG = tizen.application.getCurrentApplication().appInfo.packageId;
+var SERVICE = PKG + ".ProxyService";
+var ENGINE = "KmsTv185SS.TizenTubeStandalone";
+var st = document.getElementById("st");
+function say(t) { st.textContent = t; }
+function answers(url) {
+  return new Promise(function (res) {
+    var done = false, t = setTimeout(function () { if (!done) { done = true; res(false); } }, 1200);
+    fetch(url, { cache: "no-store" }).then(function (r) { if (!done) { done = true; clearTimeout(t); res(r.ok); } },
+      function () { if (!done) { done = true; clearTimeout(t); res(false); } });
+  });
+}
+/* Le service répond sur 127.0.0.1:8100 (même paquet que ce lanceur) */
+function serviceUp() { return answers("http://127.0.0.1:8100/tizentube/getState"); }
+function openEngine() {
+  say("Ouverture de YouTube…");
+  tizen.application.launch(ENGINE, function () {
+    setTimeout(function () { tizen.application.getCurrentApplication().exit(); }, 800);
+  }, function (e) { say("Impossible d'ouvrir le moteur KMS TV : " + e.message + " — OK pour réessayer"); });
+}
+/* Après démarrage du service : le proxy (port 8101) s'ouvre ~4 s plus tard (création des certificats) */
+function wait(t0, upAt) {
+  serviceUp().then(function (up) {
+    var now = Date.now();
+    if (up && !upAt) { upAt = now; say("Préparation…"); }
+    if (upAt && now - upAt > 4500) return openEngine();
+    if (!upAt && now - t0 > 9000) return openEngine();   /* pas de réponse visible : on tente quand même */
+    setTimeout(function () { wait(t0, upAt); }, 400);
+  });
+}
+function start() {
+  say("Démarrage…");
+  serviceUp().then(function (up) {
+    if (up) return openEngine();   /* déjà prêt */
+    try {
+      tizen.application.launchAppControl(new tizen.ApplicationControl("http://tizen.org/appcontrol/operation/service"), SERVICE,
+        function () { wait(Date.now(), 0); },
+        function (e) { say("Démarrage du service… (" + e.message + ")"); wait(Date.now(), 0); });
+    } catch (e) { say("Démarrage du service…"); wait(Date.now(), 0); }
+  });
+}
+document.addEventListener("keydown", function (e) {
+  if (e.keyCode === 13) start();
+  if (e.keyCode === 10009) tizen.application.getCurrentApplication().exit();
+});
+start();
+</script>
+</body>
+</html>
