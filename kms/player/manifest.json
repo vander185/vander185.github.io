@@ -3,8 +3,8 @@
  "file": "kmsp-1.0.6.json",
  "shell": "1.0.4",
  "apk": {
-  "code": 7,
-  "version": "1.0.6",
+  "code": 8,
+  "version": "1.0.7",
   "url": "https://vander185.github.io/kms.apk"
  }
 }
