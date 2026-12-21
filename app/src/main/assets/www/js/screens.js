@@ -1270,6 +1270,51 @@ Screens.player = function (p) {
   return s;
 };
 
+/* ===================== Bouton « Mettre à jour » : vérifie tout de suite et applique ===================== */
+var updBusy = false;
+function updCmp(x, y) {
+  x = String(x || '0').split('.'); y = String(y || '0').split('.');
+  for (var i = 0; i < Math.max(x.length, y.length); i++) { var p = parseInt(x[i] || 0, 10) || 0, q = parseInt(y[i] || 0, 10) || 0; if (p !== q) return p > q ? 1 : -1; }
+  return 0;
+}
+function updGet(url, done) {
+  var x = new XMLHttpRequest();
+  try {
+    x.open('GET', url + '?t=' + Date.now(), true); x.timeout = 25000;
+    x.onload = function () { var j = null; if (x.status === 200) { try { j = JSON.parse(x.responseText); } catch (e) {} } done(j); };
+    x.onerror = x.ontimeout = function () { done(null); };
+    x.send();
+  } catch (e) { done(null); }
+}
+function checkUpdate() {
+  if (updBusy) return;
+  var B = window.KMSBoot || {}, base = B.base || 'https://vander185.github.io/kms/player/';
+  updBusy = true; App.toast('Recherche d\u2019une mise à jour…');
+  updGet(base + 'manifest.json', function (m) {
+    if (!m) { updBusy = false; App.toast('Pas de connexion au serveur de mise à jour'); return; }
+    /* 1. Nouvelle version de l'appli Android (APK) */
+    var N = window.KMSNative, cur = 0;
+    try { cur = N && N.versionCode ? Number(N.versionCode()) || 0 : 0; } catch (e) {}
+    if (m.apk && m.apk.url && cur && m.apk.code > cur && N.installApk && B.installApk) { updBusy = false; B.installApk(m.apk.url); return; }
+    /* 2. Nouveau code en ligne : téléchargé et appliqué tout de suite */
+    var running = B.running || CONFIG.version;
+    if (m.version && m.file && updCmp(m.version, running) > 0 && updCmp(B.shell || CONFIG.version, m.shell || '0') >= 0) {
+      App.toast('Téléchargement de la version ' + m.version + '…');
+      updGet(base + m.file, function (b) {
+        updBusy = false;
+        if (!b || b.v !== m.version || !b.js || b.js.length < 5000 || !b.css) { App.toast('Mise à jour impossible, réessaie plus tard'); return; }
+        b.shell = m.shell || B.shell;
+        try { localStorage.removeItem('kmsp_code_bad'); localStorage.setItem('kmsp_code', JSON.stringify(b)); } catch (e) { App.toast('Mémoire pleine : mise à jour impossible'); return; }
+        App.toast('Version ' + m.version + ' installée, redémarrage…');
+        setTimeout(function () { location.reload(); }, 900);
+      });
+      return;
+    }
+    updBusy = false;
+    App.toast('KMS Player est à jour (version ' + running + ')');
+  });
+}
+
 /* ===================== Paramètres ===================== */
 Screens.settings = function () {
   var s = withSpatial({});
@@ -1280,6 +1325,7 @@ Screens.settings = function () {
   function render() {
     var st = Store.settings(), act = s.fEl ? s.fEl.getAttribute('data-act') : null;
     s.el.innerHTML = header('Paramètres') + '<div class="set-list scroll">' +
+      row('update', '⟳ Mettre à jour l\'appli', 'Version ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version), 'refresh') +
       row('custom', 'Personnaliser l\'accueil', 'Couleurs, photos, tuiles…', 'image') +
       row('fmt', 'Format des chaînes en direct', st.liveFormat === 'ts' ? 'MPEG-TS (recommandé TV)' : 'HLS (m3u8)', 'live') +
       row('adult', 'Catégories adultes', st.adult === 'hide' ? 'Masquées' : st.adult === 'pin' ? 'Protégées par code' : 'Affichées', 'lock') +
@@ -1323,6 +1369,7 @@ Screens.settings = function () {
     else if (a === 'hist') App.dialog({ title: 'Effacer l\'historique ?', msg: 'La progression des films et séries sera remise à zéro.', buttons: [
       { label: 'Effacer', danger: true, fn: function () { Store.clearHistory(App.pid); App.toast('Historique effacé'); } }, { label: 'Annuler' }] });
     else if (a === 'pls') App.go('playlists');
+    else if (a === 'update') checkUpdate();
     else if (a === 'about') App.alert(CONFIG.name + ' ' + CONFIG.product + ' ' + CONFIG.version,
       'Lecteur IPTV pour Samsung Smart TV et Android. Compatible Xtream Codes et M3U.\n\nCette application est uniquement un lecteur : elle ne fournit aucune chaîne ni aucun contenu. Utilisez-la avec un abonnement légal.');
     return true;
