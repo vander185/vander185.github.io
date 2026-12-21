@@ -50,6 +50,7 @@
   if (!S) S = { mosque: { mode: 'auto' }, mw: null, method: null, asr: 1, alerts: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true }, remind: true, duration: 15 };
   function saveAll() { store('kmsadhan_settings', S); store('kmsadhan_loc', L); reschedule(); }
 
+  if (!S.mosque) S.mosque = { mode: 'auto' };
   var SOUNDS = { carillon: 'Carillon', doux: 'Doux', off: 'Aucun (silencieux)' };
   if (!S.sound) S.sound = 'carillon';
   var MC = load('kmsadhan_mcal', null);   /* calendrier annuel de la mosquée (Mawaqit) */
@@ -188,7 +189,7 @@
       ['locate', 'Actualiser ma position', L ? esc(L.city || 'Position trouvée') : '—'],
       ['city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique'],
       ['sec', 'Ma mosquée (horaires officiels Mawaqit)'],
-      ['mosque', S.mw && S.mw.token ? 'Mosquée' : 'Connecter Mawaqit (gratuit)', esc(mosqueLabel())],
+      ['mosque', 'Mosquée', esc(mosqueLabel())],
       ['sec', 'Calcul des horaires'],
       ['method', 'Méthode', Prayer.METHODS[m].label],
       ['asr', 'Heure de Asr', S.asr === 2 ? 'Hanafite' : 'Standard (majorité)'],
@@ -248,7 +249,7 @@
   function act(a) {
     if (view === 'mosques') return mosqueAct(a);
     if (a === 'place') { mosqFrom = 'main'; return openMosques(); }
-    if (a === 'mosque') { mosqFrom = 'settings'; if (!S.mw || !S.mw.token) return renderLogin(); return openMosques(); }
+    if (a === 'mosque') { mosqFrom = 'settings'; return openMosques(); }
     if (view === 'cities') {
       var back = function () { if (citiesFrom === 'mosques') renderMosques('p:city'); else renderSettings('city'); };
       if (a === 'auto') { L = L && L.src === 'manual' ? null : L; locate(true); back(); return; }
@@ -449,9 +450,34 @@
 
   /* ---------- Ma mosquée : API officielle Mawaqit (compte gratuit de l'utilisateur) ---------- */
   var MW = 'https://mawaqit.net/api';
-  var nearby = [], busy = false;
-  function mwActive() { return !!(S.mw && S.mw.token && S.mosque && S.mosque.mode !== 'off'); }
+  /* Relais KMS : garde la clé Mawaqit en ligne, pour qu'aucun appareil n'ait à se connecter */
+  var RELAY = 'https://vmhznuivhwwfphmypsic.supabase.co/functions/v1/kms-mawaqit';
+  var nearby = [], busy = false, relayNo = false;
+  function hasTok() { return !!(S.mw && S.mw.token); }
+  function mwActive() { return !!(S.mosque && S.mosque.mode !== 'off'); }
+  function xhr(method, url, body, done) {
+    try {
+      var x = new XMLHttpRequest(); x.open(method, url, true); x.timeout = 25000;
+      if (body) x.setRequestHeader('Content-Type', 'application/json');
+      x.onload = function () { done(x.status, x.responseText); };
+      x.onerror = x.ontimeout = function () { done(0, null); };
+      x.send(body || null);
+    } catch (e) { done(0, null); }
+  }
+  /* Un appareil déjà connecté partage sa clé avec le relais (une seule fois) */
+  function shareTok() {
+    if (!hasTok() || S.mw.shared === S.mw.token) return;
+    xhr('POST', RELAY, JSON.stringify({ token: S.mw.token }), function (st) { if (st === 200) { S.mw.shared = S.mw.token; relayNo = false; store('kmsadhan_settings', S); } });
+  }
   function mwReq(method, path, extra, done) {
+    if (!hasTok() && !(extra && extra.Authorization)) {
+      xhr('GET', RELAY + '?p=' + encodeURIComponent(path), null, function (st, body) {
+        var j = null; try { j = JSON.parse(body); } catch (e) {}
+        if (st === 503 && j && j.error === 'no_token') relayNo = true; else if (st === 200) relayNo = false;
+        done(st, j);
+      });
+      return;
+    }
     var h = { Accept: 'application/json' };
     if (S.mw && S.mw.token) h['Api-Access-Token'] = S.mw.token;
     for (var k in (extra || {})) h[k] = extra[k];
@@ -460,13 +486,14 @@
   function b64(s) { try { return btoa(unescape(encodeURIComponent(s))); } catch (e) { return btoa(s); } }
   function mwError(st) {
     if (st === 0) return Platform.kind === 'android' && !Platform.hasHttp ? 'Installe la nouvelle version de l’appli pour Mawaqit' : 'Mawaqit injoignable (connexion internet ?)';
+    if (st === 503 && !hasTok()) return 'Mawaqit à activer une seule fois : Réglages → Mosquée → Connecter';
     if (st === 401) return 'Compte Mawaqit refusé : reconnecte-toi';
     if (st === 403 || st === 429) return 'Limite d’appels Mawaqit atteinte, réessaie plus tard';
     return 'Erreur Mawaqit (' + st + ')';
   }
   function mwLogin(email, pass, done) {
     mwReq('POST', '/2.0/me', { Authorization: 'Basic ' + b64(email + ':' + pass) }, function (st, j) {
-      if (st === 200 && j && j.apiAccessToken) { S.mw = { token: j.apiAccessToken, email: email }; S.mosque = S.mosque && S.mosque.mode === 'manual' ? S.mosque : { mode: 'auto' }; saveAll(); done(true); }
+      if (st === 200 && j && j.apiAccessToken) { S.mw = { token: j.apiAccessToken, email: email }; S.mosque = S.mosque && S.mosque.mode === 'manual' ? S.mosque : { mode: 'auto' }; saveAll(); shareTok(); done(true); }
       else done(false, st === 401 || st === 403 ? 'E-mail ou mot de passe incorrect' : mwError(st));
     });
   }
@@ -511,7 +538,7 @@
   function distM(a1, o1, a2, o2) { var r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2), y = Math.sin((o2 - o1) * r / 2), h = x * x + Math.cos(a1 * r) * Math.cos(a2 * r) * y * y; return 12742000 * Math.asin(Math.sqrt(h)); }
   function distTxt(d) { return d == null ? '' : d < 1000 ? d + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'; }
   function mosqueLabel() {
-    if (!S.mw || !S.mw.token) return 'Non connecté';
+    if (relayNo && !hasTok()) return 'À activer';
     var m = S.mosque;
     if (!m || m.mode === 'off') return 'Aucune (calcul)';
     if (!m.name || !mosqueTimes(new Date())) return 'Recherche…';
@@ -567,9 +594,9 @@
       ['p:locate', '📍 ' + esc(L && L.city || 'Position inconnue') + '<small class="sub">' + (L && L.acc ? 'Précision ± ' + distTxt(L.acc) + ' · ' : '') + 'Appuie pour actualiser</small>', L && L.src === 'manual' ? 'Choisie' : ago == null ? '' : ago < 1 ? 'À l’instant' : 'Il y a ' + (ago < 60 ? ago + ' min' : Math.round(ago / 60) + ' h')],
       ['p:city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique']];
     if (L && L.approx && L.src !== 'manual' && Platform.canPrecise()) items.splice(2, 0, ['p:precise', '⚠️ Position approximative' + '<small class="sub">Les distances peuvent être fausses de 1 à 3 km. Appuie pour activer la position précise.</small>', 'Activer']);
-    if (!S.mw || !S.mw.token) {
+    if (!hasTok() && relayNo) {
       items.push(['sec', 'Ma mosquée (horaires officiels Mawaqit)']);
-      items.push(['m:login', 'Connecter mon compte Mawaqit (gratuit)', '']);
+      items.push(['m:login', 'Connecter Mawaqit une seule fois<small class="sub">Ensuite, tous tes appareils KMS Athan ont les horaires, sans compte</small>', '']);
       items.push(['sec', '']);
       items.push(['m:back', mosqFrom === 'main' ? 'Retour aux horaires' : 'Retour', '']);
       renderList('Position et mosquée', items, focus || 'm:login');
@@ -586,14 +613,16 @@
     items.push(['sec', 'Mosquées autour de moi' + (L && L.city ? ' (' + esc(L.city) + ')' : '')]);
     nearby.forEach(function (m, i) { items.push(['m:' + i, mName(m), distTxt(m.proximity) + (man && S.mosque.uuid === m.uuid ? ' ✓' : '')]); });
     items.push(['m:reload', nearby.length ? 'Actualiser la liste' : 'Chercher les mosquées autour de moi', '']);
-    items.push(['sec', 'Compte Mawaqit']);
-    items.push(['m:logout', 'Se déconnecter', esc(S.mw && S.mw.email || '')]);
+    if (hasTok()) {
+      items.push(['sec', 'Compte Mawaqit']);
+      items.push(['m:logout', 'Se déconnecter de cet appareil', esc(S.mw && S.mw.email || '')]);
+    }
     items.push(['sec', '']);
     items.push(['m:back', mosqFrom === 'main' ? 'Retour aux horaires' : 'Retour', '']);
     renderList('Position et mosquée', items, focus || (auto ? 'm:auto' : 'm:reload'));
   }
   function openMosques(focus) {
-    if (!S.mw || !S.mw.token || nearby.length || !L) return renderMosques(focus);
+    if (nearby.length || !L) return renderMosques(focus);
     renderMosques(focus);
     searchNearby(function (ok, msg) { if (!ok) toast(msg); if (view === 'mosques') renderMosques(focus); });
   }
@@ -689,6 +718,7 @@
   Platform.registerKeys();
   renderMain();
   locate(false);
+  shareTok();
   if (L) { reschedule(); syncMosque(false, function (ok) { if (ok && view === 'main') renderMain(); }); }
   var ev0 = Platform.launchAlert();
   /* Ancienne alarme encore enregistrée sur la TV : on rend tout de suite la main à l'appli regardée */
