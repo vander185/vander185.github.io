@@ -273,6 +273,29 @@ var App = (function () {
 
   report('démarrage', navigator.userAgent);
   go('home');
+  /* ---------- Test automatique, une fois par version : accueil, lien vidéo, début du fichier ---------- */
+  function selfTest() {
+    if (ls('kmstv_test') === LOG.v) return;
+    var rows = shelves.filter(function (r) { return r.q; });
+    report('accueil', rows.map(function (r) { return r.t + '=' + (r.items === null ? 'attente' : r.err !== undefined ? 'err' + r.err : r.items.length); }).join(', '));
+    var it = null; rows.forEach(function (r) { (r.items || []).forEach(function (x) { if (!it && !x.live) it = x; }); });
+    if (!it) return;
+    ls('kmstv_test', LOG.v);
+    YT.streams(it.id, function (s, why) {
+      if (!s) return report('test flux', it.id + ' refusé : ' + why);
+      var f = (s.sd.adaptiveFormats || []).concat(s.sd.formats || []).filter(function (x) { return x.url; });
+      report('test flux', it.id + ' ' + s.client + ' formats=' + f.length + ' hls=' + !!s.sd.hlsManifestUrl);
+      if (!f.length) return;
+      var x = new XMLHttpRequest();
+      try {
+        x.open('GET', f[0].url, true); x.timeout = 15000; x.responseType = 'arraybuffer'; x.setRequestHeader('Range', 'bytes=0-2047');
+        x.onload = function () { report('test vidéo', 'code ' + x.status + ', ' + (x.response ? x.response.byteLength : 0) + ' octets'); };
+        x.onerror = function () { report('test vidéo', 'bloqué'); }; x.ontimeout = function () { report('test vidéo', 'trop long'); };
+        x.send();
+      } catch (e) { report('test vidéo', 'erreur ' + e.message); }
+    });
+  }
+  setTimeout(selfTest, 12000);
   if (window.KMSBoot) KMSBoot.ready();
   return { toast: toast };
 })();
