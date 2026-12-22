@@ -3,8 +3,8 @@
  "file": "kmsa-1.9.9.json",
  "shell": "1.2.0",
  "apk": {
-  "code": 21,
-  "version": "1.9.9",
+  "code": 24,
+  "version": "1.9.12",
   "url": "https://vander185.github.io/adhan.apk"
  }
 }
