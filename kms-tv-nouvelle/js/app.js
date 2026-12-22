@@ -61,7 +61,7 @@ var App = (function () {
     return '<div class="rail' + (zone === 'rail' ? ' open' : '') + '"><div class="logo"><img src="logo.png" alt=""><b>KMS TV</b></div>' +
       NAV.map(function (n, i) {
         return '<div class="it' + (n[0] === view ? ' on' : '') + (zone === 'rail' && navI === i ? ' f' : '') + '">' + svg(n[0]) + '<span>' + n[1] + '</span></div>';
-      }).join('') + '</div>';
+      }).join('') + (zone === 'rail' ? '<div class="infos">Ahmed El Farissi<br>www.kmsgen.com<br>contact@kmsgen.com</div>' : '') + '</div>';
   }
   function go(v) { view = v; zone = 'content'; if (v === 'home') homeInit(); else if (v === 'search') searchInit(); else histInit(); }
 
