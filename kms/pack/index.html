@@ -28,6 +28,7 @@ button:disabled{opacity:.45}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
 .all{margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .all .note{font-size:14px;color:var(--mut);flex:1;min-width:240px}
+.infos{margin-top:22px;font-size:13px;color:var(--mut);line-height:1.5}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1D3156;padding:12px 22px;border-radius:24px;font-size:15px;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 html.tv .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -43,6 +44,7 @@ html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
   <div class="sub">Installe et met à jour les applis KMS sur cet appareil. Android demande de confirmer chaque installation.</div>
   <div class="apps" id="apps"></div>
   <div class="all"><button class="pri" id="allBtn" data-act="all">Tout installer</button><button id="packUp" data-act="pack" style="display:none">Mettre à jour KMS Pack</button><span class="note" id="allNote"></span></div>
+  <div class="infos">Ahmed El Farissi · www.kmsgen.com · contact@kmsgen.com</div>
 </div>
 <div id="toast"></div>
 <script>
