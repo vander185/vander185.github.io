@@ -26,6 +26,23 @@ final class Widgets {
     /** Date de l'hégire du jour, avec le décalage choisi dans l'appli */
     static String hijri(Context c, long now) { return new Hijri(c, now).text(); }
 
+    /** Date du jour pour le petit widget : « mardi 22 décembre », avec la date de l'hégire s'il y a la place */
+    private static String shortDate(Context c, long now, float width) {
+        Hijri h = new Hijri(c, now);
+        Calendar d = h.today();
+        int day = d.get(Calendar.DAY_OF_MONTH), wd = d.get(Calendar.DAY_OF_WEEK) - 1, mo = d.get(Calendar.MONTH);
+        String full = Hijri.day(d);
+        if (width < 130f) return width < 90f ? Hijri.DAYS[wd].substring(0, 3) + ". " + day + " " + Hijri.MONTHS[mo] : full;
+        int[] p = h.parts(d);
+        return (width < 200f ? Hijri.DAYS[wd].substring(0, 3) + ". " + day + " " + SHORT[mo] : full) + " · " + p[0] + " " + Hijri.HM[p[1] - 1];
+    }
+    /** Nom trop long même en tout petit (6 sp) : raccourci avec « … », sinon Android n'en montre que la fin */
+    private static String fit(String name, float width) {
+        int max = Math.max(8, (int) (width / 3.9f));
+        return name.length() <= max ? name : name.substring(0, max - 1).trim() + "…";
+    }
+    private static final String[] SHORT = {"janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."};
+
     /** Ouvre l'appli directement sur une page (« calendar » ou « quran ») */
     static PendingIntent openPage(Context c, String page) {
         Intent it = new Intent(c, MainActivity.class).setAction("com.kmsdigitals.adhan.OPEN_" + page).putExtra("page", page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -97,13 +114,17 @@ final class Widgets {
                 countdown(v, at, now);
             }
         } catch (Exception ignored) { }
-        v.setTextViewText(R.id.w_place, place);
+        float col = tall ? w - 24f : w - 28f - logo;
+        String date = shortDate(ctx, now, col);
+        v.setTextViewText(R.id.w_place, fit(place, col));
+        v.setTextViewText(R.id.w_date, date);
         v.setTextViewText(R.id.w_next, next);
         if (Build.VERSION.SDK_INT < 26) {
-            float colW = tall ? w - 24f : Math.max(40f, w - 28f - logo), rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
-            sp(v, R.id.w_place, Math.min(rows * 0.2f, colW / (0.66f * Math.max(8, place.length()))));
-            sp(v, R.id.w_next, Math.min(rows * 0.32f, colW / (0.66f * Math.max(8, next.length()))));
-            float cd = Math.min(rows * 0.22f, colW / (0.66f * 13));
+            float colW = Math.max(40f, col), rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
+            sp(v, R.id.w_place, Math.min(rows * 0.17f, colW / (0.66f * Math.max(8, place.length()))));
+            sp(v, R.id.w_date, Math.min(rows * 0.16f, colW / (0.6f * Math.max(8, date.length()))));
+            sp(v, R.id.w_next, Math.min(rows * 0.26f, colW / (0.66f * Math.max(8, next.length()))));
+            float cd = Math.min(rows * 0.18f, colW / (0.66f * 13));
             sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
         }
         return v;
@@ -125,15 +146,16 @@ final class Widgets {
         for (int i = 0; i < 6; i++) { sp(v, ns[i], nSize); sp(v, ts[i], tSize); }
         if (Build.VERSION.SDK_INT < 26) {
             float half = (w - 36f - logo) / 2f;
-            sp(v, R.id.w_place, Math.min(head * 0.36f, half / (0.66f * 16))); sp(v, R.id.w_date, Math.min(head * 0.28f, half / (0.6f * 16)));
+            sp(v, R.id.w_place, Math.min(head * 0.3f, half / (0.66f * 16))); sp(v, R.id.w_greg, Math.min(head * 0.24f, half / (0.6f * 18))); sp(v, R.id.w_date, Math.min(head * 0.22f, half / (0.6f * 16)));
             float nx = Math.min(head * 0.34f, half / (0.66f * 13)); sp(v, R.id.w_next, nx); sp(v, R.id.w_cd, nx); sp(v, R.id.w_cdtxt, nx);
         }
+        v.setTextViewText(R.id.w_greg, Hijri.day(new Hijri(ctx, now).today()));
         try {
             Object[] s = state(ctx, now);
             if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
             long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String place = (String) s[4];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            v.setTextViewText(R.id.w_place, place.isEmpty() ? "KMS Athan" : place);
+            v.setTextViewText(R.id.w_place, place.isEmpty() ? "KMS Athan" : fit(place, (w - 36f - logo) * 0.53f));
             v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
             countdown(v, at, now);

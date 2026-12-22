@@ -10,8 +10,8 @@ android {
         applicationId 'com.kmsdigitals.adhan'
         minSdk 21
         targetSdk 34
-        versionCode 23
-        versionName '1.9.11'
+        versionCode 24
+        versionName '1.9.12'
     }
     buildTypes {
         release { minifyEnabled false }

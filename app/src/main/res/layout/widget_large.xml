@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grand widget : en haut, grand logo KMS Athan + nom de la mosquée + date de l'hégire, et à droite la prochaine prière avec le temps restant ;
+<!-- Grand widget : en haut, grand logo KMS Athan + nom de la mosquée + date du jour et date de l'hégire, et à droite la prochaine prière avec le temps restant ;
      en bas, les six horaires du jour. Chaque texte se réduit tout seul pour tenir en entier dans sa place (jamais coupé). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -10,8 +10,9 @@
             android:src="@drawable/w_logo" android:scaleType="fitCenter" android:contentDescription="KMS Athan" />
         <LinearLayout android:id="@+id/w_col" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15"
             android:layout_marginLeft="8dp" android:orientation="vertical">
-            <TextView android:id="@+id/w_place" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.56" android:text="Mosquée" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="bottom|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" />
-            <TextView android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.44" android:text="9 Rajab 1448 H" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="top|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_place" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.4" android:text="Mosquée" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" android:gravity="bottom|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="40sp" />
+            <TextView android:id="@+id/w_greg" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.31" android:text="mardi 22 décembre" android:textColor="#FFFFFF" android:textSize="12sp" android:gravity="center_vertical|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
+            <TextView android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.29" android:text="9 Rajab 1448 H" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="top|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="30sp" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
             android:layout_marginLeft="8dp" android:orientation="vertical">
