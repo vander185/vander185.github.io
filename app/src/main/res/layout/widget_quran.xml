@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Coran : sourate et page en cours, début du texte dessiné par WidgetQuran ; un appui reprend la lecture -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg" android:orientation="vertical" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="22dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/wq_title" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="Coran" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="15sp" android:gravity="center_vertical|left" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        <TextView android:id="@+id/wq_page" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_marginLeft="8dp" android:text="Reprendre" android:textColor="#B9C7DD" android:textSize="12sp" android:gravity="center_vertical|right" android:maxLines="1" android:includeFontPadding="false" />
+    </LinearLayout>
+    <TextView android:id="@+id/wq_msg" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:text="Reprendre la lecture" android:textColor="#F6EFD9" android:textStyle="bold" android:textSize="18sp" android:gravity="center" android:maxLines="2" android:visibility="gone" />
+    <ImageView android:id="@+id/wq_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="Page du Coran en cours" />
+</LinearLayout>

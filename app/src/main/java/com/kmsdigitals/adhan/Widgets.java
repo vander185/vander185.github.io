@@ -23,25 +23,13 @@ import java.util.Locale;
 /** Widgets de l'écran d'accueil : mise à jour à chaque prière et à minuit (le compte à rebours tourne tout seul). */
 final class Widgets {
     static final int TURQ = 0xFF5EE0D0, NAVY = 0xFF0B1424, WHITE = 0xFFFFFFFF, MUTED = 0xFFB9C7DD, DIM = 0xFF8C9BB4;
-    private static final String[] HM = {"Mouharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Joumada al-Oula", "Joumada al-Thania",
-            "Rajab", "Chaabane", "Ramadan", "Chawwal", "Dhou al-Qi'da", "Dhou al-Hijja"};
+    /** Date de l'hégire du jour, avec le décalage choisi dans l'appli */
+    static String hijri(Context c, long now) { return new Hijri(c, now).text(); }
 
-    static String hijri(long now) {
-        int jd = (int) Math.floor(now / 86400000.0 + 2440587.5) + 1;
-        if (Build.VERSION.SDK_INT >= 24) {
-            try {
-                android.icu.util.IslamicCalendar ic = new android.icu.util.IslamicCalendar();
-                ic.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-                ic.setTimeInMillis(now);
-                return ic.get(android.icu.util.Calendar.DAY_OF_MONTH) + " " + HM[ic.get(android.icu.util.Calendar.MONTH)] + " " + ic.get(android.icu.util.Calendar.YEAR);
-            } catch (Throwable ignored) { }
-        }
-        int l = jd - 1948440 + 10632, n = (l - 1) / 10631;
-        l = l - 10631 * n + 354;
-        int j = ((10985 - l) / 5316) * ((50 * l) / 17719) + (l / 5670) * ((43 * l) / 15238);
-        l = l - ((30 - j) / 15) * ((17719 * j) / 50) - (j / 16) * ((15238 * j) / 43) + 29;
-        int m = (24 * l) / 709, d = l - (709 * m) / 24, y = 30 * n + j - 30;
-        return d + " " + HM[Math.max(0, Math.min(11, m - 1))] + " " + y;
+    /** Ouvre l'appli directement sur une page (« calendar » ou « quran ») */
+    static PendingIntent openPage(Context c, String page) {
+        Intent it = new Intent(c, MainActivity.class).setAction("com.kmsdigitals.adhan.OPEN_" + page).putExtra("page", page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, "quran".equals(page) ? 7 : 6, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
 
     static PendingIntent openApp(Context c) {
@@ -142,11 +130,11 @@ final class Widgets {
         }
         try {
             Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
+            if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
             long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String place = (String) s[4];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
             v.setTextViewText(R.id.w_place, place.isEmpty() ? "KMS Athan" : place);
-            v.setTextViewText(R.id.w_date, hijri(now) + " H");
+            v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
             countdown(v, at, now);
             for (int i = 0; i < 6; i++) {
@@ -167,7 +155,7 @@ final class Widgets {
     private static int px(Context c, float dp) { return Math.round(dp * c.getResources().getDisplayMetrics().density); }
 
     /** Taille réelle du widget en dp (téléphone en portrait : largeur mini, hauteur maxi). */
-    private static float[] size(AppWidgetManager m, int id, float dw, float dh) {
+    static float[] size(AppWidgetManager m, int id, float dw, float dh) {
         Bundle o = m.getAppWidgetOptions(id);
         float w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
         float h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
@@ -186,7 +174,9 @@ final class Widgets {
         int[] b = m.getAppWidgetIds(new ComponentName(ctx, WidgetLarge.class));
         for (int id : a) update(ctx, m, id, false, now);
         for (int id : b) update(ctx, m, id, true, now);
-        scheduleRefresh(ctx, a.length + b.length > 0, now);
+        int[] cal = WidgetCalendar.ids(ctx, m);
+        for (int id : cal) WidgetCalendar.update(ctx, m, id, 0);
+        scheduleRefresh(ctx, a.length + b.length + cal.length > 0, now);
     }
 
     /** Prochain rafraîchissement : à la prochaine prière (ou à minuit, si c'est plus tôt). */

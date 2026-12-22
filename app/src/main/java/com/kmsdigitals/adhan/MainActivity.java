@@ -75,7 +75,42 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         } catch (Exception ignored) { }
         return decl;
     }
-    @Override protected void onPause() { super.onPause(); stopCompass(); }
+    @Override protected void onPause() { super.onPause(); stopCompass(); syncState(); }
+
+    /* ---------- Widgets Calendrier et Coran ---------- */
+    private String askedPage = null;
+    private boolean loaded = false;
+    private void askPage(Intent it) {
+        if (it == null || (it.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String p = it.getStringExtra("page");
+        if (p != null) { askedPage = p; it.removeExtra("page"); }
+    }
+    @Override protected void onNewIntent(Intent it) { super.onNewIntent(it); askPage(it); openAsked(); }
+    /** Widget touché : on attend que l'appli soit prête, puis on ouvre la page (Coran : à la page où on s'était arrêté). */
+    private void openAsked() {
+        if (askedPage == null || !loaded) return;
+        String go = "quran".equals(askedPage)
+                ? "Quran.openIndex();var k=0;(function c(){if(document.querySelector('[data-k=\"cont\"]'))Quran.act('cont');else if(k++<50&&!document.querySelector('.q-list'))setTimeout(c,100);})();"
+                : "calendar".equals(askedPage) ? "Calendar.open();" : "";
+        askedPage = null;
+        web.evaluateJavascript("(function(){var n=0;(function w(){if(window.KMSAdhan){" + go + "}else if(n++<80)setTimeout(w,100);})();})()", null);
+    }
+    /** Copie pour les widgets la page du Coran en cours et le décalage du calendrier (gardés par la page web de l'appli). */
+    private void syncState() {
+        if (web == null || !loaded) return;
+        web.evaluateJavascript("(function(){try{return JSON.stringify({q:localStorage.getItem('kmsadhan_quran')||'{}',a:parseInt(localStorage.getItem('kmsadhan_hadj'),10)||0})}catch(e){return ''}})()", v -> {
+            try {
+                JSONObject o = new JSONObject((String) new org.json.JSONTokener(v).nextValue());
+                String q = o.getString("q"); int a = Math.max(-2, Math.min(2, o.optInt("a", 0)));
+                android.content.SharedPreferences p = Scheduler.prefs(this);
+                boolean nq = !q.equals(p.getString("quran", "{}")), na = a != p.getInt("hadj", 0);
+                if (!nq && !na) return;
+                p.edit().putString("quran", q).putInt("hadj", a).apply();
+                if (na) Widgets.updateAll(getApplicationContext());
+                if (nq) WidgetQuran.updateAll(this, null);
+            } catch (Exception ignored) { }
+        });
+    }
 
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -98,8 +133,10 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !r.getUrl().toString().startsWith("file:///android_asset/");
             }
+            @Override public void onPageFinished(WebView v, String url) { loaded = true; openAsked(); ui.postDelayed(MainActivity.this::syncState, 4000); }
         });
         setContentView(web);
+        askPage(getIntent());
         web.loadUrl("file:///android_asset/www/index.html");
         web.requestFocus();
 

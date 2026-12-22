@@ -1,0 +1,106 @@
+package com.kmsdigitals.adhan;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import java.util.Calendar;
+
+/** Widget « Calendrier islamique » : le mois comme dans l'appli (‹ › pour changer de mois), ou la date du jour s'il est petit. */
+public class WidgetCalendar extends AppWidgetProvider {
+    private static final String NAV = "com.kmsdigitals.adhan.CAL_NAV";
+    private static final int ON_GOLD = 0xFF2A1D05;
+
+    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Widgets.updateAll(c); }
+    @Override public void onDisabled(Context c) { Widgets.updateAll(c); }
+    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { update(c, m, id, 0); }
+    @Override public void onReceive(Context c, Intent it) {
+        if (!NAV.equals(it.getAction())) { super.onReceive(c, it); return; }
+        update(c, AppWidgetManager.getInstance(c), it.getIntExtra("id", 0), it.getIntExtra("off", 0));
+    }
+
+    static int[] ids(Context c, AppWidgetManager m) { return m.getAppWidgetIds(new ComponentName(c, WidgetCalendar.class)); }
+
+    static void update(Context c, AppWidgetManager m, int id, int off) {
+        float[] s = Widgets.size(m, id, 290, 290);
+        m.updateAppWidget(id, build(c, System.currentTimeMillis(), s[0], s[1], id, off));
+    }
+
+    static RemoteViews build(Context c, long now, float w, float h, int id, int off) {
+        Hijri hj = new Hijri(c, now);
+        return h >= 200 && w >= 200 ? month(c, hj, w, h, id, off) : day(c, hj);
+    }
+
+    /* ---------- Petit : date du jour ---------- */
+    private static RemoteViews day(Context c, Hijri hj) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_day);
+        int[] p = hj.parts(hj.today());
+        v.setTextViewText(R.id.wc_num, String.valueOf(p[0]));
+        v.setTextViewText(R.id.wc_month, Hijri.HM[p[1] - 1] + " " + p[2]);
+        v.setTextViewText(R.id.wc_greg, Hijri.day(hj.today()));
+        v.setTextViewText(R.id.wc_event, hj.nextLine());
+        v.setOnClickPendingIntent(R.id.w_root, Widgets.openPage(c, "calendar"));
+        return v;
+    }
+
+    /* ---------- Grand : le mois entier ---------- */
+    private static RemoteViews month(Context c, Hijri hj, float w, float h, int id, int off) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
+        Calendar t = hj.today();
+        int[] p = hj.parts(t), ym = Hijri.norm(p[2], p[1] + off);
+        int y = ym[0], m = ym[1], len = hj.length(y, m);
+        Calendar f = hj.firstDay(y, m), last = Hijri.plus(f, len - 1);
+        int lead = (f.get(Calendar.DAY_OF_WEEK) + 5) % 7, rows = (lead + len + 6) / 7;
+
+        int fm = f.get(Calendar.MONTH), lm = last.get(Calendar.MONTH), fy = f.get(Calendar.YEAR), ly = last.get(Calendar.YEAR);
+        v.setTextViewText(R.id.wc_month, Hijri.HM[m - 1] + " " + y);
+        v.setTextViewText(R.id.wc_sub, "\u200E" + Hijri.HM_AR[m - 1] + "\u200E  ·  " + Hijri.MONTHS[fm] + (fy != ly ? " " + fy : "") + (fm != lm ? " – " + Hijri.MONTHS[lm] : "") + " " + ly);
+        v.setTextViewText(R.id.wc_event, hj.nextLine());
+
+        float cellW = (w - 20f) / 7f - 3f, cellH = (h - 20f - 38f - 16f - 24f) / rows - 3f;
+        float big = Math.max(9f, Math.min(20f, Math.min(cellH * 0.46f, cellW * 0.44f))), small = Math.max(6.5f, Math.min(11f, big * 0.6f));
+        v.removeAllViews(R.id.wc_grid);
+        int d = 1 - lead;
+        for (int r = 0; r < rows; r++) {
+            RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_row);
+            for (int i = 0; i < 7; i++, d++) {
+                RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_cell);
+                if (d >= 1 && d <= len) {
+                    Calendar g = Hijri.plus(f, d - 1);
+                    boolean isT = Hijri.between(t, g) == 0;
+                    Hijri.Event e = Hijri.event(m, d);
+                    int bg = isT ? R.drawable.w_cell_on : e != null && e.big ? R.drawable.w_cal_big : e != null ? R.drawable.w_cal_ev
+                            : m != 9 && d >= 13 && d <= 15 ? R.drawable.w_cal_white : R.drawable.w_cal_cell; /* point : jours blancs */
+                    int c1 = isT ? Widgets.NAVY : e != null && e.big ? ON_GOLD : i == 4 ? Widgets.TURQ : Widgets.WHITE;
+                    int c2 = isT ? Widgets.NAVY : e != null && e.big ? ON_GOLD : Widgets.DIM;
+                    cell.setInt(R.id.wc_cell, "setBackgroundResource", bg);
+                    cell.setTextViewText(R.id.wc_h, String.valueOf(d));
+                    cell.setTextViewText(R.id.wc_g, String.valueOf(g.get(Calendar.DAY_OF_MONTH)));
+                    cell.setTextColor(R.id.wc_h, c1);
+                    cell.setTextColor(R.id.wc_g, c2);
+                    cell.setTextViewTextSize(R.id.wc_h, TypedValue.COMPLEX_UNIT_DIP, big);
+                    cell.setTextViewTextSize(R.id.wc_g, TypedValue.COMPLEX_UNIT_DIP, small);
+                } else cell.setViewVisibility(R.id.wc_cell, View.INVISIBLE);
+                row.addView(R.id.wc_row, cell);
+            }
+            v.addView(R.id.wc_grid, row);
+        }
+        v.setOnClickPendingIntent(R.id.w_root, Widgets.openPage(c, "calendar"));
+        v.setOnClickPendingIntent(R.id.wc_prev, nav(c, id, off - 1, 0));
+        v.setOnClickPendingIntent(R.id.wc_next, nav(c, id, off + 1, 1));
+        return v;
+    }
+
+    private static PendingIntent nav(Context c, int id, int off, int side) {
+        Intent it = new Intent(c, WidgetCalendar.class).setAction(NAV).putExtra("id", id).putExtra("off", off);
+        return PendingIntent.getBroadcast(c, 1000 + id * 2 + side, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+    }
+}

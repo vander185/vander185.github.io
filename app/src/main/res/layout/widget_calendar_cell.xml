@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="1.5dp">
+    <LinearLayout android:id="@+id/wc_cell" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_cal_cell" android:orientation="vertical" android:gravity="center">
+        <TextView android:id="@+id/wc_h" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" android:maxLines="1" android:includeFontPadding="false" />
+        <TextView android:id="@+id/wc_g" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#8C9BB4" android:textSize="9sp" android:maxLines="1" android:includeFontPadding="false" />
+    </LinearLayout>
+</FrameLayout>

@@ -4,4 +4,6 @@
     <string name="w_small">Prochaine prière et temps restant</string>
     <string name="w_large">Les horaires du jour et la prochaine prière</string>
     <string name="w_logo_desc">Le logo seul, sans fond : appuie pour ouvrir l\'appli</string>
+    <string name="w_calendar">Calendrier islamique : le mois, les fêtes et le Ramadan</string>
+    <string name="w_quran">Coran : reprendre la lecture à la page où tu t\'es arrêté</string>
 </resources>
