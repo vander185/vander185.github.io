@@ -1,7 +1,7 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.12';
+  var VERSION = '1.9.13';
   /* Version à montrer : sur Android celle de l'appli installée (l'APK), pas celle du code reçu en ligne */
   var APK_CODE = 24, APK_NAME = '1.9.12';
   function shownVersion() {
@@ -192,6 +192,7 @@
   setInterval(tick, 1000);
 
   /* ---------- Réglages ---------- */
+  var INFOS = [['Éditeur', 'Ahmed El Farissi'], ['Site web', 'www.kmsgen.com'], ['E-mail', 'contact@kmsgen.com']];
   var setItems = [], fIdx = 0;
   function renderSettings(focusAct) {
     view = 'settings'; modKey = null; if (window.Qibla) Qibla.stop();
@@ -220,6 +221,8 @@
     var ov = Platform.overlayState();
     if (ov !== null) items.push(['overlay', 'Bannière par-dessus les autres applis', ov ? 'Autorisée' : 'À autoriser']);
     items.push(['test', 'Voir un exemple de notification', '']);
+    items.push(['sec', 'À propos']);
+    INFOS.forEach(function (x, i) { items.push(['info:' + i, x[0], x[1]]); });
     items.push(['sec', '']);
     items.push(['back', tv ? 'Retour aux horaires' : 'Retour', 'KMS Athan ' + VERSION]);
     renderList('Réglages', items, focusAct);
@@ -270,6 +273,7 @@
       L = { lat: c[1], lon: c[2], city: c[0], cc: c[3], src: 'manual', t: Date.now() };
       saveAll(); reschedule(); toast('Horaires pour ' + c[0]); nearby = []; back(); return;
     }
+    if (a.indexOf('info:') === 0) { var inf = INFOS[+a.slice(5)]; toast(inf[0] + ' : ' + inf[1]); return; }
     if (a === 'update') return checkUpdate();
     if (a === 'settings') return renderSettings();
     if (a === 'calendar') return goTab('calendar');
