@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="https://vander185.github.io/kms/tv2" version="1.0.0" viewmodes="maximized">
+<widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="https://vander185.github.io/kms/tv-moteur" version="3.0.0" viewmodes="maximized">
     <access origin="*" subdomains="true"></access>
     <tizen:allow-navigation href="*"/>
-    <tizen:application id="KMSTVyt001.KMSTV" package="KMSTVyt001" required_version="3.0"/>
+    <tizen:application id="KmsTvE2026.Moteur" package="KmsTvE2026" required_version="3.0"/>
     <author href="https://vander185.github.io/kms">KMS Digitals</author>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>

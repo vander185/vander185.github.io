@@ -21,7 +21,7 @@ var App = (function () {
   function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   /* ---------- Rapport (l'assistant voit ce qui marche sur la télé) ---------- */
-  var LOG = { v: '1.1.0', steps: [] };
+  var LOG = { v: (window.KMSBoot && KMSBoot.running) || '1.2.0', steps: [] };
   function report(k, v) {
     LOG.steps.push([new Date().toISOString().slice(11, 19), k, String(v || '').slice(0, 600)]);
     if (LOG.steps.length > 40) LOG.steps.shift();
@@ -273,5 +273,6 @@ var App = (function () {
 
   report('démarrage', navigator.userAgent);
   go('home');
+  if (window.KMSBoot) KMSBoot.ready();
   return { toast: toast };
 })();
