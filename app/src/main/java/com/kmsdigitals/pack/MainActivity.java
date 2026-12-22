@@ -16,7 +16,9 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -28,8 +30,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** KMS Pack : installe et met à jour KMS Player, KMS TV et KMS Adhan. */
+/** KMS Pack : installe et met à jour KMS, KMS Player, KMS TV et KMS Athan. */
 public class MainActivity extends Activity {
+    private static final String ONLINE = "https://vander185.github.io/kms/pack/";
+    private static final String LOCAL = "file:///android_asset/www/index.html";
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -44,10 +48,20 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "KMSPackNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith("file:///android_asset/"); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString();
+                return !(u.startsWith("file:///android_asset/") || u.startsWith(ONLINE));
+            }
+            /* Pas d'internet ou site en panne : page fournie avec l'appli */
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame() && !r.getUrl().toString().startsWith("file:")) v.loadUrl(LOCAL);
+            }
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
+                if (r.isForMainFrame()) v.loadUrl(LOCAL);
+            }
         });
         setContentView(web);
-        web.loadUrl("file:///android_asset/www/index.html");
+        web.loadUrl(ONLINE);
         web.requestFocus();
     }
 

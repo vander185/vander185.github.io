@@ -10,6 +10,7 @@
         <package android:name="com.kmsdigitals.player" />
         <package android:name="be.mediashield.tv" />
         <package android:name="com.kmsdigitals.adhan" />
+        <package android:name="com.mediashield.tube" />
     </queries>
 
     <application
