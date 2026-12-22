@@ -3,4 +3,5 @@
     <string name="app_name">KMS Athan</string>
     <string name="w_small">Prochaine prière et temps restant</string>
     <string name="w_large">Les horaires du jour et la prochaine prière</string>
+    <string name="w_logo_desc">Le logo seul, sans fond : appuie pour ouvrir l\'appli</string>
 </resources>

@@ -44,7 +44,7 @@ final class Widgets {
         return d + " " + HM[Math.max(0, Math.min(11, m - 1))] + " " + y;
     }
 
-    private static PendingIntent openApp(Context c) {
+    static PendingIntent openApp(Context c) {
         Intent it = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, 5, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
