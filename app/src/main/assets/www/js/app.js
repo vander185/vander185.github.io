@@ -1,7 +1,20 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.6';
+  var VERSION = '1.9.12';
+  /* Version à montrer : sur Android celle de l'appli installée (l'APK), pas celle du code reçu en ligne */
+  var APK_CODE = 24, APK_NAME = '1.9.12';
+  function shownVersion() {
+    var N = window.KMSAdhanNative, c = 0;
+    try { if (N && N.versionName) return String(N.versionName()); c = N && N.versionCode ? Number(N.versionCode()) || 0 : 0; } catch (e) {}
+    if (c === APK_CODE) return APK_NAME;
+    if (c && c < APK_CODE) return c === 21 ? '1.9.9' : 'ancienne';
+    return window.KMSBoot && KMSBoot.running || VERSION;
+  }
+  function apkOld() {
+    var N = window.KMSAdhanNative;
+    try { var c = N && N.versionCode && N.installApk ? Number(N.versionCode()) || 0 : 0; return !!c && c < APK_CODE; } catch (e) { return false; }
+  }
   var root = document.getElementById('root');
   var tv = Platform.isTV();
   var NAMES = Prayer.NAMES;
@@ -184,7 +197,7 @@
     view = 'settings'; modKey = null; if (window.Qibla) Qibla.stop();
     var m = opts().method;
     var items = [
-      ['update', '⟳ Mettre à jour l’appli', 'Version ' + (window.KMSBoot && KMSBoot.running || VERSION)],
+      ['update', '⟳ Mettre à jour l’appli', apkOld() ? shownVersion() + ' → installer ' + APK_NAME : 'Version ' + shownVersion()],
       ['sec', 'Position'],
       ['locate', 'Actualiser ma position', L ? esc(L.city || 'Position trouvée') : '—'],
       ['city', 'Choisir une ville', L && L.src === 'manual' ? esc(L.city) : 'Automatique'],
@@ -444,7 +457,7 @@
         return;
       }
       updBusy = false;
-      toast('KMS Athan est à jour (version ' + running + ')');
+      toast('KMS Athan est à jour (version ' + shownVersion() + ')');
     });
   }
 
