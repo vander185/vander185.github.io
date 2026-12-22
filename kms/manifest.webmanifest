@@ -1,7 +1,7 @@
 {
   "name": "KMS – Installer mes applis",
   "short_name": "Mes applis KMS",
-  "description": "Télécharger KMS (téléphone) et KMS TV",
+  "description": "Télécharger KMS Tube (téléphone) et KMS TV",
   "start_url": "/kms/",
   "scope": "/kms/",
   "display": "standalone",

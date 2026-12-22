@@ -73,17 +73,17 @@
   <section class="app">
     <h2>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-      KMS pour téléphone et tablette
+      KMS Tube pour téléphone et tablette
     </h2>
     <p class="version" id="v-tel"></p>
     <a class="btn" href="https://github.com/vander185/SmartTube/releases/download/mobile-latest/KMS.apk">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
-      Télécharger KMS
+      Télécharger KMS Tube
     </a>
     <details>
       <summary>Comment l'installer ?</summary>
       <ol>
-        <li>Appuie sur « Télécharger KMS », puis ouvre le fichier <b>KMS.apk</b> téléchargé.</li>
+        <li>Appuie sur « Télécharger KMS Tube », puis ouvre le fichier <b>KMS.apk</b> téléchargé.</li>
         <li>Si Android le demande, autorise l'installation depuis ton navigateur.</li>
         <li>Appuie sur « Installer ». Les mises à jour arrivent ensuite toutes seules.</li>
       </ol>
@@ -168,7 +168,7 @@
   });
   window.addEventListener('appinstalled', function () { btn.style.display = 'none'; tip.style.display = 'none'; });
 
-  show('mobile-latest', 'v-tel', 'KMS');
+  show('mobile-latest', 'v-tel', /^KMS( Tube)?/);
   show('latest', 'v-tv', 'KMS TV');
 </script>
 </body>
