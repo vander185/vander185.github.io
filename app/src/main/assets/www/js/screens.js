@@ -1371,7 +1371,7 @@ Screens.settings = function () {
     else if (a === 'pls') App.go('playlists');
     else if (a === 'update') checkUpdate();
     else if (a === 'about') App.alert(CONFIG.name + ' ' + CONFIG.product + ' ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version),
-      'Lecteur IPTV pour Samsung Smart TV et Android. Compatible Xtream Codes et M3U.\n\nCette application est uniquement un lecteur : elle ne fournit aucune chaîne ni aucun contenu. Utilisez-la avec un abonnement légal.');
+      'Lecteur IPTV pour Samsung Smart TV et Android. Compatible Xtream Codes et M3U.\n\nCette application est uniquement un lecteur : elle ne fournit aucune chaîne ni aucun contenu. Utilisez-la avec un abonnement légal.\n\nÉditeur : Ahmed El Farissi\nSite : www.kmsgen.com\nE-mail : contact@kmsgen.com');
     return true;
   };
   return s;
