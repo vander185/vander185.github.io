@@ -68,6 +68,32 @@ var YT = (function () {
     });
   }
 
+  /* Vidéos proposées à côté d'une vidéo (« Suggestions ») ; format récent de YouTube compris */
+  function lockups(node, out, seen) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { for (var i = 0; i < node.length; i++) lockups(node[i], out, seen); return; }
+    var v = node.lockupViewModel;
+    if (v) {
+      if (v.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO' || !v.contentId || seen[v.contentId]) return;
+      seen[v.contentId] = 1;
+      var m = (v.metadata || {}).lockupMetadataViewModel || {}, parts = [], rows = (((m.metadata || {}).contentMetadataViewModel || {}).metadataRows) || [];
+      rows.forEach(function (r) { (r.metadataParts || []).forEach(function (p) { if (p.text && p.text.content) parts.push(p.text.content); }); });
+      var b = /"text":"(\d+(?::\d\d)+)"/.exec(JSON.stringify(v.contentImage || '')), live = !b && JSON.stringify(v.contentImage || '').indexOf('BADGE_STYLE_LIVE') >= 0;
+      out.push({ id: v.contentId, title: (m.title || {}).content || '', channel: parts[0] || '', views: parts[1] || '', ago: parts[2] || '', len: b ? b[1] : live ? 'EN DIRECT' : '',
+        thumb: 'https://i.ytimg.com/vi/' + v.contentId + '/mqdefault.jpg', live: live });
+      return;
+    }
+    for (var k in node) lockups(node[k], out, seen);
+  }
+  function related(it, cb) {
+    post('next', { context: { client: WEB }, videoId: it.id }, null, function (j) {
+      var out = [], seen = {}; seen[it.id] = 1;
+      if (j) { var z = ((j.contents || {}).twoColumnWatchNextResults || {}).secondaryResults || j; collect(z, out, seen); lockups(z, out, seen); }
+      if (out.length > 2) return cb(out);
+      search(it.channel || it.title, function (l) { cb((l || []).filter(function (x) { return x.id !== it.id; })); });
+    });
+  }
+
   /* Flux d'une vidéo : essaie les clients un par un */
   function streams(id, cb) {
     var tried = [];
@@ -88,5 +114,5 @@ var YT = (function () {
     })(0);
   }
 
-  return { search: search, streams: streams };
+  return { search: search, streams: streams, related: related };
 })();
