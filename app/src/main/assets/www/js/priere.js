@@ -106,7 +106,33 @@
     return times(d.getFullYear(), d.getMonth() + 1, d.getDate(), loc.lat, loc.lon, { method: defaultMethod(loc.cc), asr: 1 });
   }
 
-  var MOSQUE = '<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><path fill="#5EE0D0" d="M32 6c1.2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2.8-5 4-8zM14 30c0-9.4 8-15.6 18-15.6S50 20.6 50 30v4H14v-4zM6 22h5v36H6zM53 22h5v36h-5zM8.5 14l2.5 6H6l2.5-6zM55.5 14l2.5 6h-5l2.5-6zM14 36h36v22H38V46a6 6 0 0 0-12 0v12H14z"/></svg>';
+  /* Dessins du bandeau : mosquée dorée du médaillon, silhouette discrète dans le fond */
+  var OR = '<defs><linearGradient id="kpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0C4"/><stop offset=".5" stop-color="#E0B35C"/><stop offset="1" stop-color="#F7DFA0"/></linearGradient></defs>';
+  var MOSQUE = '<svg viewBox="0 0 64 64" width="104" height="104" aria-hidden="true">' + OR + '<path fill="url(#kpg)" d="M32 6c1.2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2.8-5 4-8zM14 30c0-9.4 8-15.6 18-15.6S50 20.6 50 30v4H14v-4zM6 22h5v36H6zM53 22h5v36h-5zM8.5 14l2.5 6H6l2.5-6zM55.5 14l2.5 6h-5l2.5-6zM14 36h36v22H38V46a6 6 0 0 0-12 0v12H14z"/></svg>';
+  var FOND = '<svg viewBox="0 0 600 150" width="800" height="200" aria-hidden="true" style="position:absolute;right:0;bottom:0;opacity:.09"><path fill="#F3D48C" d="M0 150v-34h40V96c0-20 18-34 44-40 2-10 3-14 4-22 1 8 2 12 4 22 26 6 44 20 44 40v20h34V52l-4-6 10-30 10 30-4 6v64h40V92c0-34 32-58 74-66 2-10 3-16 4-26 1 10 2 16 4 26 42 8 74 32 74 66v24h40V52l-4-6 10-30 10 30-4 6v64h34V96c0-20 18-34 44-40 2-10 3-14 4-22 1 8 2 12 4 22 26 6 44 20 44 40v20h12v34z"/></svg>';
+  var CSS = '#kms-priere{position:fixed;top:44px;right:48px;z-index:2147483647;min-width:1080px;max-width:1500px;border-radius:34px;overflow:hidden;' +
+    'background:#0D1838;background:linear-gradient(115deg,#0B1430 0%,#182A6B 58%,#0D1838 100%);border:3px solid #E2C078;box-shadow:0 26px 80px rgba(0,0,0,.65);' +
+    'color:#fff;font-family:"Samsung One","SamsungOne",Roboto,Arial,sans-serif;pointer-events:none;opacity:0;transform:translateY(-130%);transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .5s ease}' +
+    '#kms-priere.on{opacity:1;transform:translateY(0)}' +
+    '#kms-priere .kp-l{position:relative;display:flex;align-items:center;padding:34px 46px 38px 38px}' +
+    '#kms-priere .kp-m{position:relative;flex:none;width:176px;height:176px;border-radius:50%;margin-right:40px;background:#0A1230;border:3px solid #E2C078;display:flex;align-items:center;justify-content:center}' +
+    '#kms-priere .kp-h{position:absolute;left:-14px;top:-14px;right:-14px;bottom:-14px;border-radius:50%;border:3px solid #F3D48C;opacity:0;animation:kpOnde 2.4s ease-out infinite}' +
+    '#kms-priere .kp-t{flex:1;min-width:0}' +
+    '#kms-priere .kp-a{font-size:34px;line-height:1.2;color:#D5DCF4;white-space:nowrap}' +
+    '#kms-priere .kp-n{display:flex;align-items:center;white-space:nowrap;margin:4px 0 8px}' +
+    '#kms-priere .kp-f{font-size:88px;line-height:1.1;font-weight:700}' +
+    '#kms-priere .kp-r{font-size:80px;line-height:1.2;font-weight:700;color:#F3D48C;margin-left:34px}' +
+    '#kms-priere .kp-s{font-size:31px;line-height:1.3;color:#C5CEEA;white-space:nowrap}' +
+    '#kms-priere .kp-v{flex:none;width:2px;height:158px;margin:0 44px;background:#E2C078;opacity:.55}' +
+    '#kms-priere .kp-d{flex:none;text-align:center}' +
+    '#kms-priere .kp-o{font-size:116px;line-height:1;font-weight:700;color:#F3D48C;letter-spacing:-1px}' +
+    '#kms-priere .kp-k{font-size:28px;line-height:1.3;color:#C5CEEA;margin-top:10px}' +
+    '#kms-priere .kp-b{position:absolute;left:0;right:0;bottom:0;height:9px;background:rgba(255,255,255,.12)}' +
+    '#kms-priere .kp-b i{display:block;height:100%;background:#E2C078;background:linear-gradient(90deg,#C9A24B,#FFF0C4);transform-origin:0 50%;animation:kpTemps 20s linear forwards}' +
+    '#kms-priere.kp-rappel{border-color:#5EE0D0}#kms-priere.kp-rappel .kp-m,#kms-priere.kp-rappel .kp-h{border-color:#5EE0D0}#kms-priere.kp-rappel .kp-v{background:#5EE0D0}' +
+    '#kms-priere.kp-rappel .kp-b i{background:#5EE0D0}' +
+    '@keyframes kpOnde{0%{opacity:.85;transform:scale(.94)}100%{opacity:0;transform:scale(1.22)}}' +
+    '@keyframes kpTemps{from{transform:scaleX(1)}to{transform:scaleX(0)}}';
   /* Petit carillon généré dans l'appli (sans fichier son) :
      3 notes à l'heure de la prière, 1 note douce pour le rappel 10 minutes avant. */
   var actx = null, K_MUTE = 'kms_priere_muet';
@@ -156,29 +182,42 @@
       setTimeout(function () { if (actx.state !== 'running') viaAudio(); }, 400);
     } catch (e) { viaAudio(); }
   }
+  /* Prochaine prière après celle affichée (aujourd'hui, sinon le Fajr de demain) */
+  function suivante(at) {
+    try {
+      for (var o = 0; o < 2; o++) {
+        var t = dayTimes(o), ids = [0, 2, 3, 4, 5];
+        for (var i = 0; i < ids.length; i++) if (t[ids[i]] > at + 60000) return FR[ids[i]] + ' \u00e0 ' + hm(t[ids[i]]);
+      }
+    } catch (e) {}
+    return '';
+  }
   var el = null, hideT = null;
   function show(idx, at, remind) {
     if (!document.body) return;
+    if (!document.getElementById('kms-priere-css')) {
+      var st = document.createElement('style'); st.id = 'kms-priere-css'; st.textContent = CSS; document.head.appendChild(st);
+    }
     if (!el) {
       el = document.createElement('div');
       el.id = 'kms-priere';
       el.setAttribute('role', 'status');
-      el.setAttribute('style', 'position:fixed;top:48px;right:56px;z-index:2147483647;display:flex;align-items:center;gap:22px;' +
-        'padding:20px 34px 20px 24px;border-radius:26px;background:rgba(15,24,42,.94);border:3px solid #5EE0D0;' +
-        'box-shadow:0 18px 50px rgba(0,0,0,.55);color:#EAF2FF;font-family:"Samsung One",Roboto,Arial,sans-serif;' +
-        'transform:translateY(-160%);opacity:0;transition:transform .45s ease,opacity .45s ease;pointer-events:none;max-width:760px');
-      document.body.appendChild(el);
     }
-    var col = remind ? '#F6C76A' : '#5EE0D0';
-    el.style.borderColor = col;
-    el.innerHTML = '<div style="width:74px;height:74px;border-radius:50%;background:#1A2842;display:flex;align-items:center;justify-content:center;flex:none">' + MOSQUE + '</div>' +
-      '<div><div style="font-size:34px;font-weight:700;line-height:1.15">' + (remind ? FR[idx] + ' dans 10 minutes' : 'C\u2019est l\u2019heure de ' + FR[idx]) +
-      '<span style="color:' + col + ';margin-left:14px">' + AR[idx] + '</span></div>' +
-      '<div style="font-size:24px;color:#B9C7DD;margin-top:6px">' + (remind ? 'Pri\u00e8re \u00e0 ' : 'Pri\u00e8re de ') + hm(at) + (loc && loc.city ? ' \u00b7 ' + loc.city : '') + ' \u00b7 KMS Athan</div></div>';
+    var duree = remind ? 12000 : 20000, sv = remind || !loc ? '' : suivante(at), ville = loc && loc.city ? String(loc.city).replace(/[<>&]/g, '') : '';
+    el.className = remind ? 'kp-rappel' : '';
+    el.innerHTML = FOND + '<div class="kp-l"><div class="kp-m"><span class="kp-h"></span>' + MOSQUE + '</div>' +
+      '<div class="kp-t"><div class="kp-a">' + (remind ? 'La pri\u00e8re est dans 10 minutes' : 'C\u2019est l\u2019heure de la pri\u00e8re') + '</div>' +
+      '<div class="kp-n"><span class="kp-f">' + FR[idx] + '</span><span class="kp-r" lang="ar" dir="rtl">' + AR[idx] + '</span></div>' +
+      '<div class="kp-s">' + (sv ? 'Prochaine pri\u00e8re : ' + sv : 'KMS Athan') + '</div></div>' +
+      '<div class="kp-v"></div><div class="kp-d"><div class="kp-o">' + hm(at) + '</div><div class="kp-k">' + (ville || 'KMS Athan') + '</div></div></div>' +
+      '<div class="kp-b"><i style="animation-duration:' + duree / 1000 + 's"></i></div>';
     if (el.parentNode !== document.body) document.body.appendChild(el);
     clearTimeout(hideT);
-    setTimeout(function () { el.style.transform = 'translateY(0)'; el.style.opacity = '1'; }, 30);
-    hideT = setTimeout(function () { el.style.transform = 'translateY(-160%)'; el.style.opacity = '0'; }, remind ? 10000 : 20000);
+    setTimeout(function () { el.classList.add('on'); }, 60);
+    hideT = setTimeout(function () {
+      el.classList.remove('on');
+      hideT = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 900);
+    }, duree);
 
     chime(remind);
   }
