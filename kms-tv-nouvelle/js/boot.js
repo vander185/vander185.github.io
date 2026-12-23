@@ -4,7 +4,7 @@
    si elle ne démarre pas, elle est écartée et la copie installée reprend la main. */
 (function () {
   var SHELL = '1.2.0', BASE = 'https://vander185.github.io/kms/tv2/';
-  var FILES = ['js/yt.js', 'js/player.js', 'js/app.js'];
+  var FILES = ['js/yt.js', 'js/player.js', 'js/app.js', 'js/priere.js'];
   var K = 'kmstv_code', K_BAD = 'kmstv_code_bad', K_BOOT = 'kmstv_code_booting';
   function ls(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; }
