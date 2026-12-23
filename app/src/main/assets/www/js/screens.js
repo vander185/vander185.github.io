@@ -4,6 +4,23 @@ var Screens = {};
 
 function mkScreen(cls, html) { var el = document.createElement('div'); el.className = 'screen ' + cls; el.innerHTML = html || ''; return el; }
 function q(root, sel) { return root.querySelector(sel); }
+/* Listes de réglages : si les lignes sont les mêmes, on ne change que les textes modifiés ;
+   sinon on refait la liste en gardant sa position (plus de saut ni d'écran reconstruit). */
+function setRows(s, title, rows) {
+  var box = s.el.querySelector('.set-list'), tmp, a, b, i, same;
+  if (!box) { s.el.innerHTML = header(title) + '<div class="set-list scroll">' + rows + '</div>'; s.fEl = null; App.tick(); return; }
+  tmp = document.createElement('div'); tmp.innerHTML = rows; a = box.children; b = tmp.children;
+  same = a.length === b.length;
+  for (i = 0; same && i < a.length; i++) if (a[i].getAttribute('data-act') !== b[i].getAttribute('data-act')) same = false;
+  if (same) {
+    for (i = 0; i < a.length; i++) {
+      if (!a[i].getAttribute('data-act')) continue;
+      ['.lbl', '.val'].forEach(function (c) { var x = a[i].querySelector(c), y = b[i].querySelector(c); if (x && y && x.innerHTML !== y.innerHTML) x.innerHTML = y.innerHTML; });
+    }
+    return;
+  }
+  var top = box.scrollTop; box.innerHTML = rows; box.scrollTop = top; s.fEl = null;
+}
 function isNav(k) { return k === 'left' || k === 'right' || k === 'up' || k === 'down'; }
 
 function header(title, sub) {
@@ -70,7 +87,7 @@ Screens.playlists = function () {
   function find(id) { return Store.playlists().filter(function (p) { return p.id === id; })[0]; }
   function render() {
     var pls = Store.playlists();
-    s.el.innerHTML = '<div class="pl-left"><img class="logo-big" src="' + Theme.logo() + '" alt=""><h1>' + Theme.brandHtml() + '</h1>' +
+    s.el.innerHTML = '<div class="pl-left"><img class="logo-big" src="' + Theme.logo(true) + '" alt=""><h1>' + Theme.brandHtml() + '</h1>' +
       '<p class="tagline">Votre lecteur IPTV pour Samsung Smart TV</p><div class="feat"><span>Xtream Codes</span><span>M3U</span><span>Guide TV</span><span>Films &amp; Séries</span></div>' +
       '<p class="legal">Lecteur multimédia uniquement : aucun contenu n\'est fourni avec l\'application.</p></div>' +
       '<div class="pl-right"><h2>Mes playlists</h2><div class="pl-list scroll">' +
@@ -244,7 +261,15 @@ Screens.home = function () {
     return '<div class="rail" data-rail-box="' + key + '"><div class="rail-h">' + Theme.RAILS[key] + '</div><div class="rail-track">' +
       l.map(function (it, i) { return card(key === 'live' ? 'live' : key, it, i); }).join('') + '</div></div>';
   }
+  /* L'accueil n'est redessiné que si quelque chose a changé : le retour depuis un menu est immédiat, sans clignoter */
+  var drawn = null;
+  function sign() {
+    return JSON.stringify([Theme.ui(), Theme.bgUrl(), Theme.img, foot, ['cont', 'movies', 'series', 'live'].map(function (k) {
+      return (railData[k] || []).map(function (x) { return [x.id, x.name, x.poster || x.logo, x.dur ? Math.floor((x.pos || 0) / x.dur * 100) : 0]; });
+    })]);
+  }
   function render(keepAct) {
+    var sg = sign(); if (sg === drawn) return; drawn = sg;
     u = Theme.ui();
     var bg = Theme.bgUrl();
     s.el.className = 'screen scr-home' + (u.compact ? ' compact' : '') + (u.posters ? ' with-rails' : '');
@@ -260,50 +285,58 @@ small('settings', 'settings') + small('exit', 'exit') + '</div>' +
     var el = keepAct && s.el.querySelector(keepAct);
     s.focus(el || s.el.querySelector('[data-act=live]'));
   }
-  /* Garde l'élément choisi visible (défilement vertical de l'accueil, horizontal des rangées) */
+  /* Garde l'élément choisi visible. Les positions viennent de la mise en page (offset…) et non de l'écran :
+     elles restent justes même si on appuie vite, pendant que l'accueil est encore en train de glisser. */
+  function slide(el, axis, v) {
+    if (Number(el.getAttribute('data-' + axis) || 0) === v) return;
+    el.setAttribute('data-' + axis, v);
+    var t = 'translate3d(' + (axis === 'x' ? v + 'px,0,0)' : '0,' + v + 'px,0)'); el.style.webkitTransform = t; el.style.transform = t;
+  }
   var baseFocus = s.focus;
   s.focus = function (el) {
-    baseFocus(el);
     if (!el) return;
-    var sc = App.scale || 1, st = document.getElementById('stage').getBoundingClientRect();
-    var track = el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('rail-track') ? el.parentNode : null;
+    var par = el.parentNode, track = par && par.classList && par.classList.contains('rail-track') ? par : null, inner = q(s.el, '#hin'), ox = 0, oy = 0, box, x, y;
     if (track) {
-      var off = Number(track.getAttribute('data-x') || 0), r = el.getBoundingClientRect();
-      var left = (r.left - st.left) / sc, right = (r.right - st.left) / sc;
-      if (right > 1840) off -= right - 1840;
-      if (left < 80) off += 80 - left;
-      off = Math.min(0, off);
-      track.setAttribute('data-x', off);
-      track.style.transform = 'translateX(' + off + 'px)'; track.style.webkitTransform = 'translateX(' + off + 'px)';
+      ox = Number(track.getAttribute('data-x') || 0); x = 80 + el.offsetLeft - track.children[0].offsetLeft;
+      if (x + el.offsetWidth + ox > 1840) ox = 1840 - x - el.offsetWidth;
+      if (x + ox < 80) ox = 80 - x;
+      ox = Math.min(0, ox);
     }
-    var inner = q(s.el, '#hin');
     if (inner) {
-      var oy = Number(inner.getAttribute('data-y') || 0), box = el.closest ? (el.closest('.rail') || el.closest('.home-row') || el.closest('.home-main')) : el;
-      var rb = (box || el).getBoundingClientRect(), top = (rb.top - st.top) / sc, bot = (rb.bottom - st.top) / sc;
-      if (box && box.classList.contains('home-main')) oy = 0;
+      oy = Number(inner.getAttribute('data-y') || 0); box = track ? track.parentNode : par;
+      if (box.classList.contains('home-main')) oy = 0;
       else {
-        if (bot > 1040) oy -= bot - 1040;
-        if (top < 150) oy += 150 - top;
+        y = 110 + box.offsetTop;
+        if (y + box.offsetHeight + oy > 1040) oy = 1040 - y - box.offsetHeight;
+        if (y + oy < 150) oy = 150 - y;
+        oy = Math.min(0, oy);
       }
-      oy = Math.min(0, oy);
-      inner.setAttribute('data-y', oy);
-      inner.style.transform = 'translateY(' + oy + 'px)'; inner.style.webkitTransform = 'translateY(' + oy + 'px)';
     }
+    baseFocus(el);
+    if (track) slide(track, 'x', ox);
+    if (inner) slide(inner, 'y', oy);
   };
+  var sorted = {};
   function loadRails() {
     if (!u.posters) return Promise.resolve();
     var safe = function (pr) { return pr.catch(function () { return []; }); };
     var mode = Store.settings().adult;
     function blockedCats(cats) { var b = {}; if (mode === 'show' || (mode === 'pin' && App.pinOk)) return b; cats.forEach(function (c) { if (Api.isAdult(c.name)) b[c.id] = 1; }); return b; }
-    function recent(list, cats) {
+    /* le tri de tout le catalogue n'est refait que si la liste ou les catégories visibles ont changé */
+    function recent(k, list, cats) {
+      var vis = mode + (App.pinOk ? 1 : 0), m = sorted[k];
+      if (!m || m.list !== list || m.vis !== vis) m = sorted[k] = { list: list, vis: vis, out: pickRecent(list, cats) };
+      return m.out;
+    }
+    function pickRecent(list, cats) {
       var b = blockedCats(cats), l = list.filter(function (x) { return !b[x.cat]; });
       if (l.some(function (x) { return x.added > 0; })) l = l.slice().sort(function (a, c) { return c.added - a.added; });
       return l.slice(0, 20);
     }
     railData.cont = Store.history(pid).filter(function (h) { return !(h.kind === 'movie' && h.dur && h.pos >= h.dur * 0.95); }).slice(0, 20);
     var jobs = [];
-    if (u.rails.movies) jobs.push(Promise.all([safe(P.vodCategories()), safe(P.vod())]).then(function (r) { railData.movies = recent(r[1], r[0]); }));
-    if (u.rails.series) jobs.push(Promise.all([safe(P.seriesCategories()), safe(P.series())]).then(function (r) { railData.series = recent(r[1], r[0]); }));
+    if (u.rails.movies) jobs.push(Promise.all([safe(P.vodCategories()), safe(P.vod())]).then(function (r) { railData.movies = recent('movies', r[1], r[0]); }));
+    if (u.rails.series) jobs.push(Promise.all([safe(P.seriesCategories()), safe(P.series())]).then(function (r) { railData.series = recent('series', r[1], r[0]); }));
     if (u.rails.live) jobs.push(Promise.all([safe(P.liveCategories()), safe(P.live())]).then(function (r) {
       var m = {}, b = blockedCats(r[0]); r[1].forEach(function (x) { if (!b[x.cat]) m[x.id] = x; });
       railData.live = Store.recents(pid).map(function (id) { return m[id]; }).filter(Boolean);
@@ -318,14 +351,18 @@ small('settings', 'settings') + small('exit', 'exit') + '</div>' +
     else if (k === 'series') App.go('serie', { item: it });
     else App.go(it.kind === 'movie' ? 'movie' : 'serie', { item: it });
   }
-  function cur() { var a = s.fEl && (s.fEl.getAttribute('data-act') || ''); return a ? '[data-act="' + a + '"]' : null; }
+  function cur() {
+    var e = s.fEl; if (!e) return null;
+    var a = e.getAttribute('data-act'), r = e.getAttribute('data-rail');
+    return a ? '[data-act="' + a + '"]' : r ? '[data-rail="' + r + '"][data-i="' + e.getAttribute('data-i') + '"]' : null;
+  }
   s.show = function () {
     render();
     if (u.posters) loadRails().then(function () { if (App.top() === s) render(cur()); });
   };
   s.resume = function () {
-    var a = cur();
-    render(a);
+    P = App.provider;
+    render(cur());
     if (u.posters) loadRails().then(function () { if (App.top() === s) render(cur()); });
   };
   s.key = function (k) {
@@ -1324,7 +1361,7 @@ Screens.settings = function () {
   }
   function render() {
     var st = Store.settings(), act = s.fEl ? s.fEl.getAttribute('data-act') : null;
-    s.el.innerHTML = header('Paramètres') + '<div class="set-list scroll">' +
+    setRows(s, 'Paramètres',
       row('update', '⟳ Mettre à jour l\'appli', 'Version ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version), 'refresh') +
       row('custom', 'Personnaliser l\'accueil', 'Couleurs, photos, tuiles…', 'image') +
       row('fmt', 'Format des chaînes en direct', st.liveFormat === 'ts' ? 'MPEG-TS (recommandé TV)' : 'HLS (m3u8)', 'live') +
@@ -1335,8 +1372,8 @@ Screens.settings = function () {
       row('reload', 'Recharger les listes', '', 'refresh') +
       row('hist', 'Effacer l\'historique et la progression', '', 'del') +
       row('pls', 'Gérer les playlists', App.playlist ? App.playlist.name : '', 'list') +
-      row('about', 'À propos', 'Version ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version), 'tv') + '</div>';
-    s.fEl = null; s.focusAct(act || 'custom');
+      row('about', 'À propos', 'Version ' + ((window.KMSBoot && KMSBoot.running) || CONFIG.version), 'tv'));
+    if (!s.fEl) s.focusAct(act || 'custom');
   }
   function setPin(done) {
     App.dialog({ title: 'Nouveau code parental', msg: 'Choisissez un code de 4 chiffres. Il sera demandé pour ouvrir les catégories adultes.',

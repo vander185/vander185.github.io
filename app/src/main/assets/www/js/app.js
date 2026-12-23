@@ -133,8 +133,8 @@ var App = (function () {
     return d;
   };
   /* Menu vertical : items {label, icon, on, fn} */
-  A.menu = function (title, items, onCancel) {
-    var f = 0; items.forEach(function (it, i) { if (it.on) f = i; });
+  A.menu = function (title, items, onCancel, at) {
+    var f = 0; if (at != null) f = at; else items.forEach(function (it, i) { if (it.on) f = i; });
     return A.dialog({ title: title, menu: true, buttons: items, focus: f, onCancel: onCancel });
   };
   /* Code parental : demande le code puis appelle ok() */

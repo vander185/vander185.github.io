@@ -10,7 +10,7 @@ Screens.custom = function () {
   function render() {
     var u = Theme.ui(), act = s.fEl ? s.fEl.getAttribute('data-act') : null;
     var on = function (o) { var n = 0; for (var k in o) if (o[k]) n++; return n; };
-    s.el.innerHTML = header('Personnaliser l\'accueil') + '<div class="set-list scroll">' +
+    setRows(s, 'Personnaliser l\'accueil',
       '<div class="set-sec">Couleurs</div>' +
       row('accent', 'Couleur principale', '<i class="sw" style="background:' + Theme.ACCENTS[u.accent][1] + '"></i>' + Theme.ACCENTS[u.accent][0], 'tune') +
       row('ambiance', 'Ambiance de fond', Theme.AMBIANCES[u.ambiance][0], 'tune') +
@@ -26,8 +26,8 @@ Screens.custom = function () {
       row('tile:series', 'Tuile « ' + U.esc(Theme.tile('series').name) + ' »', tileVal('series'), 'series') +
       row('small', 'Petites tuiles affichées', on(u.small) + ' sur 6', 'list') +
       '<div class="set-sec"></div>' +
-      row('reset', 'Tout remettre par défaut', '', 'refresh') + '</div>';
-    s.fEl = null; s.focusAct(act || 'accent');
+      row('reset', 'Tout remettre par défaut', '', 'refresh'));
+    if (!s.fEl) s.focusAct(act || 'accent');
   }
   function tileVal(k) { var t = Theme.tile(k); return (t.img ? 'Photo' : Theme.TILE_COLORS[t.color][0]); }
   function upd(fn) { var u = Theme.ui(); fn(u); Theme.save(u); render(); }
@@ -37,14 +37,14 @@ Screens.custom = function () {
       return { label: lab, on: k === cur, fn: function () { apply(k); } };
     }));
   }
-  function toggles(title, map, getObj, key) {
+  function toggles(title, map, getObj, key, at) {
     var u = Theme.ui(), o = u[key];
-    App.menu(title, Object.keys(map).map(function (k) {
+    App.menu(title, Object.keys(map).map(function (k, i) {
       return { label: map[k], on: !!o[k], icon: o[k] ? 'check' : null, fn: function () {
         upd(function (x) { x[key][k] = !x[key][k]; });
-        setTimeout(function () { toggles(title, map, getObj, key); }, 0);
+        setTimeout(function () { toggles(title, map, getObj, key, i); }, 0);
       } };
-    }), function () {});
+    }), function () {}, at);
   }
   function pick(kind, title, then) {
     Theme.pickImage(kind, title, function (data) { then(data); render(); App.toast('Photo enregistrée'); });
