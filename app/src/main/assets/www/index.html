@@ -14,7 +14,7 @@ h1{margin:0;font-size:26px;font-weight:600}h1 b{color:var(--acc);font-weight:600
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .app{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .app .hd{display:flex;align-items:center;gap:14px}
-.app img{width:64px;height:64px;border-radius:16px}
+.app img{width:64px;height:64px}
 .app h2{margin:0;font-size:20px}
 .app .st{font-size:13px;color:var(--mut);margin-top:2px}
 .app .st.ok{color:var(--acc)}
@@ -35,7 +35,7 @@ html.tv .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
 html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:760px){html:not(.tv) .apps{grid-template-columns:1fr}.wrap{padding-left:14px;padding-right:14px}}
 @media (min-width:1200px){html{font-size:22px}}
-@media (min-width:1200px){.wrap{max-width:1500px}h1{font-size:40px}.sub{font-size:21px}.app{padding:28px;border-radius:28px}.app img{width:96px;height:96px;border-radius:22px}.app h2{font-size:30px}.app .st{font-size:19px}.app p{font-size:20px}button{font-size:22px;height:66px;padding:0 28px;border-radius:33px}.all .note{font-size:20px}}
+@media (min-width:1200px){.wrap{max-width:1500px}h1{font-size:40px}.sub{font-size:21px}.app{padding:28px;border-radius:28px}.app img{width:96px;height:96px}.app h2{font-size:30px}.app .st{font-size:19px}.app p{font-size:20px}button{font-size:22px;height:66px;padding:0 28px;border-radius:33px}.all .note{font-size:20px}}
 </style>
 </head>
 <body>
@@ -49,7 +49,7 @@ html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
 <div id="toast"></div>
 <script>
 'use strict';
-var PACK_VERSION='1.1.0';
+var PACK_VERSION='1.1.1';
 /* sur : 'tel' = appli pour téléphone, 'tv' = appli pour télé, rien = les deux */
 var APPS=[
  {id:'tel',sur:'tel',name:'KMS Tube',pkg:'com.mediashield.tube',img:'img/tel.png',url:'https://github.com/vander185/SmartTube/releases/download/mobile-latest/KMS.apk',desc:'YouTube sans publicité, pour le téléphone.'},
