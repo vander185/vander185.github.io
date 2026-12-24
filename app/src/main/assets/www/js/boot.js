@@ -10,7 +10,7 @@
  * Si une version téléchargée ne démarre pas, elle est écartée et la copie installée reprend la main.
  */
 (function () {
-  var SHELL = '1.0.6';                                   /* version de l'appli installée (copie de secours) */
+  var SHELL = '1.0.16';                                   /* version de l'appli installée (copie de secours) */
   var BASE = 'https://vander185.github.io/kms/player/';
   var CSS = 'css/style.css';
   var FILES = ['js/util.js', 'js/keys.js', 'js/storage.js', 'js/theme.js', 'js/api.js', 'js/remote.js', 'js/player.js',
