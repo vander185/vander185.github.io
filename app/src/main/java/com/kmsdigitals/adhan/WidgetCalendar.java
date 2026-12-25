@@ -48,6 +48,12 @@ public class WidgetCalendar extends AppWidgetProvider {
         v.setTextViewText(R.id.wc_month, Hijri.HM[p[1] - 1] + " " + p[2]);
         v.setTextViewText(R.id.wc_greg, Hijri.day(hj.today()));
         v.setTextViewText(R.id.wc_event, hj.nextLine());
+        if (Build.VERSION.SDK_INT < 26) { /* avant Android 8, le texte ne se réduit pas tout seul */
+            float col = (w - 26f) * 0.7f, rows = h - 16f;
+            Widgets.sp(v, R.id.wc_month, Math.min(rows * 0.28f, col / (0.62f * 14)));
+            Widgets.sp(v, R.id.wc_greg, Math.min(rows * 0.2f, col / (0.58f * Hijri.day(hj.today()).length())));
+            Widgets.sp(v, R.id.wc_event, Math.min(rows * 0.18f, col / (0.6f * Math.max(12, hj.nextLine().length()))));
+        }
         v.setOnClickPendingIntent(R.id.w_root, Widgets.openPage(c, "calendar"));
         return v;
     }
@@ -66,6 +72,10 @@ public class WidgetCalendar extends AppWidgetProvider {
         v.setTextViewText(R.id.wc_month, Hijri.HM[m - 1] + " " + y);
         v.setTextViewText(R.id.wc_sub, "\u200E" + Hijri.HM_AR[m - 1] + "\u200E  ·  " + Hijri.MONTHS[fm] + (fy != ly ? " " + fy : "") + (fm != lm ? " – " + Hijri.MONTHS[lm] : "") + " " + ly);
         v.setTextViewText(R.id.wc_event, hj.nextLine());
+        if (Build.VERSION.SDK_INT < 26) {
+            Widgets.sp(v, R.id.wc_sub, Math.min(11f, (w - 108f) / (0.5f * 38)));
+            Widgets.sp(v, R.id.wc_event, Math.min(13f, (w - 20f) / (0.6f * Math.max(12, hj.nextLine().length()))));
+        }
 
         float cellW = (w - 20f) / 7f - 3f, cellH = (h - 20f - 38f - 16f - 24f) / rows - 3f;
         float big = Math.max(9f, Math.min(20f, Math.min(cellH * 0.46f, cellW * 0.44f))), small = Math.max(6.5f, Math.min(11f, big * 0.6f));
