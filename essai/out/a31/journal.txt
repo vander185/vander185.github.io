@@ -1,0 +1,46 @@
+Performing Streamed Install
+Success
+== accueil
+12-25 10:58:34.901  3331  3331 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:34.955  3331  3331 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:35.016  3331  3331 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 10:58:35.026  3331  3331 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:35.046  3331  3331 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:58:35.064  3331  3331 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 10:58:35.106  3331  3331 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 10:58:35.136  3331  3331 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 10:58:40.221  3331  3331 I ESSAI   : FINI densite=2.8125
+== accueil_clair
+12-25 10:58:44.474  3986  3986 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:44.516  3986  3986 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:44.530  3986  3986 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 10:58:44.543  3986  3986 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:44.560  3986  3986 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:58:44.566  3986  3986 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 10:58:44.595  3986  3986 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 10:58:44.609  3986  3986 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 10:58:46.722  4427  4445 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 10:58:49.639  3986  3986 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x42
+12-25 10:58:49.639  3986  3986 I ESSAI   : FINI densite=2.8125
+== calendrier
+12-25 10:58:52.783  6058  6058 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 10:58:52.812  6058  6058 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 10:58:52.823  6058  6058 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 10:58:57.846  6058  6058 I ESSAI   : FINI densite=2.8125
+== calendrier_clair
+12-25 10:59:01.734  6274  6274 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 10:59:01.758  6274  6274 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 10:59:01.769  6274  6274 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 10:59:06.787  6274  6274 I ESSAI   : FINI densite=2.8125
+== divers
+12-25 10:59:10.470  6525  6525 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 10:59:10.491  6525  6525 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 10:59:10.499  6525  6525 I ESSAI   : WidgetQuran 344x300 posé=true
+12-25 10:59:10.503  6525  6525 I ESSAI   : WidgetCalendar 210x200 posé=true
+12-25 10:59:10.515  6525  6525 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 10:59:15.528  6525  6525 I ESSAI   : FINI densite=2.8125
+== vide
+12-25 10:59:19.288  6642  6642 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:59:19.302  6642  6642 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:59:19.314  6642  6642 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:59:24.329  6642  6642 I ESSAI   : FINI densite=2.8125
