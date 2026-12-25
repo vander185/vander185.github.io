@@ -46,11 +46,13 @@ public class EssaiWidgets extends Activity {
         for (String s : getIntent().getStringExtra("liste").split(";")) {
             String[] p = s.split(",");
             int x = Integer.parseInt(p[1]), y = Integer.parseInt(p[2]), w = Integer.parseInt(p[3]), h = Integer.parseInt(p[4]);
+            int wl = w, hl = h; /* taille quand l'écran est couché */
+            if (p.length > 8) { wl = Integer.parseInt(p[7]); hl = Integer.parseInt(p[8]); }
             int id = host.allocateAppWidgetId();
             Bundle o = new Bundle();
-            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, w);
-            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, h); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h);
-            if (Build.VERSION.SDK_INT >= 31) { ArrayList<SizeF> z = new ArrayList<>(); z.add(new SizeF(w, h)); o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, z); }
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, wl);
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, hl); o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h);
+            if (Build.VERSION.SDK_INT >= 31) { ArrayList<SizeF> z = new ArrayList<>(); z.add(new SizeF(w, h)); if (wl != w || hl != h) z.add(new SizeF(wl, hl)); o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, z); }
             boolean ok = m.bindAppWidgetIdIfAllowed(id, new ComponentName(this, "com.kmsdigitals.adhan." + p[0]), o);
             Log.i("ESSAI", p[0] + " " + w + "x" + h + " posé=" + ok);
             if (!ok) continue;
@@ -61,6 +63,7 @@ public class EssaiWidgets extends Activity {
                 v.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View q, android.graphics.Outline g) { g.setRoundRect(0, 0, q.getWidth(), q.getHeight(), r); } });
                 v.setClipToOutline(true);
             }
+            if (p.length > 8 && getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) { x = Integer.parseInt(p[5]); y = Integer.parseInt(p[6]); w = wl; h = hl; }
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(w * d), Math.round(h * d));
             lp.leftMargin = Math.round(x * d); lp.topMargin = Math.round(y * d);
             root.addView(v, lp);

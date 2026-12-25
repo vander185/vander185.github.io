@@ -19,6 +19,13 @@ page accueil_clair "$G" --es mosquee "'Mosquée Al Khalil'" --ez clair true
 page calendrier "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --es mosquee "'Mosquée Al Khalil'"
 page calendrier_clair "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --ez clair true --ei page 1
 page divers "WidgetLarge,20,30,290,120;WidgetLarge,20,162,344,94;WidgetQuran,20,268,344,300;WidgetCalendar,20,580,210,200;WidgetSmall,242,580,122,160" --es mosquee "'Grande Mosquée et centre islamique et culturel de Belgique'"
+T="WidgetLarge,20,30,344,200,20,20,480,130;WidgetSmall,20,240,168,94,520,20,250,70;WidgetQuran,20,345,344,200,20,160,480,150;WidgetCalendar,20,556,344,260,520,100,280,230"
+page debout "$T" --es mosquee "'Mosquée Al Khalil'"
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4
+page couche "$T" --es mosquee "'Mosquée Al Khalil'"
+page lourd_couche "WidgetQuran,20,20,344,740,20,20,740,320"
+adb shell settings put system user_rotation 0; sleep 4
+page lourd "WidgetQuran,20,20,344,740,20,20,740,320"
 page apercu "WidgetCalendar,20,30,344,362;WidgetQuran,20,410,344,163" --ei page 50
 page vide "WidgetSmall,20,30,168,94;WidgetLarge,20,136,344,200;WidgetSmall,20,348,168,200" --ez vide true
 adb logcat -d | grep -E "FATAL|RemoteViews|AppWidget" | grep -iE "error|fail|exception|memory" | head -20
