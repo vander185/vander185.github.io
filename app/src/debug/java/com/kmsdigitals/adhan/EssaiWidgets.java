@@ -24,6 +24,9 @@ public class EssaiWidgets extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (getIntent().getBooleanExtra("couche", false) && getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); return; /* l'écran se couche, puis tout recommence */
+        }
         String nom = getIntent().getStringExtra("mosquee");
         int an = Calendar.getInstance().get(Calendar.YEAR);
         try {
