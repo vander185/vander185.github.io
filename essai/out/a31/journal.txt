@@ -1,178 +1,143 @@
 Performing Streamed Install
 Success
 == accueil
-12-25 13:52:04.976  3120  3120 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:05.069  3120  3120 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:05.119  3120  3120 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:52:05.144  3120  3120 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:52:05.236  3120  3120 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:52:05.270  3120  3120 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 13:52:05.345  3120  3120 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 13:52:05.366  3120  3120 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:52:10.575  3120  3120 I ESSAI   : FINI accueil densite=2.8125
+12-25 14:07:17.054  2872  2872 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:17.098  2872  2872 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:17.115  2872  2872 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:07:17.132  2872  2872 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:07:17.248  2872  2872 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:07:17.404  2872  2872 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 14:07:17.505  2872  2872 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 14:07:17.542  2872  2872 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:07:22.625  2872  2872 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x35
+12-25 14:07:22.625  2872  2872 I ESSAI   : FINI accueil densite=2.8125
 == accueil_clair
-12-25 13:52:16.433  3828  3828 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:16.486  3828  3828 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:16.507  3828  3828 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:52:16.533  3828  3828 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:52:16.603  3828  3828 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:52:16.624  3828  3828 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 13:52:16.691  3828  3828 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 13:52:16.696  3828  3828 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:52:21.749  3828  3828 W ESSAI   : COUPE « Chourouk » 110x80 dans 127x74
-12-25 13:52:21.750  3828  3828 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x35
-12-25 13:52:21.750  3828  3828 I ESSAI   : FINI accueil_clair densite=2.8125
+12-25 14:07:27.997  3540  3540 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:28.156  3540  3540 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:28.195  3540  3540 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:07:28.220  3540  3540 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:07:28.344  3540  3540 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:07:28.398  3540  3540 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 14:07:28.468  3540  3540 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 14:07:28.481  3540  3540 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:07:33.532  3540  3540 I ESSAI   : FINI accueil_clair densite=2.8125
 == iqama_avant
-12-25 13:52:26.391  4335  4335 I ESSAI   : heures [05:34, 07:34, 11:04, 12:47, 15:04, 17:04] maintenant Fri Dec 25 13:52:26 UTC 2026
-12-25 13:52:26.502  4335  4335 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:26.538  4335  4335 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:26.564  4335  4335 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:52:26.615  4335  4335 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:52:26.653  4335  4335 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:52:26.735  4335  4335 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:52:26.760  4335  4335 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:52:26.837  4335  4335 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:52:31.894  4335  4335 W ESSAI   : COUPE « Chourouk » 110x80 dans 127x74
-12-25 13:52:31.894  4335  4335 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x35
-12-25 13:52:31.894  4335  4335 I ESSAI   : FINI iqama_avant densite=2.8125
-12-25 13:52:32.985  5499  5527 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 14:07:38.015  4230  4230 I ESSAI   : heures [05:49, 07:49, 11:19, 13:02, 15:19, 17:19] maintenant Fri Dec 25 14:07:38 UTC 2026
+12-25 14:07:38.063  4230  4230 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:38.104  4230  4230 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:38.113  4230  4230 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:07:38.146  4230  4230 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:07:38.155  4230  4230 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:07:38.165  4230  4230 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:07:38.174  4230  4230 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:07:38.203  4230  4230 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:07:43.235  4230  4230 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x35
+12-25 14:07:43.235  4230  4230 I ESSAI   : FINI iqama_avant densite=2.8125
 == iqama_avant_tailles
-12-25 13:52:35.318  5676  5695 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
-12-25 13:52:35.942  5711  5711 I ESSAI   : heures [05:34, 07:34, 11:04, 12:47, 15:04, 17:04] maintenant Fri Dec 25 13:52:35 UTC 2026
-12-25 13:52:35.994  5711  5711 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 13:52:36.039  5711  5711 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 13:52:36.061  5711  5711 I ESSAI   : WidgetLarge 344x130 posé=true
-12-25 13:52:36.078  5711  5711 I ESSAI   : WidgetLarge 344x260 posé=true
-12-25 13:52:36.100  5711  5711 I ESSAI   : WidgetSmall 250x60 posé=true
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Fajr » 58x40 dans 101x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Chourouk » 91x80 dans 101x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Duhr » 72x40 dans 101x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Asr » 52x40 dans 102x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Maghrib » 99x80 dans 102x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Isha » 65x40 dans 102x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Fajr » 58x40 dans 126x24
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « 07:00 » 90x40 dans 126x37
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « +10 min » 91x29 dans 126x20
-12-25 13:52:41.124  5711  5711 W ESSAI   : COUPE « Chourouk » 110x80 dans 127x24
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « 08:42 » 90x40 dans 127x37
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « Duhr » 72x40 dans 127x24
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « 12:40 » 90x40 dans 127x37
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « Asr » 52x40 dans 127x24
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « 14:22 » 90x40 dans 127x37
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « Maghrib » 126x40 dans 127x24
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « 16:38 » 90x40 dans 127x37
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « +7 min » 77x29 dans 127x20
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « Isha » 65x40 dans 127x24
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « 18:21 » 90x40 dans 127x37
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
-12-25 13:52:41.125  5711  5711 W ESSAI   : COUPE « Chourouk » 110x80 dans 127x41
-12-25 13:52:41.125  5711  5711 I ESSAI   : FINI iqama_avant_tailles densite=2.8125
+12-25 14:07:47.091  5005  5005 I ESSAI   : heures [05:49, 07:49, 11:19, 13:02, 15:19, 17:19] maintenant Fri Dec 25 14:07:47 UTC 2026
+12-25 14:07:47.271  5005  5005 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 14:07:47.370  5005  5005 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 14:07:47.408  5005  5005 I ESSAI   : WidgetLarge 344x130 posé=true
+12-25 14:07:47.437  5005  5005 I ESSAI   : WidgetLarge 344x260 posé=true
+12-25 14:07:47.476  5005  5005 I ESSAI   : WidgetSmall 250x60 posé=true
+12-25 14:07:49.098  5350  5371 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Chourouk » 94x58 dans 101x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Fajr » 42x29 dans 126x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 07:00 » 94x43 dans 126x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « +10 min » 91x29 dans 126x20
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Chourouk » 107x29 dans 127x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 08:42 » 94x43 dans 127x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Duhr » 52x29 dans 127x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 12:40 » 94x43 dans 127x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Asr » 37x29 dans 127x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 14:22 » 94x43 dans 127x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Maghrib » 92x29 dans 127x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 16:38 » 94x43 dans 127x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « +7 min » 77x29 dans 127x20
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « Isha » 48x29 dans 127x24
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « 18:21 » 94x43 dans 127x37
+12-25 14:07:52.510  5005  5005 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:07:52.511  5005  5005 I ESSAI   : FINI iqama_avant_tailles densite=2.8125
 == iqama_attente
-12-25 13:52:45.039  6213  6213 I ESSAI   : heures [04:19, 06:19, 09:49, 11:32, 13:49, 15:49] maintenant Fri Dec 25 13:52:45 UTC 2026
-12-25 13:52:45.168  6213  6213 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:45.206  6213  6213 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:52:45.223  6213  6213 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:52:45.255  6213  6213 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:52:45.268  6213  6213 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:52:45.282  6213  6213 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:52:45.299  6213  6213 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:52:45.318  6213  6213 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:52:50.345  6213  6213 I ESSAI   : FINI iqama_attente densite=2.8125
+12-25 14:07:56.620  5874  5874 I ESSAI   : heures [04:34, 06:34, 10:04, 11:47, 14:04, 16:04] maintenant Fri Dec 25 14:07:56 UTC 2026
+12-25 14:07:56.724  5874  5874 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:56.761  5874  5874 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:07:56.779  5874  5874 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:07:56.816  5874  5874 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:07:56.838  5874  5874 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:07:56.873  5874  5874 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:07:56.889  5874  5874 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:07:56.904  5874  5874 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:08:01.937  5874  5874 I ESSAI   : FINI iqama_attente densite=2.8125
 == iqama_attente_tailles
-12-25 13:52:53.931  6406  6406 I ESSAI   : heures [04:19, 06:19, 09:49, 11:32, 13:49, 15:49] maintenant Fri Dec 25 13:52:53 UTC 2026
-12-25 13:52:53.991  6406  6406 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 13:52:54.032  6406  6406 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 13:52:54.048  6406  6406 I ESSAI   : WidgetLarge 344x130 posé=true
-12-25 13:52:54.063  6406  6406 I ESSAI   : WidgetLarge 344x260 posé=true
-12-25 13:52:54.082  6406  6406 I ESSAI   : WidgetSmall 250x60 posé=true
-12-25 13:52:59.118  6406  6406 I ESSAI   : FINI iqama_attente_tailles densite=2.8125
+12-25 14:08:05.269  6277  6299 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 14:08:06.128  6339  6339 I ESSAI   : heures [04:35, 06:35, 10:05, 11:48, 14:05, 16:05] maintenant Fri Dec 25 14:08:06 UTC 2026
+12-25 14:08:06.280  6339  6339 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 14:08:06.348  6339  6339 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 14:08:06.391  6339  6339 I ESSAI   : WidgetLarge 344x130 posé=true
+12-25 14:08:06.430  6339  6339 I ESSAI   : WidgetLarge 344x260 posé=true
+12-25 14:08:06.467  6339  6339 I ESSAI   : WidgetSmall 250x60 posé=true
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Fajr » 42x29 dans 126x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 07:00 » 94x43 dans 126x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « +10 min » 91x29 dans 126x20
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Chourouk » 107x29 dans 127x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 08:42 » 94x43 dans 127x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Duhr » 52x29 dans 127x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 12:40 » 94x43 dans 127x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Asr » 37x29 dans 127x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 14:22 » 94x43 dans 127x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Maghrib » 92x29 dans 127x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 16:38 » 94x43 dans 127x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « +7 min » 77x29 dans 127x20
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « Isha » 48x29 dans 127x24
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « 18:21 » 94x43 dans 127x37
+12-25 14:08:11.654  6339  6339 W ESSAI   : COUPE « +10 min » 91x29 dans 127x20
+12-25 14:08:11.655  6339  6339 I ESSAI   : FINI iqama_attente_tailles densite=2.8125
 == iqama_jumua
-12-25 13:53:02.840  6815  6815 I ESSAI   : heures [05:35, 07:35, 11:05, 12:48, 15:05, 17:05] maintenant Fri Dec 25 13:53:02 UTC 2026
-12-25 13:53:02.905  6815  6815 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:53:02.924  6815  6815 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:53:02.930  6815  6815 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:53:02.955  6815  6815 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:53:02.967  6815  6815 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:53:02.975  6815  6815 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:53:02.983  6815  6815 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:53:02.991  6815  6815 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:53:08.011  6815  6815 I ESSAI   : FINI iqama_jumua densite=2.8125
+12-25 14:08:15.723  6658  6658 I ESSAI   : heures [05:50, 07:50, 11:20, 13:03, 15:20, 17:20] maintenant Fri Dec 25 14:08:15 UTC 2026
+12-25 14:08:15.810  6658  6658 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:08:15.840  6658  6658 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:08:15.854  6658  6658 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:08:15.885  6658  6658 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:08:15.895  6658  6658 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:08:15.906  6658  6658 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:08:15.917  6658  6658 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:08:15.926  6658  6658 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:08:21.024  6658  6658 I ESSAI   : FINI iqama_jumua densite=2.8125
 == iqama_nuit
-12-25 13:53:12.149  6947  6947 I ESSAI   : heures [01:23, 03:23, 06:53, 08:36, 10:53, 12:53] maintenant Fri Dec 25 13:53:12 UTC 2026
-12-25 13:53:12.192  6947  6947 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:53:12.217  6947  6947 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:53:12.226  6947  6947 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:53:12.247  6947  6947 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:53:12.255  6947  6947 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:53:12.263  6947  6947 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:53:12.270  6947  6947 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:53:12.277  6947  6947 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:53:17.295  6947  6947 I ESSAI   : FINI iqama_nuit densite=2.8125
+12-25 14:08:25.636  6786  6786 I ESSAI   : heures [01:38, 03:38, 07:08, 08:51, 11:08, 13:08] maintenant Fri Dec 25 14:08:25 UTC 2026
+12-25 14:08:25.744  6786  6786 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:08:25.775  6786  6786 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:08:25.794  6786  6786 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:08:25.829  6786  6786 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:08:25.845  6786  6786 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:08:25.865  6786  6786 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:08:25.890  6786  6786 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:08:25.915  6786  6786 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:08:30.944  6786  6786 I ESSAI   : FINI iqama_nuit densite=2.8125
 == passage_athan
-12-25 13:54:03.493  7261  7261 I ESSAI   : heures [04:25, 06:25, 09:55, 11:38, 13:55, 15:55] maintenant Fri Dec 25 13:54:03 UTC 2026
-12-25 13:54:03.534  7261  7261 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:54:03.554  7261  7261 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:54:03.563  7261  7261 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:54:03.583  7261  7261 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:54:03.590  7261  7261 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:54:03.598  7261  7261 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:54:03.605  7261  7261 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:54:03.613  7261  7261 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:55:18.633  7261  7261 I ESSAI   : FINI passage_athan densite=2.8125
+12-25 14:09:03.829  7055  7055 I ESSAI   : heures [04:40, 06:40, 10:10, 11:53, 14:10, 16:10] maintenant Fri Dec 25 14:09:03 UTC 2026
+12-25 14:09:03.878  7055  7055 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:09:03.901  7055  7055 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:09:03.910  7055  7055 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:09:03.934  7055  7055 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:09:03.946  7055  7055 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:09:03.956  7055  7055 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:09:03.968  7055  7055 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:09:03.978  7055  7055 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:10:19.000  7055  7055 I ESSAI   : FINI passage_athan densite=2.8125
 == passage_iqama
-12-25 13:56:04.225  7565  7565 I ESSAI   : heures [04:27, 06:27, 09:57, 11:40, 13:57, 15:57] maintenant Fri Dec 25 13:56:04 UTC 2026
-12-25 13:56:04.267  7565  7565 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:56:04.284  7565  7565 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:56:04.292  7565  7565 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:56:04.316  7565  7565 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 13:56:04.324  7565  7565 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 13:56:04.331  7565  7565 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:56:04.339  7565  7565 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 13:56:04.346  7565  7565 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 13:58:19.367  7565  7565 I ESSAI   : FINI passage_iqama densite=2.8125
-== calendrier
-12-25 13:58:23.160  8167  8167 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 13:58:23.186  8167  8167 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 13:58:23.199  8167  8167 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 13:58:28.221  8167  8167 I ESSAI   : FINI calendrier densite=2.8125
-== calendrier_clair
-12-25 13:58:31.846  8239  8239 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 13:58:31.899  8239  8239 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 13:58:31.911  8239  8239 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 13:58:36.931  8239  8239 I ESSAI   : FINI calendrier_clair densite=2.8125
-== divers
-12-25 13:58:40.548  8313  8313 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 13:58:40.576  8313  8313 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 13:58:40.592  8313  8313 I ESSAI   : WidgetQuran 344x300 posé=true
-12-25 13:58:40.598  8313  8313 I ESSAI   : WidgetCalendar 210x200 posé=true
-12-25 13:58:40.615  8313  8313 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 13:58:45.635  8313  8313 I ESSAI   : FINI divers densite=2.8125
-== debout
-12-25 13:58:49.609  8385  8385 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:58:49.639  8385  8385 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:58:49.650  8385  8385 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 13:58:49.656  8385  8385 I ESSAI   : WidgetCalendar 344x260 posé=true
-12-25 13:59:05.682  8385  8385 I ESSAI   : FINI debout densite=2.8125
-== couche
-12-25 13:59:09.139  8505  8505 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 13:59:09.215  8505  8505 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 13:59:09.231  8505  8505 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 13:59:09.238  8505  8505 I ESSAI   : WidgetCalendar 344x260 posé=true
-12-25 13:59:25.289  8505  8505 I ESSAI   : FINI couche densite=2.8125
-== lourd_couche
-12-25 13:59:29.894  8629  8629 I ESSAI   : WidgetQuran 344x740 posé=true
-12-25 13:59:45.927  8629  8629 I ESSAI   : FINI lourd_couche densite=2.8125
-== lourd
-12-25 13:59:49.618  8737  8737 I ESSAI   : WidgetQuran 344x740 posé=true
-12-25 14:00:05.654  8737  8737 I ESSAI   : FINI lourd densite=2.8125
-== apercu
-12-25 14:00:09.540  8841  8841 I ESSAI   : WidgetCalendar 344x362 posé=true
-12-25 14:00:09.561  8841  8841 I ESSAI   : WidgetQuran 344x163 posé=true
-12-25 14:00:14.588  8841  8841 I ESSAI   : FINI apercu densite=2.8125
-== vide
-12-25 14:00:18.128  8911  8911 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:00:18.146  8911  8911 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:00:18.167  8911  8911 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:00:23.186  8911  8911 I ESSAI   : FINI vide densite=2.8125
+12-25 14:11:04.167  7392  7392 I ESSAI   : heures [04:42, 06:42, 10:12, 11:55, 14:12, 16:12] maintenant Fri Dec 25 14:11:04 UTC 2026
+12-25 14:11:04.212  7392  7392 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:11:04.232  7392  7392 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 14:11:04.242  7392  7392 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 14:11:04.266  7392  7392 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 14:11:04.276  7392  7392 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 14:11:04.284  7392  7392 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 14:11:04.291  7392  7392 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 14:11:04.300  7392  7392 I ESSAI   : WidgetSmall 150x70 posé=true
+12-25 14:13:19.320  7392  7392 I ESSAI   : FINI passage_iqama densite=2.8125
