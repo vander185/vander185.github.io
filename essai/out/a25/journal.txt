@@ -1,117 +1,184 @@
 Performing Streamed Install
 Success
 == accueil
-12-25 11:04:41.404  3976  3976 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:04:41.408  3976  3976 D AndroidRuntime: CheckJNI is OFF
-12-25 11:04:41.494  3976  3976 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:04:41.498  3976  3976 D AndroidRuntime: Shutting down VM
-12-25 11:04:42.660  4125  4125 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:04:42.662  4125  4125 D AndroidRuntime: CheckJNI is OFF
-12-25 11:04:42.708  4125  4125 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:04:43.021  4160  4160 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:43.091  4160  4160 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:43.104  4160  4160 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 11:04:43.106  4160  4160 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:04:43.119  4160  4160 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:04:43.145  4160  4160 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 11:04:43.179  4160  4160 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 11:04:43.180  4160  4160 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 11:04:43.831  4125  4125 D AndroidRuntime: Shutting down VM
-12-25 11:04:48.216  4160  4160 I ESSAI   : FINI densite=2.625
+12-25 11:15:48.461  3789  3789 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:15:48.462  3789  3789 D AndroidRuntime: CheckJNI is OFF
+12-25 11:15:48.525  3789  3789 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:15:48.526  3789  3789 D AndroidRuntime: Shutting down VM
+12-25 11:15:49.695  4026  4026 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:15:49.696  4026  4026 D AndroidRuntime: CheckJNI is OFF
+12-25 11:15:49.737  4026  4026 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:15:49.929  4058  4058 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:15:49.965  4058  4058 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:15:50.006  4058  4058 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 11:15:50.064  4058  4058 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:15:50.092  4058  4058 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:15:50.096  4058  4058 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 11:15:50.120  4058  4058 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 11:15:50.130  4058  4058 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 11:15:50.743  4026  4026 D AndroidRuntime: Shutting down VM
+12-25 11:15:55.142  4058  4058 I ESSAI   : FINI densite=2.625
 == accueil_clair
-12-25 11:04:50.111  4511  4511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:04:50.112  4511  4511 D AndroidRuntime: CheckJNI is OFF
-12-25 11:04:50.146  4511  4511 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:04:50.161  4511  4511 D AndroidRuntime: Shutting down VM
-12-25 11:04:51.310  4530  4530 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:04:51.311  4530  4530 D AndroidRuntime: CheckJNI is OFF
-12-25 11:04:51.341  4530  4530 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:04:51.468  4539  4539 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:51.488  4539  4539 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:51.520  4539  4539 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 11:04:51.560  4539  4539 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:04:51.603  4539  4539 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:04:51.615  4539  4539 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 11:04:51.629  4539  4539 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 11:04:51.634  4539  4539 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 11:04:52.005  4530  4530 D AndroidRuntime: Shutting down VM
-12-25 11:04:56.646  4539  4539 I ESSAI   : FINI densite=2.625
+12-25 11:15:57.512  4435  4435 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:15:57.512  4435  4435 D AndroidRuntime: CheckJNI is OFF
+12-25 11:15:57.541  4435  4435 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:15:57.550  4435  4435 D AndroidRuntime: Shutting down VM
+12-25 11:15:58.679  4453  4453 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:15:58.680  4453  4453 D AndroidRuntime: CheckJNI is OFF
+12-25 11:15:58.708  4453  4453 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:15:58.861  4462  4462 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:15:58.919  4462  4462 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:15:58.954  4462  4462 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 11:15:58.958  4462  4462 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:15:58.970  4462  4462 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:15:58.974  4462  4462 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 11:15:58.987  4462  4462 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 11:15:58.991  4462  4462 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 11:15:59.340  4453  4453 D AndroidRuntime: Shutting down VM
+12-25 11:16:03.998  4462  4462 I ESSAI   : FINI densite=2.625
 == calendrier
-12-25 11:04:58.870  4620  4620 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:04:58.871  4620  4620 D AndroidRuntime: CheckJNI is OFF
-12-25 11:04:58.899  4620  4620 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:04:58.913  4620  4620 D AndroidRuntime: Shutting down VM
-12-25 11:05:00.013  4637  4637 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:00.014  4637  4637 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:00.043  4637  4637 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:00.161  4646  4646 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 11:05:00.205  4646  4646 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 11:05:00.237  4646  4646 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 11:05:00.544  4637  4637 D AndroidRuntime: Shutting down VM
-12-25 11:05:05.271  4646  4646 I ESSAI   : FINI densite=2.625
+12-25 11:16:06.186  4543  4543 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:06.187  4543  4543 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:06.214  4543  4543 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:06.233  4543  4543 D AndroidRuntime: Shutting down VM
+12-25 11:16:07.343  4564  4564 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:07.344  4564  4564 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:07.372  4564  4564 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:07.547  4573  4573 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 11:16:07.609  4573  4573 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:07.650  4573  4573 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 11:16:07.964  4564  4564 D AndroidRuntime: Shutting down VM
+12-25 11:16:12.663  4573  4573 I ESSAI   : FINI densite=2.625
 == calendrier_clair
-12-25 11:05:07.203  4702  4702 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:07.204  4702  4702 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:07.233  4702  4702 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:07.242  4702  4702 D AndroidRuntime: Shutting down VM
-12-25 11:05:08.353  4722  4722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:08.355  4722  4722 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:08.383  4722  4722 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:08.511  4731  4731 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 11:05:08.553  4731  4731 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 11:05:08.591  4731  4731 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 11:05:08.845  4722  4722 D AndroidRuntime: Shutting down VM
-12-25 11:05:13.606  4731  4731 I ESSAI   : FINI densite=2.625
+12-25 11:16:14.684  4636  4636 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:14.685  4636  4636 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:14.712  4636  4636 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:14.716  4636  4636 D AndroidRuntime: Shutting down VM
+12-25 11:16:15.827  4658  4658 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:15.828  4658  4658 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:15.856  4658  4658 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:16.031  4667  4667 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 11:16:16.088  4667  4667 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:16.116  4667  4667 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 11:16:16.405  4658  4658 D AndroidRuntime: Shutting down VM
+12-25 11:16:21.129  4667  4667 I ESSAI   : FINI densite=2.625
 == divers
-12-25 11:05:15.462  4793  4793 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:15.464  4793  4793 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:15.493  4793  4793 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:15.504  4793  4793 D AndroidRuntime: Shutting down VM
-12-25 11:05:16.611  4811  4811 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:16.612  4811  4811 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:16.641  4811  4811 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:16.805  4820  4820 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 11:05:16.850  4820  4820 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 11:05:16.863  4820  4820 I ESSAI   : WidgetQuran 344x300 posé=true
-12-25 11:05:16.867  4820  4820 I ESSAI   : WidgetCalendar 210x200 posé=true
-12-25 11:05:16.884  4820  4820 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 11:05:17.210  4811  4811 D AndroidRuntime: Shutting down VM
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 10 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 11 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 12 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 13 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 14 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 15 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 16 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 17 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 18 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 19 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 W ESSAI   : COUPE « 20 » 20x20 dans 20x17
-12-25 11:05:21.896  4820  4820 I ESSAI   : FINI densite=2.625
+12-25 11:16:23.082  4722  4722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:23.082  4722  4722 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:23.110  4722  4722 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:23.136  4722  4722 D AndroidRuntime: Shutting down VM
+12-25 11:16:24.244  4741  4741 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:24.245  4741  4741 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:24.273  4741  4741 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:24.433  4750  4750 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 11:16:24.554  4750  4750 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 11:16:24.559  4750  4750 I ESSAI   : WidgetQuran 344x300 posé=true
+12-25 11:16:24.567  4750  4750 I ESSAI   : WidgetCalendar 210x200 posé=true
+12-25 11:16:24.582  4750  4750 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 11:16:25.005  4741  4741 D AndroidRuntime: Shutting down VM
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 10 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 11 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 12 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 13 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 14 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 15 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 16 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 17 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 18 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 19 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 W ESSAI   : COUPE « 20 » 20x20 dans 20x17
+12-25 11:16:29.593  4750  4750 I ESSAI   : FINI densite=2.625
+== debout
+12-25 11:16:31.820  4804  4804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:31.821  4804  4804 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:31.848  4804  4804 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:31.862  4804  4804 D AndroidRuntime: Shutting down VM
+12-25 11:16:32.963  4821  4821 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:32.964  4821  4821 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:32.991  4821  4821 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:33.165  4830  4830 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:33.201  4830  4830 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:33.230  4830  4830 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:33.267  4830  4830 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:16:33.653  4821  4821 D AndroidRuntime: Shutting down VM
+12-25 11:16:38.302  4830  4830 I ESSAI   : FINI densite=2.625
+== couche
+12-25 11:16:40.423  4882  4882 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:40.424  4882  4882 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:40.452  4882  4882 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-25 11:16:40.453  4882  4882 D AndroidRuntime: Shutting down VM
+12-25 11:16:40.571  4892  4892 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:40.572  4892  4892 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:40.599  4892  4892 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-25 11:16:40.600  4892  4892 D AndroidRuntime: Shutting down VM
+12-25 11:16:40.700  4830  4830 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:40.746  4830  4830 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:40.775  4830  4830 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:40.789  4830  4830 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:16:44.710  4908  4908 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:44.711  4908  4908 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:44.738  4908  4908 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:44.792  4908  4908 D AndroidRuntime: Shutting down VM
+12-25 11:16:45.916  4927  4927 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:45.917  4927  4927 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:45.945  4927  4927 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:46.187  4936  4936 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:46.270  4936  4936 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:46.317  4936  4936 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:46.347  4936  4936 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:16:46.827  4927  4927 D AndroidRuntime: Shutting down VM
+12-25 11:16:51.417  4936  4936 I ESSAI   : FINI densite=2.625
+== lourd_couche
+12-25 11:16:53.652  5073  5073 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:53.653  5073  5073 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:53.680  5073  5073 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:53.721  5073  5073 D AndroidRuntime: Shutting down VM
+12-25 11:16:54.834  5092  5092 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:16:54.835  5092  5092 D AndroidRuntime: CheckJNI is OFF
+12-25 11:16:54.863  5092  5092 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:16:55.116  5101  5101 I ESSAI   : WidgetQuran 344x740 posé=true
+12-25 11:16:55.615  5092  5092 D AndroidRuntime: Shutting down VM
+12-25 11:17:00.187  5101  5101 I ESSAI   : FINI densite=2.625
+== lourd
+12-25 11:17:02.323  5169  5169 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:02.324  5169  5169 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:02.351  5169  5169 D AndroidRuntime: Calling main entry com.android.commands.settings.SettingsCmd
+12-25 11:17:02.353  5169  5169 D AndroidRuntime: Shutting down VM
+12-25 11:17:02.467  5101  5101 I ESSAI   : WidgetQuran 344x740 posé=true
+12-25 11:17:06.465  5181  5181 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:06.466  5181  5181 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:06.493  5181  5181 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:06.498  5181  5181 D AndroidRuntime: Shutting down VM
+12-25 11:17:07.600  5198  5198 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:07.600  5198  5198 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:07.628  5198  5198 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:07.751  5207  5207 I ESSAI   : WidgetQuran 344x740 posé=true
+12-25 11:17:08.112  5198  5198 D AndroidRuntime: Shutting down VM
+12-25 11:17:12.812  5207  5207 I ESSAI   : FINI densite=2.625
 == apercu
-12-25 11:05:23.985  4875  4875 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:23.986  4875  4875 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:24.015  4875  4875 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:24.032  4875  4875 D AndroidRuntime: Shutting down VM
-12-25 11:05:25.145  4892  4892 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:25.146  4892  4892 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:25.175  4892  4892 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:25.305  4901  4901 I ESSAI   : WidgetCalendar 344x362 posé=true
-12-25 11:05:25.366  4901  4901 I ESSAI   : WidgetQuran 344x163 posé=true
-12-25 11:05:25.718  4892  4892 D AndroidRuntime: Shutting down VM
-12-25 11:05:30.411  4901  4901 I ESSAI   : FINI densite=2.625
+12-25 11:17:14.811  5255  5255 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:14.811  5255  5255 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:14.839  5255  5255 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:14.843  5255  5255 D AndroidRuntime: Shutting down VM
+12-25 11:17:15.943  5272  5272 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:15.944  5272  5272 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:15.971  5272  5272 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:16.084  5281  5281 I ESSAI   : WidgetCalendar 344x362 posé=true
+12-25 11:17:16.109  5281  5281 I ESSAI   : WidgetQuran 344x163 posé=true
+12-25 11:17:16.491  5272  5272 D AndroidRuntime: Shutting down VM
+12-25 11:17:21.197  5281  5281 I ESSAI   : FINI densite=2.625
 == vide
-12-25 11:05:32.457  4957  4957 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:32.458  4957  4957 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:32.490  4957  4957 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:32.499  4957  4957 D AndroidRuntime: Shutting down VM
-12-25 11:05:33.608  4974  4974 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-25 11:05:33.609  4974  4974 D AndroidRuntime: CheckJNI is OFF
-12-25 11:05:33.640  4974  4974 D AndroidRuntime: Calling main entry com.android.commands.am.Am
-12-25 11:05:33.771  4983  4983 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:05:33.821  4983  4983 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:05:33.850  4983  4983 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:05:34.188  4974  4974 D AndroidRuntime: Shutting down VM
-12-25 11:05:38.865  4983  4983 W ESSAI   : COUPE « pour trouver votre position » 202x58 dans 230x50
-12-25 11:05:38.865  4983  4983 W ESSAI   : COUPE « pour trouver votre position » 338x96 dans 377x51
-12-25 11:05:38.865  4983  4983 I ESSAI   : FINI densite=2.625
+12-25 11:17:23.266  5336  5336 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:23.266  5336  5336 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:23.293  5336  5336 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:23.316  5336  5336 D AndroidRuntime: Shutting down VM
+12-25 11:17:24.437  5353  5353 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 11:17:24.438  5353  5353 D AndroidRuntime: CheckJNI is OFF
+12-25 11:17:24.466  5353  5353 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-25 11:17:24.632  5362  5362 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:17:24.675  5362  5362 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:17:24.700  5362  5362 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:17:25.029  5353  5353 D AndroidRuntime: Shutting down VM
+12-25 11:17:29.712  5362  5362 W ESSAI   : COUPE « pour trouver votre position » 202x58 dans 230x50
+12-25 11:17:29.713  5362  5362 W ESSAI   : COUPE « pour trouver votre position » 338x96 dans 377x51
+12-25 11:17:29.713  5362  5362 I ESSAI   : FINI densite=2.625
