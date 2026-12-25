@@ -1,97 +1,109 @@
-19:50:33 Android 8.0.0
-19:50:53 Performing Streamed Install
+20:12:19 Android 8.0.0
+20:12:34 Performing Streamed Install
 Success
-19:50:59 heure réglée : Fri Dec 25 15:28:04 CET 2026
-19:51:11 photo 1 widgets_turq
-19:51:11   OK  widgets_turq : aucun texte coupé
-19:51:20 photo 2 widgets2_turq
-19:51:20   OK  widgets2_turq : aucun texte coupé
-19:51:29 photo 3 widgets_or
-19:51:29   OK  widgets_or : aucun texte coupé
-19:51:38 photo 4 widgets2_or
-19:51:38   OK  widgets2_or : aucun texte coupé
-19:51:51 photo 5 widgets_vert
-19:51:51   OK  widgets_vert : aucun texte coupé
-19:52:03 photo 6 widgets2_vert
-19:52:03   OK  widgets2_vert : aucun texte coupé
-19:52:15 photo 7 widgets_rose
-19:52:15   OK  widgets_rose : aucun texte coupé
-19:52:26 photo 8 widgets2_rose
-19:52:26   OK  widgets2_rose : aucun texte coupé
-19:52:38 photo 9 widgets_noir
-19:52:38   OK  widgets_noir : aucun texte coupé
-19:52:50 photo 10 widgets2_noir
-19:52:50   OK  widgets2_noir : aucun texte coupé
-19:53:03 photo 11 widgets_clair
-19:53:03   OK  widgets_clair : aucun texte coupé
-19:53:15 photo 12 widgets2_clair
-19:53:15   OK  widgets2_clair : aucun texte coupé
-19:53:27 photo 13 vide_clair
-19:53:27   OK  vide_clair : aucun texte coupé
-19:53:51 {'v': '1.9.18', 'source': 'local', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n1:12:04\nIqama 16:50\ndans 1:19:04\n', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
-19:53:51 photo 14 appli_depart
-19:53:51   OK  au départ : couleurs actuelles
-19:53:53 photo 15 choix_or
-19:53:55 photo 16 appli_or
-19:53:55   OK  or : couleur passée aux widgets (or)
-19:53:59 photo 17 appli_vert
-19:53:59   OK  vert : couleur passée aux widgets (vert)
-19:54:02 photo 18 appli_rose
-19:54:02   OK  rose : couleur passée aux widgets (rose)
-19:54:05 photo 19 appli_noir
-19:54:06   OK  noir : couleur passée aux widgets (noir)
-19:54:07 photo 20 choix_clair
-19:54:09 photo 21 appli_clair
-19:54:09   OK  clair : couleur passée aux widgets (clair)
-19:54:11 photo 22 demarrage_clair
-19:54:20 photo 23 appli_clair_relancee
-19:54:20   OK  couleur gardée après fermeture
-19:54:21 réglages : Ramadan, Aïd et autres dates La veille au soir et le matin même Oui  | Voir un exemple de notification  | Voir un exemple pour une date 
-19:54:21   OK  réglage « Ramadan, Aïd et autres dates » présent
-19:54:23 photo 24 reglage_dates
-19:54:25 [('evenements', 'Exemple · Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
-19:54:25   OK  exemple de date
-19:54:26 photo 25 exemple
-19:54:29 photo 26 exemple_volet
-19:54:30 alarmes : ['2026-12-25 16:33:00', '2026-12-25 20:51:33', '2027-01-04 19:00:00']
-19:54:39 heure réglée : Sun Feb  7 18:59:44 CET 2027
-19:54:39 alarmes : ['2027-02-07 19:00:00', '2027-02-07 19:08:00', '2027-02-07 20:51:33']
-19:55:05 veille_ramadan [('evenements', 'Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
-19:55:05   OK  veille_ramadan : « Demain : début du Ramadan » à l’heure
-19:55:08 photo 27 veille_ramadan
-19:55:13 heure réglée : Mon Feb  8 07:59:44 CET 2027
-19:55:13 alarmes : ['2027-02-08 08:00:00', '2027-02-08 12:47:00', '2027-02-08 20:51:33']
-19:55:39 matin_ramadan [('evenements', 'Ramadan moubarak !', "Aujourd'hui : début du Ramadan · 1 Ramadan 1448  بداية رمضان")]
-19:55:39   OK  matin_ramadan : « Ramadan moubarak ! » à l’heure
-19:55:42 photo 28 matin_ramadan
-19:55:53 heure réglée : Fri Mar  5 18:59:44 CET 2027
-19:55:53 alarmes : ['2027-03-05 19:00:00', '2027-03-05 19:50:00', '2027-03-05 20:51:33']
-19:56:19 nuit_qadr [('evenements', 'Cette nuit : Laylat al-Qadr', 'Dès le coucher du soleil · 27 Ramadan 1448  ليلة القدر')]
-19:56:19   OK  nuit_qadr : « Cette nuit : Laylat al-Qadr » à l’heure
-19:56:22 photo 29 nuit_qadr
-19:56:27 heure réglée : Mon Mar  8 18:59:44 CET 2027
-19:56:27 alarmes : ['2027-03-08 19:00:00', '2027-03-08 19:55:00', '2027-03-08 20:51:33']
-19:56:53 veille_aid [('evenements', 'Demain : Aïd al-Fitr', 'Prévu mardi 9 mars · à confirmer par votre mosquée  عيد الفطر')]
-19:56:53   OK  veille_aid : « Demain : Aïd al-Fitr » à l’heure
-19:56:56 photo 30 veille_aid
-19:57:04 heure réglée : Tue Mar  9 07:59:44 CET 2027
-19:57:04 alarmes : ['2027-03-09 08:00:00', '2027-03-09 12:43:00', '2027-03-09 20:51:33']
-19:57:30 matin_aid [('evenements', 'Aïd moubarak !', "Aujourd'hui : Aïd al-Fitr · 1 Chawwal 1448  عيد الفطر")]
-19:57:30   OK  matin_aid : « Aïd moubarak ! » à l’heure
-19:57:33 photo 31 matin_aid
-19:57:44   OK  réglage coupé
-19:57:48 heure réglée : Sat May 15 18:59:44 CEST 2027
-19:58:14 coupé : []
-19:58:14   OK  réglage coupé : pas de notification la veille de l’Aïd al-Adha
-19:58:33 heure réglée : Sun May 16 18:59:44 CEST 2027
-19:58:59 décalé : [('evenements', 'Demain : Aïd al-Adha', 'Prévu lundi 17 mai · à confirmer par votre mosquée  عيد الأضحى')]
-19:58:59   OK  calendrier décalé d’un jour : la notification suit
-19:59:08 [{"kind":"remind","idx":4,"at":1810494960000},{"kind":"now","idx":4,"at":1810495560000},{"kind":"remind","idx":5,"at":1810502580000}]
-19:59:12 heure réglée : Sun May 16 21:15:44 CEST 2027
-19:59:38 prière : [('prieres', 'Maghrib dans 10 minutes', 'Prière à 21:26 · Iqama à 21:33  المغرب')]
-19:59:38   OK  les prières préviennent toujours
-19:59:38   OK  KMS Athan n'a pas planté
+20:12:39 heure réglée : Fri Dec 25 15:28:04 CET 2026
+20:12:51 photo 1 widgets_turq
+20:12:51   OK  widgets_turq : aucun texte coupé
+20:13:00 photo 2 widgets2_turq
+20:13:00   OK  widgets2_turq : aucun texte coupé
+20:13:09 photo 3 widgets_vif
+20:13:09   OK  widgets_vif : aucun texte coupé
+20:13:18 photo 4 widgets2_vif
+20:13:18   OK  widgets2_vif : aucun texte coupé
+20:13:28 photo 5 widgets_or
+20:13:28   OK  widgets_or : aucun texte coupé
+20:13:39 photo 6 widgets2_or
+20:13:39   OK  widgets2_or : aucun texte coupé
+20:13:48 photo 7 widgets_vert
+20:13:48   OK  widgets_vert : aucun texte coupé
+20:13:57 photo 8 widgets2_vert
+20:13:57   OK  widgets2_vert : aucun texte coupé
+20:14:06 photo 9 widgets_rubis
+20:14:06   OK  widgets_rubis : aucun texte coupé
+20:14:14 photo 10 widgets2_rubis
+20:14:14   OK  widgets2_rubis : aucun texte coupé
+20:14:23 photo 11 widgets_violet
+20:14:23   OK  widgets_violet : aucun texte coupé
+20:14:35 photo 12 widgets2_violet
+20:14:35   OK  widgets2_violet : aucun texte coupé
+20:14:44 photo 13 widgets_noir
+20:14:44   OK  widgets_noir : aucun texte coupé
+20:14:52 photo 14 widgets2_noir
+20:14:52   OK  widgets2_noir : aucun texte coupé
+20:15:01 photo 15 widgets_clair
+20:15:01   OK  widgets_clair : aucun texte coupé
+20:15:10 photo 16 widgets2_clair
+20:15:10   OK  widgets2_clair : aucun texte coupé
+20:15:18 photo 17 vide_clair
+20:15:18   OK  vide_clair : aucun texte coupé
+20:15:42 {'v': '1.9.18', 'source': 'local', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n1:11:53\nIqama 16:50\ndans 1:18:53\n', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+20:15:43 photo 18 appli_depart
+20:15:43   OK  au départ : couleurs actuelles
+20:15:46 photo 19 appli_vif
+20:15:46   OK  vif : couleur passée aux widgets (vif)
+20:15:48 photo 20 choix_or
+20:15:50 photo 21 appli_or
+20:15:50   OK  or : couleur passée aux widgets (or)
+20:15:53 photo 22 appli_vert
+20:15:54   OK  vert : couleur passée aux widgets (vert)
+20:15:57 photo 23 appli_rubis
+20:15:57   OK  rubis : couleur passée aux widgets (rubis)
+20:16:01 photo 24 appli_violet
+20:16:01   OK  violet : couleur passée aux widgets (violet)
+20:16:04 photo 25 appli_noir
+20:16:04   OK  noir : couleur passée aux widgets (noir)
+20:16:06 photo 26 choix_clair
+20:16:08 photo 27 appli_clair
+20:16:08   OK  clair : couleur passée aux widgets (clair)
+20:16:10 photo 28 demarrage_clair
+20:16:19 photo 29 appli_clair_relancee
+20:16:19   OK  couleur gardée après fermeture
+20:16:20 réglages : Ramadan, Aïd et autres dates La veille au soir et le matin même Oui  | Voir un exemple de notification  | Voir un exemple pour une date 
+20:16:20   OK  réglage « Ramadan, Aïd et autres dates » présent
+20:16:21 photo 30 reglage_dates
+20:16:24 [('evenements', 'Exemple · Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
+20:16:24   OK  exemple de date
+20:16:24 photo 31 exemple
+20:16:27 photo 32 exemple_volet
+20:16:28 alarmes : ['2026-12-25 16:33:00', '2026-12-25 21:13:22', '2027-01-04 19:00:00']
+20:16:37 heure réglée : Sun Feb  7 18:59:44 CET 2027
+20:16:37 alarmes : ['2027-02-07 19:00:00', '2027-02-07 19:08:00', '2027-02-07 21:13:22']
+20:17:03 veille_ramadan [('evenements', 'Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
+20:17:03   OK  veille_ramadan : « Demain : début du Ramadan » à l’heure
+20:17:06 photo 33 veille_ramadan
+20:17:11 heure réglée : Mon Feb  8 07:59:44 CET 2027
+20:17:11 alarmes : ['2027-02-08 08:00:00', '2027-02-08 12:47:00', '2027-02-08 21:13:22']
+20:17:37 matin_ramadan [('evenements', 'Ramadan moubarak !', "Aujourd'hui : début du Ramadan · 1 Ramadan 1448  بداية رمضان")]
+20:17:37   OK  matin_ramadan : « Ramadan moubarak ! » à l’heure
+20:17:40 photo 34 matin_ramadan
+20:17:48 heure réglée : Fri Mar  5 18:59:44 CET 2027
+20:17:48 alarmes : ['2027-03-05 19:00:00', '2027-03-05 19:50:00', '2027-03-05 21:13:22']
+20:18:14 nuit_qadr [('evenements', 'Cette nuit : Laylat al-Qadr', 'Dès le coucher du soleil · 27 Ramadan 1448  ليلة القدر')]
+20:18:14   OK  nuit_qadr : « Cette nuit : Laylat al-Qadr » à l’heure
+20:18:17 photo 35 nuit_qadr
+20:18:25 heure réglée : Mon Mar  8 18:59:44 CET 2027
+20:18:25 alarmes : ['2027-03-08 19:00:00', '2027-03-08 19:55:00', '2027-03-08 21:13:22']
+20:18:51 veille_aid [('evenements', 'Demain : Aïd al-Fitr', 'Prévu mardi 9 mars · à confirmer par votre mosquée  عيد الفطر')]
+20:18:51   OK  veille_aid : « Demain : Aïd al-Fitr » à l’heure
+20:18:54 photo 36 veille_aid
+20:19:02 heure réglée : Tue Mar  9 07:59:44 CET 2027
+20:19:02 alarmes : ['2027-03-09 08:00:00', '2027-03-09 12:43:00', '2027-03-09 21:13:22']
+20:19:28 matin_aid [('evenements', 'Aïd moubarak !', "Aujourd'hui : Aïd al-Fitr · 1 Chawwal 1448  عيد الفطر")]
+20:19:28   OK  matin_aid : « Aïd moubarak ! » à l’heure
+20:19:31 photo 37 matin_aid
+20:19:42   OK  réglage coupé
+20:19:46 heure réglée : Sat May 15 18:59:44 CEST 2027
+20:20:12 coupé : []
+20:20:12   OK  réglage coupé : pas de notification la veille de l’Aïd al-Adha
+20:20:30 heure réglée : Sun May 16 18:59:44 CEST 2027
+20:20:56 décalé : [('evenements', 'Demain : Aïd al-Adha', 'Prévu lundi 17 mai · à confirmer par votre mosquée  عيد الأضحى')]
+20:20:56   OK  calendrier décalé d’un jour : la notification suit
+20:21:05 [{"kind":"remind","idx":4,"at":1810494960000},{"kind":"now","idx":4,"at":1810495560000},{"kind":"remind","idx":5,"at":1810502580000}]
+20:21:10 heure réglée : Sun May 16 21:15:44 CEST 2027
+20:21:36 prière : [('prieres', 'Maghrib dans 10 minutes', 'Prière à 21:26 · Iqama à 21:33  المغرب')]
+20:21:36   OK  les prières préviennent toujours
+20:21:36   OK  KMS Athan n'a pas planté
 
 
 
-32 contrôles, 0 à revoir
+38 contrôles, 0 à revoir
