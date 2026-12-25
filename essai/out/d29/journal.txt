@@ -1,0 +1,365 @@
+15:51:54 Android 10 Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 74.0.3729.185)
+15:51:54 ===== ancienne 16h44
+15:51:56 Performing Streamed Install
+Success
+15:52:00 heure réglée : Fri Dec 25 16:44:04 CET 2026
+15:52:14 ouverte : 1.9.16
+15:52:19 ancienne 16h44 : pid 3706 | morte après 5 s | total        used        free      shared     buffers / Mem:             2997        2171         825           2          21 / -/+ buffers/cache:           2150         846
+15:52:19   ✗✗  ancienne 16h44 : l’appli reste ouverte
+15:52:19 photo 1 ancienne_16h44
+--- ancienne 16h44
+12-25 16:51:49.465  1955  1984 I am_proc_start: [0,3552,10076,com.android.traceur,broadcast,{com.android.traceur/com.android.traceur.Receiver}]
+12-25 16:51:49.483  1955  3139 I am_proc_died: [0,3165,com.android.localtransport,985,20]
+12-25 16:51:49.512  1955  3139 I am_kill : [0,3061,com.android.quicksearchbox,985,empty #17]
+12-25 16:51:49.544  1955  3136 I am_proc_died: [0,3061,com.android.quicksearchbox,985,20]
+12-25 16:51:53.810  1955  1984 I am_proc_start: [0,3651,10111,com.android.quicksearchbox,broadcast,{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}]
+12-25 16:44:04.168  1955  1984 I am_proc_start: [0,3706,10116,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.331  1955  1984 I am_proc_start: [0,3735,10106,com.android.webview:webview_service,service,{com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}]
+12-25 16:44:04.346  1955  1984 I am_proc_start: [0,3748,99000,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 16:44:05.028  1955  3137 I am_kill : [0,3256,com.android.carrierconfig,985,empty #17]
+12-25 16:44:05.062  1955  2734 I am_proc_died: [0,3256,com.android.carrierconfig,985,20]
+12-25 16:44:15.024  1955  1982 I am_kill : [0,3092,com.android.cellbroadcastreceiver,985,empty #17]
+12-25 16:44:15.041  1955  2734 I am_proc_died: [0,3092,com.android.cellbroadcastreceiver,985,20]
+12-25 16:44:15.229  1955  2734 I am_kill : [0,3320,com.android.camera2,985,empty #17]
+12-25 16:44:15.251  1955  2734 I am_proc_died: [0,3320,com.android.camera2,985,20]
+12-25 16:44:16.485  1955  1984 I am_proc_start: [0,3839,1000,com.android.keychain,service,{com.android.keychain/com.android.keychain.KeyChainService}]
+12-25 16:44:16.519  1955  2734 I am_kill : [0,3353,com.android.contacts,985,empty #17]
+12-25 16:44:16.561  1955  2734 I am_proc_died: [0,3353,com.android.contacts,985,20]
+12-25 16:44:22.456  1955  3886 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 16:44:22.481  1955  1977 I am_kill : [0,3032,com.android.managedprovisioning,985,empty #17]
+12-25 16:44:22.483  1955  1977 I am_kill : [0,3389,com.android.dynsystem,985,empty #18]
+12-25 16:44:22.501  1955  2734 I am_proc_died: [0,3389,com.android.dynsystem,985,20]
+12-25 16:44:22.519  1955  2061 I am_proc_died: [0,3032,com.android.managedprovisioning,985,20]
+12-25 16:44:22.521  1955  3137 I am_proc_died: [0,3706,com.kmsdigitals.adhan,199,2]
+12-25 16:44:22.529  1955  3137 I am_kill : [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,isolated not needed]
+12-25 16:44:22.529  1955  3141 I am_proc_died: [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,18]
+
+  #07 pc 0000000003bec044  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #08 pc 0000000003be8bb2  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #09 pc 0000000003be4e52  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #10 pc 0000000003be6c9a  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #11 pc 00000000039ed717  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #12 pc 0000000003c5d15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.322  3879  3879 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 16:44:22.323  3879  3879 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 16:44:22.462  1955  3886 W ActivityTaskManager:   Force finishing activity com.kmsdigitals.adhan/.MainActivity
+12-25 16:44:22.481  1955  1977 I ActivityManager: Killing 3032:com.android.managedprovisioning/u0a58 (adj 985): empty #17
+12-25 16:44:22.483  1955  1977 I ActivityManager: Killing 3389:com.android.dynsystem/1000 (adj 985): empty #18
+12-25 16:44:22.492  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.494  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.495  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.496  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.499  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.506  1955  2049 W InputDispatcher: channel '91c9349 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 16:44:22.506  1955  2049 E InputDispatcher: channel '91c9349 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-25 16:44:22.516  1955  2740 I WindowManager: WIN DEATH: Window{91c9349 u0 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}
+12-25 16:44:22.516  1955  2740 W InputDispatcher: Attempted to unregister already unregistered input channel '91c9349 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)'
+12-25 16:44:22.521  1955  3137 I ActivityManager: Process com.kmsdigitals.adhan (pid 3706) has died: vis+99 TOP 
+12-25 16:44:22.522  1751  1751 W lowmemorykiller: Failed to open /proc/3748/oom_score_adj; errno=2: process 3748 might have been killed
+12-25 16:44:22.525  1955  3137 W ActivityManager: Exception when unbinding service com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0
+12-25 16:44:22.525  1751  1751 W lowmemorykiller: Failed to open /proc/3748/oom_score_adj; errno=2: process 3748 might have been killed
+12-25 16:44:22.529  1955  3137 I ActivityManager: Killing 3748:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a116i0 (adj 900): isolated not needed
+12-25 16:44:22.550  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 16:44:22.553  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+
+15:52:20 ===== ancienne 15h30
+15:52:21 Performing Streamed Install
+Success
+15:52:25 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:52:39 ouverte : 1.9.16
+15:53:19 ancienne 15h30 : pid 3985 | morte après None s | total        used        free      shared     buffers / Mem:             2997        2229         767           3          22 / -/+ buffers/cache:           2207         789
+15:53:19   OK  ancienne 15h30 : l’appli reste ouverte
+15:53:19 photo 2 ancienne_15h30
+--- ancienne 15h30
+12-25 16:44:04.331  1955  1984 I am_proc_start: [0,3735,10106,com.android.webview:webview_service,service,{com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}]
+12-25 16:44:04.346  1955  1984 I am_proc_start: [0,3748,99000,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 16:44:05.028  1955  3137 I am_kill : [0,3256,com.android.carrierconfig,985,empty #17]
+12-25 16:44:05.062  1955  2734 I am_proc_died: [0,3256,com.android.carrierconfig,985,20]
+12-25 16:44:15.024  1955  1982 I am_kill : [0,3092,com.android.cellbroadcastreceiver,985,empty #17]
+12-25 16:44:15.041  1955  2734 I am_proc_died: [0,3092,com.android.cellbroadcastreceiver,985,20]
+12-25 16:44:15.229  1955  2734 I am_kill : [0,3320,com.android.camera2,985,empty #17]
+12-25 16:44:15.251  1955  2734 I am_proc_died: [0,3320,com.android.camera2,985,20]
+12-25 16:44:16.485  1955  1984 I am_proc_start: [0,3839,1000,com.android.keychain,service,{com.android.keychain/com.android.keychain.KeyChainService}]
+12-25 16:44:16.519  1955  2734 I am_kill : [0,3353,com.android.contacts,985,empty #17]
+12-25 16:44:16.561  1955  2734 I am_proc_died: [0,3353,com.android.contacts,985,20]
+12-25 16:44:22.456  1955  3886 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 16:44:22.481  1955  1977 I am_kill : [0,3032,com.android.managedprovisioning,985,empty #17]
+12-25 16:44:22.483  1955  1977 I am_kill : [0,3389,com.android.dynsystem,985,empty #18]
+12-25 16:44:22.501  1955  2734 I am_proc_died: [0,3389,com.android.dynsystem,985,20]
+12-25 16:44:22.519  1955  2061 I am_proc_died: [0,3032,com.android.managedprovisioning,985,20]
+12-25 16:44:22.521  1955  3137 I am_proc_died: [0,3706,com.kmsdigitals.adhan,199,2]
+12-25 16:44:22.529  1955  3137 I am_kill : [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,isolated not needed]
+12-25 16:44:22.529  1955  3141 I am_proc_died: [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,18]
+12-25 16:44:24.134  1955  1984 I am_proc_start: [0,3923,10059,com.android.documentsui,broadcast,{com.android.documentsui/com.android.documentsui.PackageReceiver}]
+12-25 16:44:24.169  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.074  1955  1984 I am_proc_start: [0,3985,10117,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.401  1955  1984 I am_proc_start: [0,4015,99001,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 15:30:22.558  1955  1955 I am_kill : [0,3218,com.android.messaging,985,empty #17]
+12-25 15:30:22.572  1955  3137 I am_proc_died: [0,3218,com.android.messaging,985,20]
+
+12-25 15:30:18.187  3985  4046 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.187  3985  4046 I chromium:   lum bits ffffffff, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.187  3985  4046 I chromium: 
+12-25 15:30:18.187  3985  4046 I chromium: 
+12-25 15:30:18.274  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:18.275  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 2 lines
+12-25 15:30:18.276  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:19.267  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:22.558  1955  1955 I ActivityManager: Killing 3218:com.android.messaging/u0a80 (adj 985): empty #17
+12-25 15:30:21.266  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 2 lines
+12-25 15:30:22.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:22.563  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:22.565  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:22.567  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:22.568  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:22.570  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:22.680  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:22.680  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 1 line
+12-25 15:30:22.680  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:22.681  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:23.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:25.266  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 2 lines
+12-25 15:30:26.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:27.266  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:28.266  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:29.117  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.118  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.120  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.121  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.122  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:30.265  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 1 line
+12-25 15:30:31.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:32.266  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:33.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:34.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:35.266  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:35.364  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:36.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:48.265  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 12 lines
+12-25 15:30:49.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:50.266  3985  4046 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-25 15:30:51.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+12-25 15:30:57.265  3985  4046 I chatty  : uid=10117(com.kmsdigitals.adhan) Chrome_InProcGp identical 6 lines
+12-25 15:30:58.265  3985  4046 E chromium: [ERROR:raster_decoder.cc(2161)] [.RenderWorker-0xead73700]GL ERROR :GL_INVALID_OPERATION : glRasterCHROMIUM: RasterCHROMIUM: serialization failure
+
+15:53:20 ===== nouvelle 16h44
+15:53:21 Performing Streamed Install
+Success
+15:53:25 heure réglée : Fri Dec 25 16:44:04 CET 2026
+15:53:39 ouverte : 1.9.18
+15:53:44 nouvelle 16h44 : pid 4230 | morte après 5 s | total        used        free      shared     buffers / Mem:             2997        2178         818           2          23 / -/+ buffers/cache:           2155         841
+15:53:44   ✗✗  nouvelle 16h44 : l’appli reste ouverte
+15:53:45 photo 3 nouvelle_16h44
+--- nouvelle 16h44
+12-25 16:44:04.166  1955  1984 I am_proc_start: [0,4230,10118,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.455  1955  1984 I am_proc_start: [0,4263,99002,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 16:44:22.537  1955  4339 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 16:44:22.661  1955  3148 I am_proc_died: [0,4263,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,199,4]
+12-25 16:44:22.665  1955  2766 I am_proc_died: [0,4230,com.kmsdigitals.adhan,199,2]
+
+feaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #03 pc 0000000001e9797c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #04 pc 0000000001e979d8  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #05 pc 0000000001ee337c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #06 pc 0000000003bec1a7  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #07 pc 0000000003bec044  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #08 pc 0000000003be8bb2  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #09 pc 0000000003be4e52  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #10 pc 0000000003be6c9a  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #11 pc 00000000039ed717  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #12 pc 0000000003c5d15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:44:22.419  4332  4332 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 16:44:22.420  4332  4332 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 16:44:22.538  1955  4339 W ActivityTaskManager:   Force finishing activity com.kmsdigitals.adhan/.MainActivity
+12-25 16:44:22.604  1955  2049 W InputDispatcher: channel '8a91390 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 16:44:22.605  1955  2049 E InputDispatcher: channel '8a91390 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-25 16:44:22.617  1955  2229 I WindowManager: WIN DEATH: Window{8a91390 u0 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}
+12-25 16:44:22.617  1955  2229 W InputDispatcher: Attempted to unregister already unregistered input channel '8a91390 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)'
+12-25 16:44:22.660  1751  1751 W lowmemorykiller: Failed to open /proc/4230/oom_score_adj; errno=2: process 4230 might have been killed
+12-25 16:44:22.660  1751  1751 W lowmemorykiller: Failed to open /proc/4263/oom_score_adj; errno=2: process 4263 might have been killed
+12-25 16:44:22.661  1955  3148 I ActivityManager: Process com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0 (pid 4263) has died: vis+99 BTOP
+12-25 16:44:22.662  1955  3148 W ActivityManager: Scheduling restart of crashed service com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0 in 1000ms
+12-25 16:44:22.665  1955  2766 I ActivityManager: Process com.kmsdigitals.adhan (pid 4230) has died: vis+99 TOP 
+
+15:53:45 ===== nouvelle 15h30
+15:53:46 Performing Streamed Install
+Success
+15:53:50 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:54:04 ouverte : 1.9.18
+15:54:09 nouvelle 15h30 : pid 4411 | morte après 5 s | total        used        free      shared     buffers / Mem:             2997        2178         818           2          24 / -/+ buffers/cache:           2154         842
+15:54:09   ✗✗  nouvelle 15h30 : l’appli reste ouverte
+15:54:09 photo 4 nouvelle_15h30
+--- nouvelle 15h30
+han,199,2]
+12-25 16:44:22.529  1955  3137 I am_kill : [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,isolated not needed]
+12-25 16:44:22.529  1955  3141 I am_proc_died: [0,3748,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,18]
+12-25 16:44:24.134  1955  1984 I am_proc_start: [0,3923,10059,com.android.documentsui,broadcast,{com.android.documentsui/com.android.documentsui.PackageReceiver}]
+12-25 16:44:24.169  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.074  1955  1984 I am_proc_start: [0,3985,10117,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.401  1955  1984 I am_proc_start: [0,4015,99001,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 15:30:22.558  1955  1955 I am_kill : [0,3218,com.android.messaging,985,empty #17]
+12-25 15:30:22.572  1955  3137 I am_proc_died: [0,3218,com.android.messaging,985,20]
+12-25 15:30:59.103  1955  1983 I am_kill : [0,3985,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan]
+12-25 15:30:59.110  1955  1983 I am_kill : [0,4015,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,0,isolated not needed]
+12-25 15:30:59.133  1955  3141 I am_proc_died: [0,4015,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,0,11]
+12-25 15:30:59.364  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 16:44:04.166  1955  1984 I am_proc_start: [0,4230,10118,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.455  1955  1984 I am_proc_start: [0,4263,99002,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 16:44:22.537  1955  4339 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 16:44:22.661  1955  3148 I am_proc_died: [0,4263,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,199,4]
+12-25 16:44:22.665  1955  2766 I am_proc_died: [0,4230,com.kmsdigitals.adhan,199,2]
+12-25 16:44:23.813  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.110  1955  1984 I am_proc_start: [0,4411,10119,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.404  1955  1984 I am_proc_start: [0,4441,99003,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 15:30:22.521  1955  4519 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 15:30:22.609  1955  3147 I am_proc_died: [0,4411,com.kmsdigitals.adhan,199,2]
+12-25 15:30:22.673  1955  3147 I am_kill : [0,4441,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,isolated not needed]
+12-25 15:30:22.676  1955  3137 I am_proc_died: [0,4441,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,18]
+
+0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #03 pc 0000000001e9797c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #04 pc 0000000001e979d8  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #05 pc 0000000001ee337c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #06 pc 0000000003bec1a7  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #07 pc 0000000003bec044  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #08 pc 0000000003be8bb2  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #09 pc 0000000003be4e52  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #10 pc 0000000003be6c9a  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #11 pc 00000000039ed717  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #12 pc 0000000003c5d15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 15:30:22.397  4512  4512 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 15:30:22.522  1955  4519 W ActivityTaskManager:   Force finishing activity com.kmsdigitals.adhan/.MainActivity
+12-25 15:30:22.593  1955  2049 W InputDispatcher: channel '86a3d8e com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-25 15:30:22.593  1955  2049 E InputDispatcher: channel '86a3d8e com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-25 15:30:22.607  1955  2918 I WindowManager: WIN DEATH: Window{86a3d8e u0 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}
+12-25 15:30:22.607  1955  2918 W InputDispatcher: Attempted to unregister already unregistered input channel '86a3d8e com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity (server)'
+12-25 15:30:22.609  1955  3147 I ActivityManager: Process com.kmsdigitals.adhan (pid 4411) has died: vis+99 TOP 
+12-25 15:30:22.666  1751  1751 W lowmemorykiller: Failed to open /proc/4441/oom_score_adj; errno=2: process 4441 might have been killed
+12-25 15:30:22.666  1955  3147 W ActivityManager: Exception when unbinding service com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0
+12-25 15:30:22.673  1955  3147 I ActivityManager: Killing 4441:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a119i3 (adj 900): isolated not needed
+12-25 15:30:22.667  1751  1751 W lowmemorykiller: Failed to open /proc/4441/oom_score_adj; errno=2: process 4441 might have been killed
+
+15:54:10 ===== nouvelle sans mosquée
+15:54:11 Performing Streamed Install
+Success
+15:54:15 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:54:29 ouverte : 1.9.18
+15:55:09 nouvelle sans mosquée : pid 4590 | morte après None s | total        used        free      shared     buffers / Mem:             2997        2244         753           3          24 / -/+ buffers/cache:           2219         777
+15:55:09   OK  nouvelle sans mosquée : l’appli reste ouverte
+15:55:10 photo 5 nouvelle_sans_mosquée
+--- nouvelle sans mosquée
+067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.074  1955  1984 I am_proc_start: [0,3985,10117,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.401  1955  1984 I am_proc_start: [0,4015,99001,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 15:30:22.558  1955  1955 I am_kill : [0,3218,com.android.messaging,985,empty #17]
+12-25 15:30:22.572  1955  3137 I am_proc_died: [0,3218,com.android.messaging,985,20]
+12-25 15:30:59.103  1955  1983 I am_kill : [0,3985,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan]
+12-25 15:30:59.110  1955  1983 I am_kill : [0,4015,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,0,isolated not needed]
+12-25 15:30:59.133  1955  3141 I am_proc_died: [0,4015,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,0,11]
+12-25 15:30:59.364  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 16:44:04.166  1955  1984 I am_proc_start: [0,4230,10118,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.455  1955  1984 I am_proc_start: [0,4263,99002,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 16:44:22.537  1955  4339 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 16:44:22.661  1955  3148 I am_proc_died: [0,4263,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,199,4]
+12-25 16:44:22.665  1955  2766 I am_proc_died: [0,4230,com.kmsdigitals.adhan,199,2]
+12-25 16:44:23.813  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.110  1955  1984 I am_proc_start: [0,4411,10119,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.404  1955  1984 I am_proc_start: [0,4441,99003,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+12-25 15:30:22.521  1955  4519 I am_crash: [1955,0,com.kmsdigitals.adhan,816365124,Native crash,Aborted,unknown,0]
+12-25 15:30:22.609  1955  3147 I am_proc_died: [0,4411,com.kmsdigitals.adhan,199,2]
+12-25 15:30:22.673  1955  3147 I am_kill : [0,4441,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,isolated not needed]
+12-25 15:30:22.676  1955  3137 I am_proc_died: [0,4441,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,900,18]
+12-25 15:30:24.257  1955  2067 I am_wtf  : [0,1955,system_server,-1,PasspointManager,No app ops listener found for com.kmsdigitals.adhan]
+12-25 15:30:04.132  1955  1984 I am_proc_start: [0,4590,10120,com.kmsdigitals.adhan,activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.390  1955  1984 I am_proc_start: [0,4620,99004,com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0}]
+
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ff929292, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 47.81 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ffffffff, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chatty  : uid=10120(com.kmsdigitals.adhan) Chrome_InProcGp identical 3 lines
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 47.81 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ffffffff, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 36.56 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ff929292, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chatty  : uid=10120(com.kmsdigitals.adhan) Chrome_InProcGp identical 3 lines
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 36.56 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ff929292, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 47.81 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ffffffff, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chatty  : uid=10120(com.kmsdigitals.adhan) Chrome_InProcGp identical 1 line
+12-25 15:30:18.366  4590  4650 I chromium: [INFO:SkTypeface_remote.cpp(47)] GlyphCacheMiss generateMetrics: Rec
+12-25 15:30:18.366  4590  4650 I chromium:   textsize 47.81 prescale 1 preskew 0 post [1 0 0 1]
+12-25 15:30:18.366  4590  4650 I chromium:   frame 0 miter 0 format 1 join 0 cap 0 flags 0xb4
+12-25 15:30:18.366  4590  4650 I chromium:   lum bits ffffffff, device gamma 89, paint gamma 89 contrast 0
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:18.366  4590  4650 I chromium: 
+12-25 15:30:29.157  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:29.159  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+12-25 15:30:49.382  1955  1982 W android.os.Debug: failed to get memory consumption info: -1
+
+
+5 contrôles, 3 à revoir
+ ✗ ancienne 16h44 : l’appli reste ouverte
+ ✗ nouvelle 16h44 : l’appli reste ouverte
+ ✗ nouvelle 15h30 : l’appli reste ouverte
