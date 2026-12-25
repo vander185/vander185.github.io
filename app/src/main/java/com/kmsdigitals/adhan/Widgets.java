@@ -117,7 +117,8 @@ final class Widgets {
         } catch (Exception ignored) { }
         float col = tall ? w - 24f : w - 28f - logo;
         String date = shortDate(ctx, now, col);
-        v.setTextViewText(R.id.w_place, fit(place, col));
+        place = fit(place, col);
+        v.setTextViewText(R.id.w_place, place);
         v.setTextViewText(R.id.w_date, date);
         v.setTextViewText(R.id.w_next, next);
         if (Build.VERSION.SDK_INT < 26) {
@@ -157,7 +158,9 @@ final class Widgets {
             if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
             long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String place = (String) s[4];
             SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            v.setTextViewText(R.id.w_place, place.isEmpty() ? "KMS Athan" : fit(place, (w - 36f - logo) * 0.53f));
+            place = place.isEmpty() ? "KMS Athan" : fit(place, (w - 36f - logo) * 0.53f);
+            v.setTextViewText(R.id.w_place, place);
+            if (Build.VERSION.SDK_INT < 26) sp(v, R.id.w_place, Math.min(head * 0.3f, (w - 36f - logo) * 0.53f / (0.6f * Math.max(16, place.length()))));
             v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
             v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
             countdown(v, at, now);
@@ -175,7 +178,7 @@ final class Widgets {
     }
 
     private static float clamp(float x, float lo, float hi) { return Math.max(lo, Math.min(hi, x)); }
-    private static void sp(RemoteViews v, int id, float size) { v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size); }
+    static void sp(RemoteViews v, int id, float size) { v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size); }
     private static int px(Context c, float dp) { return Math.round(dp * c.getResources().getDisplayMetrics().density); }
 
     /** Taille réelle du widget en dp (téléphone en portrait : largeur mini, hauteur maxi). */
