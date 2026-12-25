@@ -1,82 +1,59 @@
-20:26:37 Android 14
-20:26:44 Performing Streamed Install
-Success
-20:26:45 webview : Current WebView Update Service state
-  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
-    Valid package com.google.android.webview (versionName: 113.0.5672.136, versionCode: 567263631, targetSdkVersion: 34) is  installed/enabled for all users
-20:26:47 Starting: Intent { cmp=com.kmsdigitals.adhan/.MainActivity }
-Status: ok
-LaunchState: COLD
-Activity: com.kmsdigitals.adhan/.MainActivity
-TotalTime: 1122
-WaitTime: 1154
-Complete
+20:34:50 en ligne amed Install
+Success versionCode=27 minSdk=21 targetSdk=34 versionName=1.9.18
+20:35:03 photo 1 en_ligne_1
+20:35:03 tour 1 en ligne : partie après 9 s
 
-20:26:58 photo 1 tv_ouverture
-:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{e075e21 com.google.android.tvlauncher/10078} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6575246 com.google.android.rkpdapp/10116} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6638c07 com.google.android.youtube.tvmusic/10089} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{176f134 com.google.android.nearby.halfsheet/10121} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f5abb5d com.google.android.safetycenter.resources/10108} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{5a64cd2 com.google.android.connectivity.resources/10120} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{7728545 com.google.android.syncadapters.calendar/10092} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{fa2e1a3 com.android.systemui.emulation.pixel_3a_xl/10029} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{2beca0 com.android.systemui.emulation.pixel_6_pro/10009} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{88cb059 com.android.systemui.emulation.pixel_7_pro/10003} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f78641e com.android.systemui.emulation.pixel_8_pro/10038} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{1f7f4ff com.google.android.healthconnect.controller/10102} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f7332cc com.android.internal.emulation.pixel_2_xl/10036} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{34ef915 com.android.internal.emulation.pixel_3_xl/10010} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3c2a42a com.android.internal.emulation.pixel_4_xl/10004} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{a60e21b com.android.internal.emulation.pixel_fold/10006} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{c06afb8 com.android.systemui.emulation.pixel_3a/10032} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{8b31191 com.android.systemui.emulation.pixel_4a/10018} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{abed8f6 com.android.systemui.emulation.pixel_6a/10027} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{da184f7 com.android.systemui.emulation.pixel_7a/10031} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{2530f64 com.google.android.uwb.resources/10115} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3d0cc31 com.android.cts.ctsshim/10105} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{76635cd com.google.android.wifi.resources/10110} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{4778e82 com.google.android.wifi.dialog/10112} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{edf7993 com.google.android.youtube.tv/10093} BLOCKED
-12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6e3bdd0 com.android.connectivity.resources.goldfish.overlay/10050} BLOCKED
-12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{1ad61c9 com.google.android.tv.remote.service/10083} BLOCKED
-12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{51410ce android.auto_generated_rro_product__/10000} BLOCKED
-12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3fe1bef com.google.android.play.games/10090} BLOCKED
-12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{98ee6fc com.google.android.inputmethod.latin/10091} BLOCKED
-12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f215185 android.auto_generated_rro_vendor__/10049} BLOCKED
-12-25 20:26:46.261   507   539 I ActivityManager: Start proc 3246:com.google.android.webview:webview_service/u0a94 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-12-25 20:26:46.275  3246  3246 I webview_service: Using CollectorTypeCC GC.
-12-25 20:26:46.278  3246  3246 W webview_service: Unexpected CPU variant for x86: x86.
-12-25 20:26:46.278  3246  3246 W webview_service: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-25 20:26:46.280  3246  3246 E webview_service: Not starting debugger since process cannot load the jdwp agent.
-12-25 20:26:46.293   507   539 I ActivityManager: Start proc 3267:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}
-12-25 20:26:46.300  3246  3246 W webview_service: Entry not found
-12-25 20:26:46.300  3246  3246 D nativeloader: Configuring clns-6 for other apk /data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/lib/x86:/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk!/lib/x86:/data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-12-25 20:26:46.302  3246  3246 D nativeloader: Configuring clns-7 for other apk /data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/lib/x86:/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk!/lib/x86:/data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
-12-25 20:26:46.328  3246  3246 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
-12-25 20:26:46.328  3246  3246 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
-12-25 20:26:46.329  3246  3246 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_service
-12-25 20:26:46.365  3214  3266 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kmsdigitals.adhan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
-12-25 20:26:46.365  3214  3266 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kmsdigitals.adhan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-25 20:35:01.254   515  1406 I am_kill : [0,3093,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 20:35:01.279   515  3271 I am_proc_died: [0,3093,com.kmsdigitals.adhan,0,2]
+12-25 20:35:01.279   515  3271 I wm_finish_activity: [0,195664087,6,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+
+12-25 20:34:50.180  2672  2713 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 83942508, 2, , DeviceDriversSync__gpu_payload_reuse_duration
 Segmentation fault 
 
-20:26:58       topResumedActivity=ActivityRecord{3a2be9 u0 com.google.android.tvlauncher/.MainActivity t5}
-  ResumedActivity: ActivityRecord{3a2be9 u0 com.google.android.tvlauncher/.MainActivity t5}
+20:35:08 nouvelle amed Install
+Success versionCode=28 minSdk=21 targetSdk=34 versionName=1.9.19
+20:35:36 photo 2 nouvelle_1
+20:35:36 tour 1 nouvelle : reste ouverte
 
-Traceback (most recent call last):
-  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 72, in <module>
-    try: (tv if MODE == 'tv' else tel)()
-         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 62, in tv
-    debut(); dire('webview :', sh("dumpsys webviewupdate | grep -iE 'current|valid' | head -5").strip()); sh('input keyevent 3; logcat -c'); dire(sh(f'am start -W -n {P}/.MainActivity')); time.sleep(10); photo('tv_ouverture'); print(sh("logcat -d | grep -iE 'kmsdigitals|AndroidRuntime|ActivityTaskManager|WebView' | tail -60")[-9000:]); dire(sh('dumpsys activity activities | grep -m3 -E "ResumedActivity|topResumed"')); p = semer(Page()); dire(p.etat()); photo('tv_depart')
-                                                                                                                                                                                                                                                                                                                                                                                                                                                ~~~~^^
-  File "<string>", line 39, in __init__
-Exception: navigateur intégré introuvable
-20:27:45   ✗✗  essai interrompu
-20:27:45 photo 2 interrompu
-20:27:45   OK  KMS Athan n'a pas planté
+12-25 20:35:01.254   515  1406 I am_kill : [0,3093,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 20:35:01.279   515  3271 I am_proc_died: [0,3093,com.kmsdigitals.adhan,0,2]
+12-25 20:35:01.279   515  3271 I wm_finish_activity: [0,195664087,6,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
 
+12-25 20:35:08.935  2843  2971 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-25 20:35:08.941  2843  2971 W libc    : Access denied finding property "service.adb.tls.port"
+12-25 20:35:09.829  4362  4466 I OpenGLRenderer: Davey! duration=1348ms; Flags=1, FrameTimelineVsyncId=4852, IntendedVsync=52888559995, Vsync=53771893293, InputEventId=0, HandleInputStart=53788644324, AnimationStart=53791682093, PerformTraversalsStart=53792719266, DrawStart=54020660032, FrameDeadline=52905226661, FrameInterval=53787816282, FrameStartTime=16666666, SyncQueued=54039077361, SyncStart=54048168045, IssueDrawCommandsStart=54052543745, SwapBuffers=54112417088, FrameCompleted=54246574212, DequeueBufferDuration=5147, QueueBufferDuration=291253, GpuCompleted=54246574212, SwapBuffersCompleted=54226319700, DisplayPresentTime=8027437029185055094, CommandSubmissionCompleted=54112417088, 
+Segmentation fault 
 
+20:35:38 en ligne amed Install
+Success versionCode=27 minSdk=21 targetSdk=34 versionName=1.9.18
+20:36:05 photo 3 en_ligne_2
+20:36:05 tour 2 en ligne : reste ouverte
 
-2 contrôles, 1 à revoir
- ✗ essai interrompu
+12-25 20:35:01.254   515  1406 I am_kill : [0,3093,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 20:35:01.279   515  3271 I am_proc_died: [0,3093,com.kmsdigitals.adhan,0,2]
+12-25 20:35:01.279   515  3271 I wm_finish_activity: [0,195664087,6,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 20:35:35.964   515   543 I am_kill : [0,4362,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 20:35:35.965   515   543 I wm_finish_activity: [0,193127957,7,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+
+12-25 20:35:39.229  4877  4890 I OpenGLRenderer: Davey! duration=770ms; Flags=1, FrameTimelineVsyncId=6880, IntendedVsync=82871892129, Vsync=83221892115, InputEventId=0, HandleInputStart=83236248658, AnimationStart=83236249549, PerformTraversalsStart=83236965635, DrawStart=83444352002, FrameDeadline=82888558795, FrameInterval=83236174177, FrameStartTime=16666666, SyncQueued=83446512926, SyncStart=83450075446, IssueDrawCommandsStart=83454703401, SwapBuffers=83546811670, FrameCompleted=83646266108, DequeueBufferDuration=5818, QueueBufferDuration=280537, GpuCompleted=83646266108, SwapBuffersCompleted=83618159123, DisplayPresentTime=8027437029185055094, CommandSubmissionCompleted=83546811670, 
+12-25 20:35:50.504  4877  4974 I OpenGLRenderer: Davey! duration=964ms; Flags=0, FrameTimelineVsyncId=7408, IntendedVsync=93938558353, Vsync=93938558353, InputEventId=0, HandleInputStart=93938844317, AnimationStart=93938845539, PerformTraversalsStart=93939291542, DrawStart=93939323009, FrameDeadline=93955225019, FrameInterval=93938839560, FrameStartTime=16666666, SyncQueued=93939577748, SyncStart=93939598018, IssueDrawCommandsStart=93939644738, SwapBuffers=94898611165, FrameCompleted=94902651426, DequeueBufferDuration=5068, QueueBufferDuration=272586, GpuCompleted=94902553380, SwapBuffersCompleted=94902651426, DisplayPresentTime=0, CommandSubmissionCompleted=94898611165, 
+12-25 20:36:04.108  2843  5118 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-25 20:36:04.108  2843  5118 W libc    : Access denied finding property "service.adb.tls.port"
+12-25 20:36:04.289  2843  5116 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-25 20:36:04.289  2843  5116 W libc    : Access denied finding property "service.adb.tls.port"
+Segmentation fault 
+
+20:36:06 nouvelle amed Install
+Success versionCode=28 minSdk=21 targetSdk=34 versionName=1.9.19
+20:36:34 photo 4 nouvelle_2
+20:36:34 tour 2 nouvelle : reste ouverte
+
+12-25 20:35:01.279   515  3271 I wm_finish_activity: [0,195664087,6,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 20:35:35.964   515   543 I am_kill : [0,4362,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 20:35:35.965   515   543 I wm_finish_activity: [0,193127957,7,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 20:36:05.250   515   543 I am_kill : [0,4877,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 20:36:05.251   515   543 I wm_finish_activity: [0,119622461,8,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+
+12-25 20:36:08.392  5370  5383 I OpenGLRenderer: Davey! duration=1212ms; Flags=1, FrameTimelineVsyncId=8561, IntendedVsync=111571890981, Vsync=112371890949, InputEventId=0, HandleInputStart=112387603354, AnimationStart=112387608462, PerformTraversalsStart=112403918165, DrawStart=112643601390, FrameDeadline=111588557647, FrameInterval=112387196919, FrameStartTime=16666666, SyncQueued=112651559970, SyncStart=112657340600, IssueDrawCommandsStart=112671553354, SwapBuffers=112717690021, FrameCompleted=112790113255, DequeueBufferDuration=4667, QueueBufferDuration=187519, GpuCompleted=112790113255, SwapBuffersCompleted=112783866331, DisplayPresentTime=8027437029185055094, CommandSubmissionCompleted=112717690021, 
+12-25 20:36:19.773  5370  5385 I OpenGLRenderer: Davey! duration=955ms; Flags=0, FrameTimelineVsyncId=9363, IntendedVsync=123221890515, Vsync=123221890515, InputEventId=0, HandleInputStart=123222217546, AnimationStart=123222220370, PerformTraversalsStart=123222764780, DrawStart=123222936496, FrameDeadline=123238557181, FrameInterval=123222206780, FrameStartTime=16666666, SyncQueued=123223228240, SyncStart=123223284213, IssueDrawCommandsStart=123223369250, SwapBuffers=124166172170, FrameCompleted=124177697086, DequeueBufferDuration=6400, QueueBufferDuration=2554981, GpuCompleted=124177548364, SwapBuffersCompleted=124177697086, DisplayPresentTime=0, CommandSubmissionCompleted=124166172170, 
+
