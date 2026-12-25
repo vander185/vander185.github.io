@@ -47,8 +47,7 @@ public class WidgetQuran extends AppWidgetProvider {
             try {
                 AppWidgetManager m = AppWidgetManager.getInstance(c);
                 for (int id : m.getAppWidgetIds(new ComponentName(c, WidgetQuran.class))) {
-                    float[] s = Widgets.size(m, id, 290, 130);
-                    m.updateAppWidget(id, build(c, s[0], s[1]));
+                    Widgets.put(m, id, 290, 130, (w, h) -> build(c, w, h));
                 }
             } catch (Throwable ignored) { } finally { if (res != null) res.finish(); }
         });

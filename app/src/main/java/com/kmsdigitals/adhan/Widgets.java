@@ -189,9 +189,24 @@ final class Widgets {
         return new float[]{w > 0 ? w : dw, h > 0 ? h : dh};
     }
 
+    interface Dessin { RemoteViews taille(float w, float h); }
+
+    /** Pose le widget, dessiné pour l'écran debout et, si l'écran d'accueil lui donne une autre taille couché (tablette), aussi pour celle-là : rien n'est étiré. */
+    static void put(AppWidgetManager m, int id, float dw, float dh, Dessin d) {
+        float[] p = size(m, id, dw, dh);
+        Bundle o = m.getAppWidgetOptions(id);
+        float w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
+        float h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+        if (w > 0 && h > 0 && (Math.abs(w - p[0]) >= 8 || Math.abs(h - p[1]) >= 8)) try {
+            m.updateAppWidget(id, new RemoteViews(d.taille(w, h), d.taille(p[0], p[1])));
+            return;
+        } catch (RuntimeException ignored) { } /* deux dessins trop lourds pour ce téléphone : seulement debout */
+        m.updateAppWidget(id, d.taille(p[0], p[1]));
+    }
+
     static void update(Context ctx, AppWidgetManager m, int id, boolean isLarge, long now) {
-        float[] s = isLarge ? size(m, id, 290, 120) : size(m, id, 150, 60);
-        m.updateAppWidget(id, isLarge ? large(ctx, now, s[0], s[1]) : small(ctx, now, s[0], s[1]));
+        if (isLarge) put(m, id, 290, 120, (w, h) -> large(ctx, now, w, h));
+        else put(m, id, 150, 60, (w, h) -> small(ctx, now, w, h));
     }
 
     static void updateAll(Context ctx) {
