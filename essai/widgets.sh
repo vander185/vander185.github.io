@@ -29,6 +29,7 @@ page iqama_nuit "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama -10800,7
 # passages tout seuls : l'athan arrive (1 min), puis l'iqama (1 min après)
 ronde; page passage_athan "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 60,1 --ei attente 75000
 ronde; page passage_iqama "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 60,1 --ei attente 135000
+if [ -n "$TOUT" ]; then
 page calendrier "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --es mosquee "'Mosquée Al Khalil'"
 page calendrier_clair "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --ez clair true --ei page 1
 page divers "WidgetLarge,20,30,290,120;WidgetLarge,20,162,344,94;WidgetQuran,20,268,344,300;WidgetCalendar,20,580,210,200;WidgetSmall,242,580,122,160" --es mosquee "'Grande Mosquée et centre islamique et culturel de Belgique'"
@@ -39,4 +40,5 @@ page lourd_couche "WidgetQuran,20,20,344,740,20,20,740,320" --ei attente 16000 -
 page lourd "WidgetQuran,20,20,344,740,20,20,740,320" --ei attente 16000
 page apercu "WidgetCalendar,20,30,344,362;WidgetQuran,20,410,344,163" --ei page 50
 page vide "WidgetSmall,20,30,168,94;WidgetLarge,20,136,344,200;WidgetSmall,20,348,168,200" --ez vide true
+fi
 adb logcat -d | grep -E "FATAL|RemoteViews|AppWidget" | grep -iE "error|fail|exception|memory" | head -20

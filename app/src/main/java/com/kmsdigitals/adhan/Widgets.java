@@ -111,8 +111,11 @@ final class Widgets {
         if (s != null) { v.setTextViewText(txt, s); v.setTextColor(txt, color); }
     }
     /** Prière et ses deux comptes à rebours : avant l'athan, « dans … » puis « Iqama dans … » ; après l'athan, « Iqama dans … » en grand jusqu'à l'iqama. */
-    private static String fill(RemoteViews v, Etat e, long now, boolean line) {
+    private static String fill(Context ctx, RemoteViews v, Etat e, long now, boolean line, float row) {
         String next = Prayer.FR[Math.max(0, e.idx)] + " " + hm(e.at);
+        /* « puis Isha … » reste plus petit que le compte à rebours de l'iqama : un peu d'air au-dessus et en dessous */
+        int air = e.wi >= 0 ? px(ctx, row * 0.17f) : 0;
+        v.setViewPadding(R.id.w_iqtxt, 0, air, 0, air);
         if (e.wi >= 0) {
             countdown(v, R.id.w_cd, R.id.w_cdtxt, nom(e.wju) + " dans ", GOLD, e.wq, now);
             text(v, R.id.w_iq, R.id.w_iqtxt, line ? "puis " + next : null, MUTED);
@@ -136,15 +139,15 @@ final class Widgets {
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         String place = "Prochaine prière", next = "Ouvrez KMS Athan";
         float rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
-        boolean line = rows >= 60f, five = false; /* assez de hauteur pour une cinquième ligne */
+        boolean line = rows >= 60f, five = false, wait = false; /* assez de hauteur pour une cinquième ligne */
         text(v, R.id.w_cd, R.id.w_cdtxt, "", TURQ); text(v, R.id.w_iq, R.id.w_iqtxt, null, GOLD);
         try {
             Etat e = state(ctx, now);
             if (e == null) text(v, R.id.w_cd, R.id.w_cdtxt, "pour trouver votre position", TURQ);
             else {
                 if (!e.place.isEmpty()) place = e.place;
-                next = fill(v, e, now, line);
-                five = line && (e.wi >= 0 || e.iq > 0);
+                next = fill(ctx, v, e, now, line, rows / 6f);
+                five = line && (e.wi >= 0 || e.iq > 0); wait = e.wi >= 0;
             }
         } catch (Exception ignored) { }
         float col = tall ? w - 24f : w - 28f - logo;
@@ -156,10 +159,10 @@ final class Widgets {
         if (Build.VERSION.SDK_INT < 26) {
             float colW = Math.max(40f, col);
             if (five) rows /= 1.2f;
-            sp(v, R.id.w_place, Math.min(rows * 0.17f, colW / (0.66f * Math.max(8, place.length()))));
+            sp(v, R.id.w_place, Math.min(rows * 0.17f, colW / (0.74f * Math.max(8, place.length()))));
             sp(v, R.id.w_date, Math.min(rows * 0.16f, colW / (0.6f * Math.max(8, date.length()))));
             sp(v, R.id.w_next, Math.min(rows * 0.26f, colW / (0.66f * Math.max(8, next.length()))));
-            float cd = Math.min(rows * 0.18f, colW / (0.66f * 13));
+            float cd = Math.min(rows * 0.18f, colW / (0.66f * (wait ? 18 : 13)));
             sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
             float iq = Math.min(rows * 0.16f, colW / (0.62f * 18)); sp(v, R.id.w_iq, iq); sp(v, R.id.w_iqtxt, iq);
         }
@@ -207,7 +210,7 @@ final class Widgets {
             v.setTextViewText(R.id.w_place, place);
             if (Build.VERSION.SDK_INT < 26) sp(v, R.id.w_place, Math.min(head * 0.3f, (w - 36f - logo) * 0.53f / (0.6f * Math.max(16, place.length()))));
             v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
-            v.setTextViewText(R.id.w_next, fill(v, e, now, line));
+            v.setTextViewText(R.id.w_next, fill(ctx, v, e, now, line, head * 0.28f));
             v.setTextColor(R.id.w_next, e.wi >= 0 ? WHITE : TURQ);
             int wait = e.wi >= 0 && !e.veille ? e.wi : -1;
             for (int i = 0; i < 6; i++) {
