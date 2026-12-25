@@ -1,66 +1,73 @@
 Performing Streamed Install
 Success
 == accueil
-12-25 11:04:49.005   822   822 D AndroidRuntime: Shutting down VM
-12-25 11:04:49.007   822   822 E AndroidRuntime: FATAL EXCEPTION: main
-12-25 11:04:49.007   822   822 E AndroidRuntime: Process: com.android.systemui, PID: 822
-12-25 11:04:49.007   822   822 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'void com.android.systemui.navigationbar.NavigationBarView.setAccessibilityButtonState(boolean, boolean)' on a null object reference
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at com.android.systemui.navigationbar.NavigationBar.updateAccessibilityServicesState(NavigationBar.java:1394)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at com.android.systemui.navigationbar.NavigationBar$$ExternalSyntheticLambda11.onAccessibilityServicesStateChanged(Unknown Source:2)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.view.accessibility.AccessibilityManager$1.lambda$notifyServicesStateChanged$0$AccessibilityManager$1(AccessibilityManager.java:419)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.view.accessibility.AccessibilityManager$1$$ExternalSyntheticLambda0.run(Unknown Source:4)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:201)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:288)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7839)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
-12-25 11:04:49.007   822   822 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1003)
-12-25 11:04:49.163  2893  2893 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:49.254  2893  2893 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:49.283  2893  2893 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 11:04:49.290  2893  2893 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:04:49.488  2893  2893 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:04:49.536  2893  2893 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 11:04:49.604  2893  2893 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 11:04:49.729  2893  2893 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 11:04:54.972  2893  2893 I ESSAI   : FINI densite=2.8125
+12-25 11:16:12.795  3063  3063 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:12.853  3063  3063 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:12.864  3063  3063 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 11:16:12.903  3063  3063 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:12.985  3063  3063 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:16:13.019  3063  3063 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 11:16:13.041  3063  3063 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 11:16:13.044  3063  3063 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 11:16:18.122  3063  3063 I ESSAI   : FINI densite=2.8125
 == accueil_clair
-12-25 11:04:59.770  3768  3768 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:04:59.968  3768  3768 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:05:00.022  3768  3768 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 11:05:00.052  3768  3768 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:05:00.113  3768  3768 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:05:00.142  3768  3768 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 11:05:00.181  3768  3768 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 11:05:00.195  3768  3768 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 11:05:05.244  3768  3768 I ESSAI   : FINI densite=2.8125
-12-25 11:05:07.037  4433  4450 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 11:16:22.546  4123  4123 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:22.563  4123  4123 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:22.578  4123  4123 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 11:16:22.588  4123  4123 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:22.620  4123  4123 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:16:22.645  4123  4123 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 11:16:22.671  4123  4123 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 11:16:22.682  4123  4123 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 11:16:24.164  4182  4210 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 11:16:27.703  4123  4123 W ESSAI   : COUPE « Maghrib 16:38 » 91x54 dans 140x42
+12-25 11:16:27.704  4123  4123 I ESSAI   : FINI densite=2.8125
 == calendrier
-12-25 11:05:08.996  4600  4600 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 11:05:09.074  4600  4600 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 11:05:09.091  4600  4600 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 11:05:14.131  4600  4600 I ESSAI   : FINI densite=2.8125
-12-25 11:05:14.821  5587  5603 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 11:16:31.760  5352  5352 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 11:16:31.814  5352  5352 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:31.841  5352  5352 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 11:16:32.573  5399  5422 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 11:16:36.901  5352  5352 I ESSAI   : FINI densite=2.8125
 == calendrier_clair
-12-25 11:05:17.823  5950  5950 I ESSAI   : WidgetCalendar 344x420 posé=true
-12-25 11:05:17.854  5950  5950 I ESSAI   : WidgetQuran 344x200 posé=true
-12-25 11:05:17.874  5950  5950 I ESSAI   : WidgetCalendar 344x94 posé=true
-12-25 11:05:22.903  5950  5950 I ESSAI   : FINI densite=2.8125
+12-25 11:16:41.254  6009  6009 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 11:16:41.277  6009  6009 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:41.293  6009  6009 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 11:16:46.318  6009  6009 I ESSAI   : FINI densite=2.8125
 == divers
-12-25 11:05:27.066  6470  6470 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 11:05:27.104  6470  6470 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 11:05:27.129  6470  6470 I ESSAI   : WidgetQuran 344x300 posé=true
-12-25 11:05:27.141  6470  6470 I ESSAI   : WidgetCalendar 210x200 posé=true
-12-25 11:05:27.184  6470  6470 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 11:05:32.209  6470  6470 I ESSAI   : FINI densite=2.8125
+12-25 11:16:50.317  6339  6339 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 11:16:50.340  6339  6339 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 11:16:50.349  6339  6339 I ESSAI   : WidgetQuran 344x300 posé=true
+12-25 11:16:50.351  6339  6339 I ESSAI   : WidgetCalendar 210x200 posé=true
+12-25 11:16:50.363  6339  6339 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 11:16:55.376  6339  6339 I ESSAI   : FINI densite=2.8125
+== debout
+12-25 11:16:59.082  6476  6476 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:16:59.102  6476  6476 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:16:59.109  6476  6476 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:16:59.113  6476  6476 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:17:04.133  6476  6476 I ESSAI   : FINI densite=2.8125
+== couche
+12-25 11:17:06.587  6476  6476 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:17:06.596  6476  6476 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:17:06.607  6476  6476 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:17:06.610  6476  6476 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:17:11.720  6571  6571 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:17:11.758  6571  6571 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:17:11.766  6571  6571 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 11:17:11.770  6571  6571 I ESSAI   : WidgetCalendar 344x260 posé=true
+12-25 11:17:16.789  6571  6571 I ESSAI   : FINI densite=2.8125
+== lourd_couche
+12-25 11:17:20.455  6794  6794 I ESSAI   : WidgetQuran 344x740 posé=true
+12-25 11:17:25.480  6794  6794 I ESSAI   : FINI densite=2.8125
+== lourd
+12-25 11:17:32.927  6870  6870 I ESSAI   : WidgetQuran 344x740 posé=true
+12-25 11:17:37.948  6870  6870 I ESSAI   : FINI densite=2.8125
 == apercu
-12-25 11:05:35.529  6685  6685 I ESSAI   : WidgetCalendar 344x362 posé=true
-12-25 11:05:35.544  6685  6685 I ESSAI   : WidgetQuran 344x163 posé=true
-12-25 11:05:40.565  6685  6685 I ESSAI   : FINI densite=2.8125
+12-25 11:17:42.020  7096  7096 I ESSAI   : WidgetCalendar 344x362 posé=true
+12-25 11:17:42.059  7096  7096 I ESSAI   : WidgetQuran 344x163 posé=true
+12-25 11:17:47.104  7096  7096 I ESSAI   : FINI densite=2.8125
 == vide
-12-25 11:05:44.042  6819  6819 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 11:05:44.055  6819  6819 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 11:05:44.078  6819  6819 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 11:05:49.097  6819  6819 I ESSAI   : FINI densite=2.8125
+12-25 11:17:50.746  7171  7171 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 11:17:50.761  7171  7171 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 11:17:50.774  7171  7171 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 11:17:55.790  7171  7171 I ESSAI   : FINI densite=2.8125
