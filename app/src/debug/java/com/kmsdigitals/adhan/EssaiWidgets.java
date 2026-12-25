@@ -48,6 +48,7 @@ public class EssaiWidgets extends Activity {
             }
             org.json.JSONObject loc = new org.json.JSONObject().put("lat", 50.8503).put("lon", 4.3517).put("city", "Bruxelles");
             boolean vide = getIntent().getBooleanExtra("vide", false);
+            String couleur = getIntent().getStringExtra("couleur"); if (couleur != null) Scheduler.prefs(this).edit().putString("theme", couleur).apply();
             Scheduler.prefs(this).edit().putString("cfg", vide ? "{}" : new org.json.JSONObject().put("settings", st).put("loc", loc).toString())
                 .putString("quran", new org.json.JSONObject().put("riw", "warsh").put("font", "magh").put("lastBy", new org.json.JSONObject().put("warsh", new org.json.JSONObject().put("page", getIntent().getIntExtra("page", 293)))).toString()).commit();
         } catch (Exception e) { Log.e("ESSAI", "cfg", e); }

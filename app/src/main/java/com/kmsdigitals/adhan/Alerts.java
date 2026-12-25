@@ -10,7 +10,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -36,8 +35,7 @@ import java.util.Locale;
 
 /** Alerte discrète : bannière par-dessus les applis sur TV (si autorisée), sinon notification silencieuse. */
 final class Alerts {
-    static final int TURQ = 0xFF5EE0D0, GOLD = 0xFFF6C76A, NAVY = 0xFF0B1424;
-    static final String CH = "prieres";
+    static final String CH = "prieres", CH_EV = "evenements";
 
     static boolean isTV(Context c) {
         UiModeManager um = (UiModeManager) c.getSystemService(Context.UI_MODE_SERVICE);
@@ -129,11 +127,45 @@ final class Alerts {
         PendingIntent pi = PendingIntent.getActivity(ctx, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CH) : new Notification.Builder(ctx);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text + "  " + Prayer.AR[idx])
-                .setColor(remind ? GOLD : TURQ).setAutoCancel(true).setContentIntent(pi)
+                .setColor(remind ? Th.of(ctx).gold : Th.of(ctx).notif).setAutoCancel(true).setContentIntent(pi)
                 .setCategory(Notification.CATEGORY_REMINDER);
         if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(20 * 60000L);
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(0).setVibrate(new long[]{0});
         try { nm.notify(10 + idx, b.build()); } catch (SecurityException ignored) { }
+    }
+
+    /** Date du calendrier islamique : la veille au soir (matin = false) ou le matin même. */
+    static void showEvent(final Context ctx, final int idx, final boolean matin, final boolean exemple) {
+        playSound(ctx, true);
+        final Hijri h = new Hijri(ctx, System.currentTimeMillis());
+        java.util.Calendar jour = matin ? h.today() : Hijri.plus(h.today(), 1);
+        final Hijri.Event e = Hijri.EVENTS[idx];
+        if (exemple) { int[] p = h.parts(h.today()); jour = Hijri.plus(h.firstDay(p[1] < e.m || p[1] == e.m && p[0] <= e.d ? p[2] : p[2] + 1, e.m), e.d - 1); }
+        final String[] t = Hijri.notice(idx, matin, jour, h.parts(jour)[2]);
+        if (exemple) { t[0] = "Exemple · " + t[0]; t[2] = "Exemple · " + t[2]; }
+        if (isTV(ctx) && canOverlay(ctx)) {
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try { banner(ctx, Th.of(ctx).gold, t[0].toUpperCase(Locale.FRANCE), t[1], e.ar, t[3]); } catch (Exception x) { notifyEvent(ctx, e, t, matin); }
+            });
+        } else notifyEvent(ctx, e, t, matin);
+    }
+    private static void notifyEvent(Context ctx, Hijri.Event e, String[] t, boolean matin) {
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH_EV) == null) {
+            NotificationChannel ch = new NotificationChannel(CH_EV, "Ramadan, Aïd et autres dates", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("La veille au soir et le matin même des dates du calendrier islamique");
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            nm.createNotificationChannel(ch);
+        }
+        String texte = t[3] + "  " + e.ar;
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CH_EV) : new Notification.Builder(ctx);
+        b.setSmallIcon(R.drawable.ic_stat).setContentTitle(t[2]).setContentText(texte).setStyle(new Notification.BigTextStyle().bigText(texte))
+                .setColor(Th.of(ctx).gold).setAutoCancel(true).setContentIntent(Widgets.openPage(ctx, "calendar"))
+                .setCategory(Notification.CATEGORY_REMINDER);
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter((matin ? 14 : 5) * 3600000L);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(0).setVibrate(new long[]{0});
+        try { nm.notify(30, b.build()); } catch (SecurityException ignored) { }
     }
 
     private static int dp(Context c, float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics())); }
@@ -147,13 +179,20 @@ final class Alerts {
 
     /** Bannière en haut à droite, qui ne prend ni le focus ni la télécommande, puis disparaît seule. */
     static void overlay(final Context ctx, boolean remind, int idx, String time, long at) {
+        String c = city(ctx);
+        long[] q = iqama(ctx, idx, at);
+        banner(ctx, remind ? Th.of(ctx).gold : Th.of(ctx).acc, remind ? "DANS 10 MINUTES" : "C'EST L'HEURE DE LA PRIÈRE", Prayer.FR[idx], Prayer.AR[idx],
+                time + (q != null ? "   ·   " + iqamaText(q) : c.isEmpty() ? "" : "   ·   " + c));
+    }
+    private static void banner(final Context ctx, int acc, String haut, String nom, String ar, String bas) {
         final WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
-        int acc = remind ? GOLD : TURQ;
+        final Th th = Th.of(ctx);
+        boolean court = nom.length() <= 12;   // nom d'une prière ; les dates du calendrier sont plus longues
 
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF0080F1C); bg.setCornerRadius(dp(ctx, 22)); bg.setStroke(dp(ctx, 1.5f), (acc & 0x00FFFFFF) | 0x8C000000);
+        bg.setColor(th.alerte); bg.setCornerRadius(dp(ctx, 22)); bg.setStroke(dp(ctx, 1.5f), (acc & 0x00FFFFFF) | 0x8C000000);
         card.setBackground(bg);
         card.setElevation(dp(ctx, 12));
 
@@ -165,7 +204,7 @@ final class Alerts {
         FrameLayout ic = new FrameLayout(ctx);
         GradientDrawable circ = new GradientDrawable(); circ.setShape(GradientDrawable.OVAL); circ.setColor(acc);
         ic.setBackground(circ);
-        ImageView iv = new ImageView(ctx); iv.setImageResource(R.drawable.ic_mosque_dark);
+        ImageView iv = new ImageView(ctx); iv.setImageResource(R.drawable.ic_mosque_dark); iv.setColorFilter(th.on);
         ic.addView(iv, new FrameLayout.LayoutParams(dp(ctx, 30), dp(ctx, 30), Gravity.CENTER));
         row.addView(ic, new LinearLayout.LayoutParams(dp(ctx, 56), dp(ctx, 56)));
 
@@ -173,18 +212,18 @@ final class Alerts {
         col.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         colLp.leftMargin = dp(ctx, 16);
-        TextView eb = tv(ctx, remind ? "DANS 10 MINUTES" : "C'EST L'HEURE DE LA PRIÈRE", 11, acc, true);
+        TextView eb = tv(ctx, haut, 11, acc, true);
         eb.setLetterSpacing(0.14f);
         col.addView(eb);
         LinearLayout nameRow = new LinearLayout(ctx);
         nameRow.setOrientation(LinearLayout.HORIZONTAL);
         nameRow.setGravity(Gravity.BOTTOM);
-        nameRow.addView(tv(ctx, Prayer.FR[idx], 28, Color.WHITE, true), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        nameRow.addView(tv(ctx, Prayer.AR[idx], 20, Color.WHITE, true));
+        TextView grand = tv(ctx, nom, court ? 28 : 20, th.txt, true);
+        if (!court) { grand.setSingleLine(false); grand.setMaxLines(2); }
+        nameRow.addView(grand, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        if (court) nameRow.addView(tv(ctx, ar, 20, th.txt, true));
         col.addView(nameRow);
-        String c = city(ctx);
-        long[] q = iqama(ctx, idx, at);
-        TextView meta = tv(ctx, time + (q != null ? "   ·   " + iqamaText(q) : c.isEmpty() ? "" : "   ·   " + c), 14, 0xFFC9D5E8, false);
+        TextView meta = tv(ctx, bas, bas.length() > 40 ? 12 : 14, th.alerteMut, false);
         col.addView(meta);
         row.addView(col, colLp);
         card.addView(row);

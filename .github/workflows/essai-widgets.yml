@@ -33,33 +33,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, nom: a36, arch: x86_64, cible: google_apis, dens: 450 }
-          - { api: 31, nom: a31, arch: x86_64, cible: google_apis, dens: 450 }
-          - { api: 29, nom: a29, arch: x86, cible: google_apis, dens: 420 }
-          - { api: 25, nom: a25, arch: x86, cible: google_apis, dens: 420 }
+          - { api: 36, nom: a36, arch: x86_64, cible: google_apis, profil: pixel_6, mode: tel }
+          - { api: 31, nom: a31, arch: x86_64, cible: google_apis, profil: pixel_6, mode: tel }
+          - { api: 29, nom: a29, arch: x86_64, cible: default, profil: pixel_6, mode: tel }
+          - { api: 26, nom: a26, arch: x86, cible: google_apis, profil: pixel_6, mode: tel }
+          - { api: 34, nom: tv34, arch: x86, cible: android-tv, profil: tv_1080p, mode: tv }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk, path: apk }
       - name: KVM
         run: |
+          pip install -q pillow websocket-client; rm -rf essai/out/${{ matrix.nom }}
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { DENS: "${{ matrix.dens }}" }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.cible }}
           arch: ${{ matrix.arch }}
-          profile: pixel_6
+          profile: ${{ matrix.profil }}
           ram-size: 3072M
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: mkdir -p essai/out/${{ matrix.nom }}; bash essai/widgets.sh essai/out/${{ matrix.nom }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: mkdir -p essai/out/${{ matrix.nom }}; timeout 1500 python3 -u essai/couleurs.py essai/out/${{ matrix.nom }} ${{ matrix.mode }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
           git config user.name kms-build; git config user.email kms-build@users.noreply.github.com
-          git add -f essai/out/${{ matrix.nom }}; git commit -qm "Résultats (${{ matrix.nom }})" || exit 0
+          git add -A -f essai/out/${{ matrix.nom }}; git commit -qm "Résultats (${{ matrix.nom }})" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash && git push -q && break; sleep $((i*4)); done

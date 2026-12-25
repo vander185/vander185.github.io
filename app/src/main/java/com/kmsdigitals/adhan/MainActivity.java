@@ -106,7 +106,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
                 boolean nq = !q.equals(p.getString("quran", "{}")), na = a != p.getInt("hadj", 0);
                 if (!nq && !na) return;
                 p.edit().putString("quran", q).putInt("hadj", a).apply();
-                if (na) Widgets.updateAll(getApplicationContext());
+                if (na) { Widgets.updateAll(getApplicationContext()); Scheduler.reschedule(this); }
                 if (nq) WidgetQuran.updateAll(this, null);
             } catch (Exception ignored) { }
         });
@@ -126,7 +126,6 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
-        web.setBackgroundColor(0xFF0B1424);
         web.addJavascriptInterface(new Bridge(), "KMSAdhanNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -136,6 +135,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
             @Override public void onPageFinished(WebView v, String url) { loaded = true; openAsked(); ui.postDelayed(MainActivity.this::syncState, 4000); }
         });
         setContentView(web);
+        couleurs();
         askPage(getIntent());
         web.loadUrl("file:///android_asset/www/index.html");
         web.requestFocus();
@@ -148,6 +148,22 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
             openOverlaySettings();
         }
         Scheduler.reschedule(this);
+    }
+
+    /** Barres du téléphone, fond et écran de démarrage dans la couleur choisie (icônes foncées avec les couleurs claires). */
+    @SuppressWarnings("deprecation")
+    private void couleurs() {
+        Th t = Th.of(this);
+        android.view.Window w = getWindow();
+        boolean haut = !t.clair || Build.VERSION.SDK_INT >= 23, bas = !t.clair || Build.VERSION.SDK_INT >= 26; /* avant, les icônes restent blanches */
+        w.setStatusBarColor(haut ? t.bg : 0xFF0B1424); w.setNavigationBarColor(bas ? t.bg : 0xFF0B1424);
+        w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(t.bg));
+        web.setBackgroundColor(t.bg);
+        int f = w.getDecorView().getSystemUiVisibility();
+        if (Build.VERSION.SDK_INT >= 23) f = t.clair ? f | android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 26) f = t.clair ? f | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : f & ~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        w.getDecorView().setSystemUiVisibility(f);
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(t.style);
     }
 
     private boolean openOverlaySettings() {
@@ -317,13 +333,18 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         /** Redemande l'autorisation de position PRÉCISE (Android 12+ : « Précise » au lieu d'« Approximative »). */
         @JavascriptInterface public void askPrecise() { ui.post(() -> { if (has(Manifest.permission.ACCESS_FINE_LOCATION)) locate(); else { locPending = true; requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC); } }); }
         @JavascriptInterface public void saveSettings(String json) {
-            Scheduler.prefs(MainActivity.this).edit().putString("cfg", json).apply();
+            String avant = Scheduler.prefs(MainActivity.this).getString("theme", "turq"), couleur = avant;
+            try { couleur = new JSONObject(json).getJSONObject("settings").optString("theme", "turq"); } catch (Exception ignored) { }
+            Scheduler.prefs(MainActivity.this).edit().putString("cfg", json).putString("theme", couleur).apply();
+            if (!couleur.equals(avant)) { ui.post(MainActivity.this::couleurs); WidgetQuran.updateAll(MainActivity.this, null); }
             Scheduler.reschedule(MainActivity.this);
             Widgets.updateAll(MainActivity.this);
         }
         @JavascriptInterface public void testAlert(String kind, int idx) {
             Alerts.show(getApplicationContext(), "remind".equals(kind), Math.max(0, Math.min(5, idx)), System.currentTimeMillis() + ("remind".equals(kind) ? 0 : 0));
         }
+        /** Exemple pour une date du calendrier : le début du Ramadan. (Sa présence dit aussi à la page que l'appli sait prévenir de ces dates.) */
+        @JavascriptInterface public void testEvent() { Alerts.showEvent(getApplicationContext(), Hijri.index(9, 1), false, true); }
         @JavascriptInterface public boolean canOverlay() { return Alerts.canOverlay(MainActivity.this); }
         @JavascriptInterface public void openOverlaySettings() { ui.post(MainActivity.this::openOverlaySettings); }
         @JavascriptInterface public void exit() { ui.post(MainActivity.this::finish); }

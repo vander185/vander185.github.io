@@ -44,18 +44,37 @@ final class Scheduler {
         } catch (Exception e) { return null; }
     }
 
+    /* ---------- Dates du calendrier islamique (Ramadan, Aïd…) : une alarme à part, qui ne gêne pas celles des prières ---------- */
+    static boolean events(Context ctx) {
+        try { JSONObject st = new JSONObject(prefs(ctx).getString("cfg", "{}")).optJSONObject("settings"); return st == null || st.optBoolean("events", true); }
+        catch (Exception e) { return true; }
+    }
+    private static void rescheduleEvent(Context ctx) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        Intent it = new Intent(ctx, AlarmReceiver.class);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        long now = System.currentTimeMillis() + 1000;
+        long[] n = events(ctx) ? new Hijri(ctx, now).nextNotice(now) : null;
+        if (n == null) { am.cancel(PendingIntent.getBroadcast(ctx, 4, it, fl)); return; }
+        it.putExtra("at", n[0]).putExtra("kind", "event").putExtra("idx", (int) n[1]).putExtra("matin", n[2] == 1);
+        alarm(am, n[0], PendingIntent.getBroadcast(ctx, 4, it, fl));
+    }
+    private static void alarm(AlarmManager am, long at, PendingIntent pi) {
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        if (Build.VERSION.SDK_INT >= 23) {
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+    }
+
     static void reschedule(Context ctx) {
+        try { rescheduleEvent(ctx); } catch (Exception ignored) { } /* ne doit jamais empêcher les prières */
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         Intent it = new Intent(ctx, AlarmReceiver.class);
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         long[] n = next(ctx, System.currentTimeMillis() + 1000);
         if (n == null) { am.cancel(PendingIntent.getBroadcast(ctx, 1, it, fl)); return; }
         it.putExtra("at", n[0]).putExtra("kind", n[1] == 1 ? "remind" : "now").putExtra("idx", (int) n[2]);
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, 1, it, fl);
-        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-        if (Build.VERSION.SDK_INT >= 23) {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, n[0], pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, n[0], pi);
-        } else am.setExact(AlarmManager.RTC_WAKEUP, n[0], pi);
+        alarm(am, n[0], PendingIntent.getBroadcast(ctx, 1, it, fl));
     }
 }

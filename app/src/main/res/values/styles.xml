@@ -6,4 +6,30 @@
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>
+    <!-- Couleurs choisies dans l'appli (Th.java) : fond de la fenêtre et de l'écran de démarrage -->
+    <style name="KMSTheme.T1">
+        <item name="android:windowBackground">@color/bg1</item>
+        <item name="android:statusBarColor">@color/bg1</item>
+        <item name="android:navigationBarColor">@color/bg1</item>
+    </style>
+    <style name="KMSTheme.T2">
+        <item name="android:windowBackground">@color/bg2</item>
+        <item name="android:statusBarColor">@color/bg2</item>
+        <item name="android:navigationBarColor">@color/bg2</item>
+    </style>
+    <style name="KMSTheme.T3">
+        <item name="android:windowBackground">@color/bg3</item>
+        <item name="android:statusBarColor">@color/bg3</item>
+        <item name="android:navigationBarColor">@color/bg3</item>
+    </style>
+    <style name="KMSTheme.T4">
+        <item name="android:windowBackground">@color/bg4</item>
+        <item name="android:statusBarColor">@color/bg4</item>
+        <item name="android:navigationBarColor">@color/bg4</item>
+    </style>
+    <style name="KMSTheme.T5">
+        <item name="android:windowBackground">@color/bg5</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
 </resources>

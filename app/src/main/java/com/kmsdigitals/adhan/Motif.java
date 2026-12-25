@@ -14,12 +14,11 @@ import android.os.Build;
 import android.widget.RemoteViews;
 
 /**
- * Fond des widgets : un pavage islamique d'étoiles à douze branches, bleu nuit ton sur ton, souligné de filets d'or.
+ * Fond des widgets : un pavage islamique d'étoiles à douze branches, ton sur ton dans la couleur choisie (Th.java), souligné de filets d'or.
  * Le motif part du logo (ou d'un coin) et s'adoucit en s'éloignant ; un voile le calme sous les textes, qui restent faciles à lire.
  * Il est dessiné à la taille exacte du widget : les étoiles ne sont jamais étirées ni coupées de travers.
  */
 final class Motif {
-    private static final int NIGHT = 0xFF09111F, DAWN = 0xFF112039;
     private static final double TH = Math.toRadians(60), SQ3 = Math.sqrt(3);
 
     static void small(Context c, RemoteViews v, float w, float h, float logo, boolean tall) {
@@ -51,13 +50,17 @@ final class Motif {
     /** @param veils voiles sous les textes : x, y, largeur, hauteur, force (0 à 1), flou — tout est en dp */
     private static void put(Context c, RemoteViews v, float w, float h, float period, float ox, float oy, float fx, float fy, float[][] veils) {
         try { v.setImageViewBitmap(R.id.w_fond, draw(c, w, h, period, ox, oy, fx, fy, veils)); }
-        catch (Throwable ignored) { } /* pas assez de mémoire : le fond du layout reste */
+        catch (Throwable e) { /* pas assez de mémoire : un fond uni, pour que les textes restent lisibles */
+            v.setViewVisibility(R.id.w_fond, android.view.View.INVISIBLE);
+            v.setInt(R.id.w_root, "setBackgroundColor", Th.of(c).nuit);
+        }
     }
 
     static Bitmap draw(Context c, float w, float h, float period, float ox, float oy, float fx, float fy, float[][] veils) {
         float dens = c.getResources().getDisplayMetrics().density, s = Math.min(Math.min(dens, 2.75f), (float) Math.sqrt(1.1e6 / (w * h))); /* 4,4 Mo au plus : Android refuse les widgets trop lourds */
         Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), Bitmap.Config.ARGB_8888);
         Canvas k = new Canvas(b);
+        Th t = Th.of(c);
         k.scale(b.getWidth() / w, b.getHeight() / h);
         float r = radius(c, dens);
         Path all = new Path();
@@ -66,23 +69,23 @@ final class Motif {
         k.clipPath(all);
 
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-        p.setShader(new LinearGradient(0, 0, w * 0.5f, h, DAWN, NIGHT, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, 0, w * 0.5f, h, t.aube, t.nuit, Shader.TileMode.CLAMP));
         k.drawRect(0, 0, w, h, p);
 
         Path stars = new Path(), lines = new Path();
         tiles(stars, lines, w, h, period, ox, oy);
         float far = Math.max(120f, (float) Math.hypot(w, h) * 0.8f);
-        p.setShader(new RadialGradient(fx, fy, far, 0xF2213D6B, 0x6B1C3054, Shader.TileMode.CLAMP));
+        p.setShader(new RadialGradient(fx, fy, far, t.e1, t.e2, Shader.TileMode.CLAMP));
         k.drawPath(stars, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(0.75f);
-        p.setShader(new RadialGradient(fx, fy, far, 0x75F6C76A, 0x21F6C76A, Shader.TileMode.CLAMP));
+        p.setShader(new RadialGradient(fx, fy, far, Th.alpha(t.filet, t.clair ? 0x8C : 0x75), Th.alpha(t.filet, t.clair ? 0x38 : 0x21), Shader.TileMode.CLAMP));
         k.drawPath(lines, p);
 
         Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG);
         for (float[] z : veils) {
             if (z[2] <= 0 || z[3] <= 0) continue;
-            veil.setColor(NIGHT);
+            veil.setColor(t.nuit);
             veil.setAlpha(Math.round(z[4] * 255));
             veil.setMaskFilter(new BlurMaskFilter(z[5], BlurMaskFilter.Blur.NORMAL));
             k.drawRoundRect(new RectF(z[0], z[1], z[0] + z[2], z[1] + z[3]), 12f, 12f, veil);
@@ -90,7 +93,7 @@ final class Motif {
         k.restore();
 
         p.setStrokeWidth(1.1f);
-        p.setShader(new LinearGradient(0, 0, w, h, new int[]{0xCCF6C76A, 0x4DF6C76A, 0xA6F6C76A}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, 0, w, h, new int[]{Th.alpha(t.filet, 0xCC), Th.alpha(t.filet, t.clair ? 0x66 : 0x4D), Th.alpha(t.filet, 0xA6)}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
         k.drawRoundRect(new RectF(0.75f, 0.75f, w - 0.75f, h - 0.75f), r - 0.6f, r - 0.6f, p);
         return b;
     }

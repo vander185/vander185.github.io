@@ -19,19 +19,19 @@ var Qibla = (function () {
     var ticks = '';
     for (var i = 0; i < 72; i++) {
       var a = i * 5, big = a % 30 === 0, r1 = big ? 128 : 134;
-      ticks += '<line x1="150" y1="' + (150 - r1) + '" x2="150" y2="12" transform="rotate(' + a + ' 150 150)" stroke="' + (big ? '#B9C7DD' : '#3A4E73') + '" stroke-width="' + (big ? 2 : 1) + '"/>';
+      ticks += '<line x1="150" y1="' + (150 - r1) + '" x2="150" y2="12" transform="rotate(' + a + ' 150 150)" style="stroke:var(--' + (big ? 'mut' : 'key') + ')" stroke-width="' + (big ? 2 : 1) + '"/>';
     }
-    var lab = [['N', 0, '#FF6B6B'], ['E', 90, '#EAF2FF'], ['S', 180, '#EAF2FF'], ['O', 270, '#EAF2FF']].map(function (x) {
+    var lab = [['N', 0, 'nord'], ['E', 90, 'txt'], ['S', 180, 'txt'], ['O', 270, 'txt']].map(function (x) {
       var a = x[1] * dr, X = 150 + 104 * Math.sin(a), Y = 150 - 104 * Math.cos(a) + 7;
-      return '<text x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" text-anchor="middle" font-size="20" font-weight="700" fill="' + x[2] + '">' + x[0] + '</text>';
+      return '<text x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" text-anchor="middle" font-size="20" font-weight="700" style="fill:var(--' + x[2] + ')">' + x[0] + '</text>';
     }).join('');
     var a = q * dr, kx = 150 + 72 * Math.sin(a), ky = 150 - 72 * Math.cos(a);
     return '<svg viewBox="0 0 300 300" class="qb-svg" aria-hidden="true"><g id="qbRose">' +
-      '<circle cx="150" cy="150" r="146" fill="#101B30" stroke="#23365A" stroke-width="2"/>' + ticks + lab +
-      '<line x1="150" y1="150" x2="' + kx.toFixed(1) + '" y2="' + ky.toFixed(1) + '" stroke="#5EE0D0" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="150" cy="150" r="146" style="fill:var(--dial);stroke:var(--line)" stroke-width="2"/>' + ticks + lab +
+      '<line x1="150" y1="150" x2="' + kx.toFixed(1) + '" y2="' + ky.toFixed(1) + '" style="stroke:var(--acc)" stroke-width="5" stroke-linecap="round"/>' +
       '<g transform="translate(' + (kx - 15).toFixed(1) + ' ' + (ky - 15).toFixed(1) + ')"><rect width="30" height="30" rx="4" fill="#0B0B0B" stroke="#F6C76A" stroke-width="2"/><rect y="8" width="30" height="4" fill="#F6C76A"/></g>' +
-      '<circle cx="150" cy="150" r="8" fill="#5EE0D0"/></g>' +
-      '<path d="M150 2 L140 22 L160 22 Z" fill="#5EE0D0"/></svg>';
+      '<circle cx="150" cy="150" r="8" style="fill:var(--acc)"/></g>' +
+      '<path d="M150 2 L140 22 L160 22 Z" style="fill:var(--acc)"/></svg>';
   }
 
   function render() {
@@ -45,7 +45,7 @@ var Qibla = (function () {
       '<div class="qb-dial' + (live ? ' live' : '') + '" id="qbDial">' + dial(q) + '</div>' +
       '<div class="qb-state" id="qbState">' + (live ? 'Tenez le téléphone à plat…' : 'La TV n\'a pas de boussole') + '</div>' +
       '<div class="qb-info"><div><b>' + Math.round(q) + '°</b><span>depuis le nord (' + dirName(q) + ')</span></div><div><b>' + dist.toLocaleString('fr-FR') + ' km</b><span>jusqu\'à La Mecque</span></div></div>' +
-      '<p class="qb-hint" id="qbHint">' + (live ? 'Tournez-vous jusqu\'à ce que la Kaaba soit en haut, sous le repère turquoise.' :
+      '<p class="qb-hint" id="qbHint">' + (live ? 'Tournez-vous jusqu\'à ce que la Kaaba soit en haut, sous le petit triangle.' :
         'Repérez le nord (par exemple avec la boussole de votre téléphone), puis tournez-vous de ' + Math.round(q) + '° vers la droite : vous êtes face à la Qibla (' + dirName(q) + ').') + '</p>' +
       '</div>' + K.tabs('qibla'), 'qb-screen');
     if (live) start(q);
