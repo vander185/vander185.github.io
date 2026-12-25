@@ -1,28 +1,31 @@
-19:50:42 Android 14
-19:50:50 Performing Streamed Install
+20:12:40 Android 14
+20:12:49 Performing Streamed Install
 Success
-19:50:55 heure réglée : Fri Dec 25 19:50:55 UTC 2026
+20:13:06 photo 1 tv_ouverture
+20:13:06       topResumedActivity=ActivityRecord{6809c45 u0 com.google.android.tvlauncher/.MainActivity t5}
+  ResumedActivity: ActivityRecord{6809c45 u0 com.google.android.tvlauncher/.MainActivity t5}
+
 Traceback (most recent call last):
-  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 73, in <module>
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 72, in <module>
     try: (tv if MODE == 'tv' else tel)()
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
   File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 62, in tv
-    debut(); quand(2026, 12, 25, 15, 28); lancer(16); p = semer(Page()); dire(p.etat()); photo('tv_depart')
-                                                                ~~~~^^
+    debut(); lancer(16); photo('tv_ouverture'); dire(sh('dumpsys activity activities | grep -m3 -E "ResumedActivity|topResumed"')); p = semer(Page()); dire(p.etat()); photo('tv_depart')
+                                                                                                                                              ~~~~^^
   File "<string>", line 39, in __init__
 Exception: navigateur intégré introuvable
-19:51:58   ✗✗  essai interrompu
-19:51:59 photo 1 interrompu
-19:51:59   OK  KMS Athan n'a pas planté
+20:13:52   ✗✗  essai interrompu
+20:13:53 photo 2 interrompu
+20:13:53   OK  KMS Athan n'a pas planté
 
-12-25 19:50:35.891   506   540 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
-12-25 19:50:36.375   855   916 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
-12-25 19:50:36.375   855   916 E AppWidgetManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
-12-25 19:50:36.375   855   916 E AppWidgetManager: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-25 19:50:36.375   855   916 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-25 19:50:36.375   855   916 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:2966)
-12-25 19:50:36.375   855   916 E AppWidgetManager: Caused by: android.os.RemoteException: Remote stack trace:
-12-25 19:50:38.623   506   817 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)
+12-25 20:12:34.999   509   536 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
+12-25 20:12:35.437   854   940 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
+12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-25 20:12:35.437   854   940 E AppWidgetManager: Caused by: android.os.RemoteException: Remote stack trace:
+12-25 20:12:36.839   509   816 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)
 
 
 2 contrôles, 1 à revoir
