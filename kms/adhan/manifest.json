@@ -1,6 +1,6 @@
 {
- "version": "1.9.16",
- "file": "kmsa-1.9.16.json",
+ "version": "1.9.17",
+ "file": "kmsa-1.9.17.json",
  "shell": "1.2.0",
  "apk": {
   "code": 26,
