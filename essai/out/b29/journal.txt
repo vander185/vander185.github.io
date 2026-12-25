@@ -1,0 +1,42 @@
+15:43:10 Android 10 userdebug
+15:43:17 compte : root
+15:43:18 heure : Fri Dec 25 16:43:17 CET 2026
+15:43:19 Performing Streamed Install
+Success
+15:43:19 Performing Streamed Install
+Success
+15:43:34 ancienne : {'v': '1.9.16', 'source': 'local', 'shell': '1.9.16', 'attente': '1.9.18', 'carte': 'PROCHAINE PRIÈRE\nDuhr الظهر\n21:13\nTEMPS RESTANT\n4:29:27', 'fenetre': "Nouvelle version de KMS Athan\nLa version 1.9.18 est disponible. L'installer maintenant ? Vos réglages sont conservés.\nInstaller\nPlus tard", 'code': 26, 'iq': []}
+Traceback (most recent call last):
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/maj.py", line 109, in <module>
+    try: parcours()
+         ~~~~~~~~^^
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/maj.py", line 79, in parcours
+    p = Page(); e = p.etat(); dire(e); photo('ancienne'); ok(e.get('mosquee') == 'ASSOUNNA - Anderlecht', 'version en ligne : mosquée ASSOUNNA'); ok(e.get('code') == 26, f"version en ligne : code {e.get('code')}")
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/maj.py", line 39, in __init__
+    raise Exception('navigateur intégré introuvable')
+Exception: navigateur intégré introuvable
+15:44:39   ✗✗  essai interrompu
+15:44:40 photo 1 interrompu
+15:44:40   ✗✗  KMS Athan n'a pas planté
+15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 16:43:42.789  3945  3945 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+
+12-25 16:43:07.708  1957  1957 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)
+
+
+2 contrôles, 2 à revoir
+ ✗ essai interrompu
+ ✗ KMS Athan n'a pas planté
