@@ -11,7 +11,7 @@ android {
         minSdk 21
         targetSdk 34
         versionCode 27
-        versionName '1.9.17'
+        versionName '1.9.18'
     }
     buildTypes {
         release { minifyEnabled false }

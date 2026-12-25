@@ -114,7 +114,7 @@ final class Widgets {
     private static String fill(Context ctx, RemoteViews v, Etat e, long now, boolean line, float row) {
         String next = Prayer.FR[Math.max(0, e.idx)] + " " + hm(e.at);
         /* « puis Isha … » reste plus petit que le compte à rebours de l'iqama : un peu d'air au-dessus et en dessous */
-        int air = e.wi >= 0 ? px(ctx, row * 0.17f) : 0;
+        int air = e.wi >= 0 && Build.VERSION.SDK_INT >= 26 ? px(ctx, row * 0.17f) : 0; /* avant Android 8, sa taille est déjà calculée plus petite */
         v.setViewPadding(R.id.w_iqtxt, 0, air, 0, air);
         if (e.wi >= 0) {
             countdown(v, R.id.w_cd, R.id.w_cdtxt, nom(e.wju) + " dans ", GOLD, e.wq, now);
