@@ -79,6 +79,7 @@ def parcours():
     p = Page(); e = p.etat(); dire(e); photo('ancienne'); ok(e.get('mosquee') == 'ASSOUNNA - Anderlecht', 'version en ligne : mosquée ASSOUNNA'); ok(e.get('code') == 26, f"version en ligne : code {e.get('code')}")
     if PUBLIEE:  # 2b. la mise à jour depuis l'appli elle-même, avec les vrais fichiers en ligne
         ok('1.9.18' in (e.get('fenetre') or ''), f"l'appli propose la nouvelle version : « {(e.get('fenetre') or '')[:140]} »")
+        p.w.close(); hote('avant', S); sh(f'am start -n {P}/.MainActivity'); time.sleep(4); p = Page(); e = p.etat(); dire(e); photo('proposition')
         p.js("document.querySelector('[role=dialog] [data-y]').click()"); fin = time.time() + 240; vu = False
         while time.time() < fin and 'versionName=1.9.18' not in version():
             N = nodes(); T = [x.get('text') for x in N if x.get('text')]; b = next((x for m in ('Update', 'Mettre à jour', 'Install', 'Installer', 'Continue', 'Continuer', 'Install anyway', 'More details') for x in N if (x.get('text') or '').strip().lower() == m.lower()), None)
@@ -87,6 +88,7 @@ def parcours():
                 dire('installateur :', T[:6]); tape(b, 4)
             time.sleep(2)
         ok('versionName=1.9.18' in version(), 'mise à jour depuis l’appli : ' + version()); time.sleep(4); photo('apres_installateur')
+        sh(f'am start -n {H}/.Hote --es page_nom devant --ei attente 100'); time.sleep(8); W = hote('apres', reste=True, w=1500); ok(len(W) == 8 and all('Iqama' in w for w in W if 'WidgetLarge' in w), 'widgets : l’iqama apparaît sans rouvrir l’appli')
     else:
         p.w.close(); dire('réglages natifs :', list(cfg().get('settings', {}))); lancer(12); p = Page(); e = p.etat(); dire(e); ok(e.get('v') == '1.9.17' and e.get('source') == 'remote', f"mise à jour en ligne reçue : {e.get('v')} {e.get('source')}"); p.w.close(); photo('en_ligne')
         c = cfg().get('settings', {}); q = c.get('miq'); ok(bool(q), 'les heures d’iqama sont passées aux widgets')

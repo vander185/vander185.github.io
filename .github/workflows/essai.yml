@@ -4,7 +4,6 @@ on:
     branches: [ "essai-athan-signe" ]
     paths-ignore: [ "essai/out/**" ]
 permissions: { contents: write }
-concurrency: { group: essai-athan-signe, cancel-in-progress: true }
 jobs:
   hote:
     runs-on: ubuntu-latest
@@ -26,10 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, nom: a36, arch: x86_64 }
-          - { api: 31, nom: a31, arch: x86_64 }
-          - { api: 29, nom: a29, arch: x86 }
-          - { api: 25, nom: a25, arch: x86 }
+          - { api: 36, nom: p36, arch: x86_64 }
+          - { api: 31, nom: p31, arch: x86_64 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

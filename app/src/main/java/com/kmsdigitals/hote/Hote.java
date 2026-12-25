@@ -30,7 +30,11 @@ public class Hote extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, clair ? new int[]{0xFFF4E9DA, 0xFFBFD6E8, 0xFFE9C9B5} : new int[]{0xFF31506F, 0xFF7A6A8E, 0xFF1B2D3F}));
         setContentView(root);
-        host = new AppWidgetHost(getApplicationContext(), 4242);
+        host = new AppWidgetHost(getApplicationContext(), 4242) { /* la marge du système est remise à chaque mise à jour de l'appli : on l'enlève à chaque fois */
+            @Override protected AppWidgetHostView onCreateView(android.content.Context c, int id, android.appwidget.AppWidgetProviderInfo i) {
+                return new AppWidgetHostView(c) { @Override public void setAppWidget(int n, android.appwidget.AppWidgetProviderInfo p) { super.setAppWidget(n, p); setPadding(0, 0, 0, 0); } };
+            }
+        };
         host.deleteHost();
         AppWidgetManager m = AppWidgetManager.getInstance(this);
         float d = getResources().getDisplayMetrics().density;
