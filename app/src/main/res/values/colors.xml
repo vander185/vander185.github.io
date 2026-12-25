@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#0B1424</color>
-    <color name="bg1">#070B1C</color>
-    <color name="bg2">#06170F</color>
-    <color name="bg3">#1B0A12</color>
-    <color name="bg4">#000000</color>
-    <color name="bg5">#F3F6FB</color>
+    <color name="bg1">#031230</color>
+    <color name="bg2">#060E4A</color>
+    <color name="bg3">#002417</color>
+    <color name="bg4">#2E000E</color>
+    <color name="bg5">#16053D</color>
+    <color name="bg6">#000000</color>
+    <color name="bg7">#F2F7FF</color>
 </resources>

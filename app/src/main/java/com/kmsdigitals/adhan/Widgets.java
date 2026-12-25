@@ -226,9 +226,9 @@ final class Widgets {
                 v.setTextViewText(ts[i], hm(ti));
                 v.setTextViewText(is[i], i == 2 && e.ven && iq > 0 ? "Jumu’a" : iq > ti ? "+" + Math.round((iq - ti) / 60000f) + " min" : "");
                 v.setInt(cells[i], "setBackgroundResource", on ? c.cellOn : or ? c.cellOr : c.cell);
-                v.setTextColor(ns[i], on || or ? c.on : c.mut);
-                v.setTextColor(ts[i], on || or ? c.on : past ? c.dim : c.txt);
-                v.setTextColor(is[i], on || or ? c.on : past ? c.dim : c.gold);
+                v.setTextColor(ns[i], on ? c.on : or ? c.onOr : c.mut);
+                v.setTextColor(ts[i], on ? c.on : or ? c.onOr : past ? c.dim : c.txt);
+                v.setTextColor(is[i], on ? c.on : or ? c.onOr : past ? c.dim : c.gold);
             }
         } catch (Exception ignored) { }
         return v;

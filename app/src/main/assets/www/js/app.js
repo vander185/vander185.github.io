@@ -69,10 +69,16 @@
   var MC = load('kmsadhan_mcal', null);   /* calendrier annuel de la mosquée (Mawaqit) */
   if (S.madj) delete S.madj;
 
-  /* ---------- Couleurs : [nom de la palette (css/style.css, et Th.java pour les widgets), nom affiché, fond, carte, couleur, texte discret] ---------- */
+  /* ---------- Couleurs : [palette (css/style.css, et Th.java pour les widgets), nom, puis pour la vignette : fond, case, grande case] ---------- */
   var THEMES = [
-    ['turq', 'Nuit turquoise', '#0B1424', '#23365A', '#5EE0D0'], ['or', 'Bleu nuit et or', '#070B1C', '#2A3468', '#FFD48A'], ['vert', 'Vert et or', '#06170F', '#1E4A37', '#7BE0A6'],
-    ['rose', 'Bordeaux et rose', '#1B0A12', '#532338', '#FF9DB4'], ['noir', 'Noir', '#000000', '#2A2A30', '#FFFFFF'], ['clair', 'Clair', '#F3F6FB', '#D0DAE8', '#08736A']
+    ['turq', 'Nuit turquoise', '#0B1424', '#23365A', '#5EE0D0'],
+    ['vif', 'Turquoise vif', 'radial-gradient(130% 80% at 50% 0%, #0B4486, #031230)', '#1D5FB0', 'linear-gradient(135deg, #2CF5DC, #00BFD8)'],
+    ['or', 'Bleu royal et or', 'radial-gradient(130% 80% at 50% 0%, #1A32B8, #060E4A)', '#3350DC', 'linear-gradient(135deg, #FFD633, #FF9D00)'],
+    ['vert', 'Émeraude et or', 'radial-gradient(130% 80% at 50% 0%, #00603E, #002417)', '#0A8A5A', 'linear-gradient(135deg, #2BEB8E, #00B862)'],
+    ['rubis', 'Rouge rubis et or', 'radial-gradient(130% 80% at 50% 0%, #7E0A2A, #2E000E)', '#B01C49', 'linear-gradient(135deg, #E0163F, #B0002C)'],
+    ['violet', 'Violet et rose', 'radial-gradient(130% 80% at 50% 0%, #4417A6, #16053D)', '#6A35D6', 'linear-gradient(135deg, #D41A9E, #7A20E0)'],
+    ['noir', 'Noir et orange', 'radial-gradient(130% 80% at 50% 0%, #2E1600, #000000)', '#3A3A40', 'linear-gradient(135deg, #FFAE42, #FF6A00)'],
+    ['clair', 'Clair et bleu', 'radial-gradient(130% 80% at 50% 0%, #CFE0FF, #F2F7FF)', '#BDD0F2', 'linear-gradient(135deg, #1E69FF, #0038C7)']
   ];
   function theme() { return THEMES.filter(function (t) { return t[0] === S.theme; })[0] || THEMES[0]; }
   function applyTheme() { document.documentElement.setAttribute('data-th', theme()[0]); }
@@ -313,7 +319,7 @@
         return '<div class="item adj" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="adjc"><button data-adj="' + k0 + ':-1" aria-label="Une minute plus tôt">−</button><span class="v">' + x[2] + '</span><button data-adj="' + k0 + ':1" aria-label="Une minute plus tard">+</button></span></div>'; }
       return '<button class="item" data-act="' + x[0] + '"><span>' + x[1] + '</span><span class="v">' + (x[2] || '') + '</span></button>';
     }).join('');
-    var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : modifier · ◀ ▶ : ajuster les minutes · Retour : revenir</div>' : '') + '</div>';
+    var body = '<div class="set"><h2>' + title + '</h2><div class="list"><div class="in" id="lin">' + html + '</div></div>' + (tv ? '<div class="hint">▲ ▼ : choisir · OK : ' + (view === 'themes' ? 'appliquer' : view === 'settings' ? 'modifier · ◀ ▶ : ajuster les minutes' : 'valider') + ' · Retour : revenir</div>' : '') + '</div>';
     root.innerHTML = tv ? '<div id="stage">' + body + '</div>' : '<div class="ph">' + body + '</div>' + tabsHtml('settings');
     stage = document.getElementById('stage'); fit();
     fIdx = Math.max(0, setItems.map(function (x) { return x[0]; }).indexOf(focusAct));

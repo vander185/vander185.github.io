@@ -2,6 +2,6 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/t3_cal_cell" />
     <item android:gravity="top|right" android:width="5dp" android:height="5dp" android:top="4dp" android:right="4dp">
-        <shape android:shape="oval"><solid android:color="#D9A9B8" /></shape>
+        <shape android:shape="oval"><solid android:color="#C6F5DD" /></shape>
     </item>
 </layer-list>

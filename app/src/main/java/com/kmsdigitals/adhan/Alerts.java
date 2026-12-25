@@ -204,7 +204,7 @@ final class Alerts {
         FrameLayout ic = new FrameLayout(ctx);
         GradientDrawable circ = new GradientDrawable(); circ.setShape(GradientDrawable.OVAL); circ.setColor(acc);
         ic.setBackground(circ);
-        ImageView iv = new ImageView(ctx); iv.setImageResource(R.drawable.ic_mosque_dark); iv.setColorFilter(th.on);
+        ImageView iv = new ImageView(ctx); iv.setImageResource(R.drawable.ic_mosque_dark); iv.setColorFilter(Th.dessus(acc));
         ic.addView(iv, new FrameLayout.LayoutParams(dp(ctx, 30), dp(ctx, 30), Gravity.CENTER));
         row.addView(ic, new LinearLayout.LayoutParams(dp(ctx, 56), dp(ctx, 56)));
 

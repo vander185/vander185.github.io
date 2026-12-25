@@ -29,6 +29,16 @@
     </style>
     <style name="KMSTheme.T5">
         <item name="android:windowBackground">@color/bg5</item>
+        <item name="android:statusBarColor">@color/bg5</item>
+        <item name="android:navigationBarColor">@color/bg5</item>
+    </style>
+    <style name="KMSTheme.T6">
+        <item name="android:windowBackground">@color/bg6</item>
+        <item name="android:statusBarColor">@color/bg6</item>
+        <item name="android:navigationBarColor">@color/bg6</item>
+    </style>
+    <style name="KMSTheme.T7">
+        <item name="android:windowBackground">@color/bg7</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
     </style>

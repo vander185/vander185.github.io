@@ -126,6 +126,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
+        WebView.setWebContentsDebuggingEnabled(true); /* ESSAI SEULEMENT */
         web.addJavascriptInterface(new Bridge(), "KMSAdhanNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -156,7 +157,7 @@ public class MainActivity extends Activity implements android.hardware.SensorEve
         Th t = Th.of(this);
         android.view.Window w = getWindow();
         boolean haut = !t.clair || Build.VERSION.SDK_INT >= 23, bas = !t.clair || Build.VERSION.SDK_INT >= 26; /* avant, les icônes restent blanches */
-        w.setStatusBarColor(haut ? t.bg : 0xFF0B1424); w.setNavigationBarColor(bas ? t.bg : 0xFF0B1424);
+        w.setStatusBarColor(haut ? t.haut : 0xFF0B1424); w.setNavigationBarColor(bas ? t.bas : 0xFF0B1424);
         w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(t.bg));
         web.setBackgroundColor(t.bg);
         int f = w.getDecorView().getSystemUiVisibility();
