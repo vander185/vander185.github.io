@@ -1,6 +1,6 @@
 # KMS Athan : la mise à jour 1.9.20 faite depuis l'appli elle-même, avec les vrais fichiers en ligne. python3 publie20.py <dossier>
 import sys, hashlib
-s = open('essai/couleurs20.py', encoding='utf-8').read(); exec(s[:s.index('def parcours():')])
+s = open('essai/couleurs20.py', encoding='utf-8').read(); exec(s[:s.index('\ndef parcours():')])
 def lire(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'essai-kms'}), timeout=60).read()
 def parcours():
     B = 'https://vander185.github.io/'; attendu = hashlib.sha256(open('apk/nouvelle.apk', 'rb').read()).hexdigest(); t0 = time.time()
