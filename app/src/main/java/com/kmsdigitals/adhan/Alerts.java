@@ -223,7 +223,8 @@ final class Alerts {
         nameRow.addView(grand, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         if (court) nameRow.addView(tv(ctx, ar, 20, th.txt, true));
         col.addView(nameRow);
-        TextView meta = tv(ctx, bas, bas.length() > 40 ? 12 : 14, th.alerteMut, false);
+        TextView meta = tv(ctx, bas, 14, th.alerteMut, false);
+        if (!court) { meta.setSingleLine(false); meta.setMaxLines(2); }
         col.addView(meta);
         row.addView(col, colLp);
         card.addView(row);
