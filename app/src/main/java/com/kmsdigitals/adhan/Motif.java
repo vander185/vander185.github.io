@@ -55,7 +55,7 @@ final class Motif {
     }
 
     static Bitmap draw(Context c, float w, float h, float period, float ox, float oy, float fx, float fy, float[][] veils) {
-        float dens = c.getResources().getDisplayMetrics().density, s = Math.min(dens, 2.75f);
+        float dens = c.getResources().getDisplayMetrics().density, s = Math.min(Math.min(dens, 2.75f), (float) Math.sqrt(1.1e6 / (w * h))); /* 4,4 Mo au plus : Android refuse les widgets trop lourds */
         Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), Bitmap.Config.ARGB_8888);
         Canvas k = new Canvas(b);
         k.scale(b.getWidth() / w, b.getHeight() / h);

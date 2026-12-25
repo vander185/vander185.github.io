@@ -30,8 +30,8 @@ public class WidgetCalendar extends AppWidgetProvider {
     static int[] ids(Context c, AppWidgetManager m) { return m.getAppWidgetIds(new ComponentName(c, WidgetCalendar.class)); }
 
     static void update(Context c, AppWidgetManager m, int id, int off) {
-        float[] s = Widgets.size(m, id, 290, 290);
-        m.updateAppWidget(id, build(c, System.currentTimeMillis(), s[0], s[1], id, off));
+        long now = System.currentTimeMillis();
+        Widgets.put(m, id, 290, 290, (w, h) -> build(c, now, w, h, id, off));
     }
 
     static RemoteViews build(Context c, long now, float w, float h, int id, int off) {
