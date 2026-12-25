@@ -1,0 +1,157 @@
+15:25:59 Android 12 userdebug
+15:26:05 compte : root
+15:26:09 heure : Fri Dec 25 16:26:09 CET 2026
+15:26:11 Performing Streamed Install
+Success
+15:26:12 Performing Streamed Install
+Success
+15:26:27 ancienne : {'v': '1.9.16', 'source': 'local', 'shell': '1.9.16', 'attente': '1.9.18', 'carte': 'PROCHAINE PRIÈRE\nDuhr الظهر\n21:13\nTEMPS RESTANT\n4:46:32', 'fenetre': "Nouvelle version de KMS Athan\nLa version 1.9.18 est disponible. L'installer maintenant ? Vos réglages sont conservés.\nInstaller\nPlus tard", 'code': 26, 'iq': []}
+15:26:47 {'v': '1.9.18', 'source': 'remote', 'shell': '1.9.16', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n16:13\nIqama 16:50\ndans 23:13', 'fenetre': "Nouvelle version de KMS Athan\nLa version 1.9.18 est disponible. L'installer maintenant ? Vos réglages sont conservés.\nInstaller\nPlus tard", 'code': 26, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+15:26:48 photo 1 ancienne
+15:26:48   OK  version en ligne : mosquée ASSOUNNA
+15:26:48   OK  version en ligne : code 26
+15:26:48   OK  l'appli propose la nouvelle version : « Nouvelle version de KMS Athan
+La version 1.9.18 est disponible. L'installer maintenant ? Vos réglages sont conservés.
+Installer
+Plus tard »
+15:26:59 photo 2 avant
+15:26:59 avant | Fri Dec 25 16:26:59 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 16:03
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 16:03
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 16:04 | Fajr | 07:00 | Chourouk | 08:42 | Duhr | 12:43 | Asr | 14:26 | Maghrib | 16:43 | Isha | 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | dans 16:03
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | dans 16:04
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | dans 16:04
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | dans 16:04
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | dans 16:04
+15:26:59   OK  avant : aucun texte coupé
+15:27:03 {'v': '1.9.18', 'source': 'remote', 'shell': '1.9.16', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n15:57\nIqama 16:50\ndans 22:57', 'fenetre': "Nouvelle version de KMS Athan\nLa version 1.9.18 est disponible. L'installer maintenant ? Vos réglages sont conservés.\nInstaller\nPlus tard", 'code': 26, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+15:27:03 photo 3 proposition
+15:27:08 photo 4 installateur
+15:27:08 installateur : ['KMS Athan', 'Do you want to update this app?', 'Cancel', 'Update']
+15:27:14   OK  mise à jour depuis l’appli : versionCode=27 minSdk=21 targetSdk=34 versionName=1.9.18
+15:27:19 photo 5 apres_installateur
+15:27:31 photo 6 apres
+15:27:31 apres | Fri Dec 25 16:27:31 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 18:4
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | dans 15:31 | Iqama dans 22:31
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | dans 15:31
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | dans 15:31
+15:27:31   OK  apres : aucun texte coupé
+15:27:31   OK  widgets : l’iqama apparaît sans rouvrir l’appli
+15:27:44 {'v': '1.9.18', 'source': 'local', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n15:16\nIqama 16:50\ndans 22:16', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+15:27:44 photo 7 nouvelle
+15:27:44   OK  appli : 1.9.18 local code 27
+15:27:44   OK  mosquée gardée
+15:27:44   OK  aucune fenêtre de mise à jour en trop
+15:27:44 ASSOUNNA 25/12 : ['07:00', '08:42', '12:43', '14:26', '16:43', '18:43'] ['+10', '+10', '+10', '+7', '+10'] 12:45
+15:27:48 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:27:58 photo 8 aprem_tailles_1
+15:27:58 aprem_tailles_1 | Fri Dec 25 15:30:13 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | dans 1:12:49 | Iqama dans 1:19:49
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:49
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:49
+15:27:58   OK  aprem_tailles_1 : aucun texte coupé
+15:27:58   OK  après-midi : Maghrib et son iqama
+15:28:08 photo 9 aprem_tailles_2
+15:28:08 aprem_tailles_2 | Fri Dec 25 15:30:23 CET 2026
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:39 | Iqama dans 1:19:39 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:39 | Fajr | 07:00 | Chourouk | 08:42 | Duhr | 12:43 | Asr | 14:26 | Maghrib | 16:43 | Isha | 18:43
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:39 | Iqama dans 1:19:39 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:38 | Iqama dans 1:19:38 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | dans 1:12:38
+15:28:08   OK  aprem_tailles_2 : aucun texte coupé
+15:28:21 photo 10 tous
+15:28:21 tous | Fri Dec 25 15:30:36 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:25 | Iqama dans 1:19:25
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 1:12:26 | Iqama dans 1:19:26 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 1:12:25 | Iqama dans 1:19:26
+      .WidgetCalendar : | ‹ | Rajab 1448 | ‎رجب‎  ·  décembre 2026 – janvier 2027 | › | L | M | M | J | V | S | D | 1 | 10 | 2 | 11 | 3 | 12 | 4 | 13 | 5 | 14 | 6 | 15 | 7 | 16 | 8 | 17 | 9 | 18 | 10 | 19 | 11 | 20 | 12 | 21 | 13 | 22 | 14 | 23 | 15 | 24 | 16 | 25 |
+      .WidgetQuran : | Al-Fatiha | Juz 1 · page 1
+15:28:21   OK  tous : aucun texte coupé
+15:28:25 heure réglée : Fri Dec 25 16:42:24 CET 2026
+15:28:32 photo 11 passage_avant
+15:28:32 passage_avant | Fri Dec 25 16:42:30 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 00:31 | Iqama dans 07:31
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | dans 00:31 | Iqama dans 07:31
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | dans 00:32 | Iqama dans 07:32 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 18:4
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | dans 00:31 | Iqama dans 07:31
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | dans 00:31 | Iqama dans 07:31
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | dans 00:31 | Iqama dans 07:31
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | dans 00:31
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | dans 00:31
+15:28:32   OK  passage_avant : aucun texte coupé
+15:29:20 photo 12 passage_athan
+15:29:20 passage_athan | Fri Dec 25 16:43:19 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 06:42 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 06:42 | puis Isha 18:43
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 06:43 | puis Isha 18:43 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha |
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | Iqama dans 06:42 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | Iqama dans 06:42 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | Iqama dans 06:42 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 06:42
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 06:42
+15:29:20   OK  passage_athan : aucun texte coupé
+15:29:20   OK  Maghrib arrivé : « Iqama dans » tout seul
+15:29:20 notification : ['Maghrib · 16:43', 'Iqama à 16:50 (dans 7 min)  المغرب', 'Configure physical keyboard', 'Tap to select language and layout', 'Serial console enabled', 'Performance is impacted. To disable, check bootloader.'] ['Iqama à 16:50 (dans 7 min)  المغرب)']
+15:29:21 photo 13 alerte
+15:29:31 photo 14 attente_tailles
+15:29:31 attente_tailles | Fri Dec 25 16:43:30 CET 2026
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 06:33 | puis Isha 18:43 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha |
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 06:33 | Fajr | 07:00 | Chourouk | 08:42 | Duhr | 12:43 | Asr | 14:26 | Maghrib | 16:43 | Isha | 18:43
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 06:33 | puis Isha 18:43 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha |
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 06:32 | puis Isha 18:43 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha |
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | Iqama dans 06:32
+15:29:31   OK  attente_tailles : aucun texte coupé
+15:29:35 heure réglée : Fri Dec 25 16:49:39 CET 2026
+15:29:42 photo 15 iqama_avant
+15:29:42 iqama_avant | Fri Dec 25 16:49:45 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha |
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Maghrib 16:43 | Iqama dans 00:17 | puis Isha 18:43
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 00:17
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Maghrib 16:43 | Iqama dans 00:17
+15:29:42   OK  iqama_avant : aucun texte coupé
+15:30:21 photo 16 passage_iqama
+15:30:21 passage_iqama | Fri Dec 25 16:50:24 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Isha 18:43 | dans 1:52:37 | Iqama dans 2:02:37
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Isha 18:43 | dans 1:52:37 | Iqama dans 2:02:37
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Isha 18:43 | dans 1:52:38 | Iqama dans 2:02:37 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 18:
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Isha 18:43 | dans 1:52:37 | Iqama dans 2:02:37
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Isha 18:43 | dans 1:52:37 | Iqama dans 2:02:37
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Isha 18:43 | dans 1:52:37 | Iqama dans 2:02:37
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Isha 18:43 | dans 1:52:37
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Isha 18:43 | dans 1:52:37
+15:30:21   OK  passage_iqama : aucun texte coupé
+15:30:21   OK  iqama passée : Isha tout seul
+15:30:25 heure réglée : Fri Dec 25 23:10:04 CET 2026
+15:30:35 photo 17 nuit
+15:30:35 nuit | Fri Dec 25 23:10:13 CET 2026
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49
+      .WidgetSmall : | ASSOUNNA - Anderlec… | ven. 25 décembre | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49
+      .WidgetLarge : | ASSOUNNA - Anderlecht | vendredi 25 décembre | 16 Rajab 1448 H | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49 | Fajr | 07:00 | +10 min | Chourouk | 08:42 | Duhr | 12:43 | Jumu’a | Asr | 14:26 | +10 min | Maghrib | 16:43 | +7 min | Isha | 18:
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre · 16 Rajab | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49
+      .WidgetSmall : | ASSOUNNA - Anderlecht | ven. 25 déc. · 16 Rajab | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49
+      .WidgetSmall : | ASSOUNNA - Anderlecht | vendredi 25 décembre | Fajr 07:00 | dans 7:49:49 | Iqama dans 7:59:49
+      .WidgetSmall : | ASSOUNNA - An… | ven. 25 décembre | Fajr 07:00 | dans 7:49:49
+      .WidgetSmall : | ASSOUNNA - Ander… | ven. 25 décembre | Fajr 07:00 | dans 7:49:49
+15:30:35   OK  nuit : aucun texte coupé
+15:30:35   OK  la nuit : Fajr de demain
+15:30:35   OK  KMS Athan n'a pas planté
+
+12-25 23:10:04.062   546   546 E AppWidgetServiceImpl: android.os.DeadObjectException
+
+
+24 contrôles, 0 à revoir
