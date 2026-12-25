@@ -1,0 +1,26 @@
+20:51:59 manifeste en ligne : {'version': '1.9.19', 'file': 'kmsa-1.9.19.json', 'shell': '1.2.0', 'apk': {'code': 27, 'version': '1.9.18', 'url': 'https://vander185.github.io/adhan.apk'}}
+20:51:59   OK  fichier en ligne complet : 1.9.19 220079 40711
+20:51:59 Android 16
+20:52:27 Performing Streamed Install
+Success versionCode=27 minSdk=21 targetSdk=34 versionName=1.9.18
+20:53:11 {'v': '1.9.19', 'source': 'remote', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE (DEMAIN)\nFajr الفجر\n07:00\nTEMPS AVANT L’ATHAN\n9:06:49\nIqama 07:10\ndans 9:16:49', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+20:53:11   OK  appli installée : 1.9.19 remote code 27
+20:53:11 photo 1 avant
+20:53:11 {'v': '1.9.19', 'source': 'remote', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE (DEMAIN)\nFajr الفجر\n07:00\nTEMPS AVANT L’ATHAN\n9:06:48\nIqama 07:10\ndans 9:16:48', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+20:53:23 {'v': '1.9.19', 'source': 'remote', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE (DEMAIN)\nFajr الفجر\n07:00\nTEMPS AVANT L’ATHAN\n9:06:36\nIqama 07:10\ndans 9:16:36', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+20:53:23   OK  mise à jour reçue : 1.9.19 remote
+20:53:23   OK  mosquée gardée : ASSOUNNA - Anderlecht
+20:53:24 photo 2 recue
+20:53:25 photo 3 reglages
+20:53:26 photo 4 couleurs
+20:53:27   OK  couleur or
+20:53:29 photo 5 appli_or
+20:53:31   OK  couleur rubis
+20:53:32 photo 6 appli_rubis
+20:53:34   OK  couleur vif
+20:53:36 photo 7 appli_vif
+20:53:46   OK  couleur gardée après fermeture
+20:53:47 photo 8 rouverte
+20:53:47   OK  KMS Athan n'a pas planté
+
+9 contrôles, 0 à revoir
