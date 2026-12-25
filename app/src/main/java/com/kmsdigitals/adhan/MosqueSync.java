@@ -75,7 +75,7 @@ final class MosqueSync {
             if (mo == null || "off".equals(mo.optString("mode")) || mo.optString("uuid").isEmpty()) return;
             String token = mw == null ? "" : mw.optString("token");
             int year = Calendar.getInstance().get(Calendar.YEAR);
-            if (st.optInt("mcy", 0) == year && System.currentTimeMillis() - st.optLong("mct", 0) < 7L * 86400000L) return;
+            if (st.optInt("mcy", 0) == year && System.currentTimeMillis() - st.optLong("mct", 0) < 7L * 86400000L && st.has("mju")) return;
             String path = "2.0/mosque/" + java.net.URLEncoder.encode(mo.optString("uuid"), "UTF-8") + "/prayer-times";
             String[] r;
             if (!token.isEmpty()) {
@@ -85,9 +85,12 @@ final class MosqueSync {
                 r = relay(path);
             }
             if (!"200".equals(r[0]) || r[1] == null) return;
-            JSONArray cal = new JSONObject(r[1]).optJSONArray("calendar");
+            JSONObject rep = new JSONObject(r[1]);
+            JSONArray cal = rep.optJSONArray("calendar");
             if (cal == null || cal.length() != 12) return;
             st.put("mcal", cal); st.put("mcy", year); st.put("mct", System.currentTimeMillis());
+            st.put("miq", rep.optBoolean("iqamaEnabled", true) ? rep.optJSONArray("iqamaCalendar") : null); /* null : retiré */
+            st.put("mju", rep.isNull("jumua") ? "" : rep.optString("jumua")); st.put("mjd", rep.optBoolean("jumuaAsDuhr"));
             all.put("settings", st);
             Scheduler.prefs(ctx).edit().putString("cfg", all.toString()).apply();
             Scheduler.reschedule(ctx);

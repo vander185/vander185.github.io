@@ -1,9 +1,9 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.16';
+  var VERSION = '1.9.17';
   /* Version à montrer : sur Android celle de l'appli installée (l'APK), pas celle du code reçu en ligne */
-  var APK_CODE = 26, APK_NAME = '1.9.16';
+  var APK_CODE = 27, APK_NAME = '1.9.17';
   function shownVersion() {
     var N = window.KMSAdhanNative, c = 0;
     try { if (N && N.versionName) return String(N.versionName()); c = N && N.versionCode ? Number(N.versionCode()) || 0 : 0; } catch (e) {}
@@ -85,6 +85,40 @@
     return out;
   }
   function timesFor(offset) { if (!L) return null; var d = day(offset); return mosqueTimes(d) || Prayer.forDate(d, L.lat, L.lon, opts()); }
+
+  /* ---------- Iqama : délai (« +10 ») ou heure fixe (« 13:30 ») donnés par la mosquée sur Mawaqit ---------- */
+  function fixedAt(d, v, at) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(v || ''); if (!m || +m[1] > 23 || +m[2] > 59) return 0;
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[1], +m[2], 0, 0).getTime();
+    return x < at - 43200000 ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, +m[1], +m[2], 0, 0).getTime() : x;   /* Isha tard : iqama après minuit */
+  }
+  /* Iqama de la prière i du jour d (athan à « at ») : { at, nm } ou null si la mosquée ne la donne pas. Le vendredi à Duhr : l'heure de la Jumu'a. */
+  function iqamaOf(d, i, at) {
+    if (i === 1 || !at || !mwActive() || !MC || MC.uuid !== S.mosque.uuid) return null;
+    if (i === 2 && d.getDay() === 5 && (MC.jd || MC.ju)) {
+      var j = MC.jd ? at : fixedAt(d, MC.ju, at);
+      return j ? { at: j, nm: 'Jumu’a', ar: 'الجمعة' } : null;
+    }
+    var mo = MC.iq && MC.iq[d.getMonth()], row = mo && mo[String(d.getDate())];
+    if (!row || row.length < 5) return null;
+    var v = String(row[row.length >= 6 ? i : i ? i - 1 : 0] || '').trim(), m = /^\+?(\d{1,3})$/.exec(v);
+    var x = m ? at + m[1] * 60000 : fixedAt(d, v, at);
+    return x > at ? { at: x, nm: 'Iqama', ar: 'الإقامة' } : null;
+  }
+  /* L'athan est fait, la prière n'a pas encore commencé à la mosquée : { idx, at, athan, nm, today } ou null */
+  function iqamaWait(now) {
+    var best = null;
+    [-1, 0].forEach(function (o) {
+      var t = timesFor(o), d = day(o); if (!t) return;
+      for (var i = 0; i < 6; i++) {
+        var q = t[i] <= now ? iqamaOf(d, i, t[i]) : null;
+        if (q && q.at > now && (!best || q.at < best.at)) best = { idx: i, at: q.at, athan: t[i], nm: q.nm, ar: q.ar, today: o === 0 };
+      }
+    });
+    return best;
+  }
+  function deNom(n) { return (/^[AEIOUYH]/i.test(n) ? 'd’' : 'de ') + n; }
+  function iqLine(d, i, at) { var q = iqamaOf(d, i, at); return q ? '<small class="iq num">' + q.nm + ' ' + hm(q.at) + '</small>' : ''; }
   function nextPrayer(now) {
     var t = timesFor(0), tm = timesFor(1);
     for (var i = 0; i < 6; i++) if (i !== 1 && t[i] > now) return { idx: i, at: t[i], today: t, tomorrow: tm, tomorrowNext: false };
@@ -106,7 +140,7 @@
   }
   function reschedule() {
     var on = mwActive() && MC && MC.uuid === S.mosque.uuid;
-    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, mw: S.mw && S.mw.token ? { token: S.mw.token } : null, sound: S.sound || 'carillon', alerts: S.alerts, remind: S.remind, duration: S.duration, tvOpen: !!S.tvOpen }, L);
+    Platform.schedule(events(), { method: opts().method, asr: S.asr, adj: S.adj || {}, mosque: on ? { uuid: S.mosque.uuid, name: S.mosque.name } : null, mcal: on ? MC.cal : null, mcy: on ? MC.y : 0, mct: on ? MC.t : 0, miq: on ? MC.iq || null : null, mju: on ? MC.ju || '' : '', mjd: !!(on && MC.jd), mw: S.mw && S.mw.token ? { token: S.mw.token } : null, sound: S.sound || 'carillon', alerts: S.alerts, remind: S.remind, duration: S.duration, tvOpen: !!S.tvOpen }, L);
   }
 
   /* ---------- Mise à l'échelle TV ---------- */
@@ -138,18 +172,25 @@
       return;
     }
     var now = Date.now(), n = nextPrayer(now), d = new Date(), evLine = window.Calendar ? Calendar.nextEventLine() : '';
+    var w = iqamaWait(now), nq = iqamaOf(day(n.tomorrowNext ? 1 : 0), n.idx, n.at), q = !w && nq && nq.at > n.at ? nq : null;
+    var titre = w ? (w.nm === 'Iqama' ? 'Athan ' + deNom(NAMES[w.idx].fr) + ' à ' + hm(w.athan) : 'Vendredi · athan à ' + hm(w.athan))
+      : 'Prochaine prière' + (nq && nq.nm !== 'Iqama' ? ' · ' + nq.nm : '') + (!tv && n.tomorrowNext ? ' (demain)' : '');
+    var seconde = w ? '<div class="l2"><span>' + NAMES[n.idx].fr + ' ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</span><span>dans <b class="num" id="cd"></b></span></div>'
+      : q ? '<div class="l2 or"><span>' + q.nm + ' ' + hm(q.at) + '</span><span>dans <b class="num" id="cq"></b></span></div>' : '';
+    /* Case d'une prière : en or entre l'athan et l'iqama, en turquoise si c'est la prochaine */
+    var etat = function (i) { return w && w.today && i === w.idx ? 'wt' : i === n.idx && !w ? 'on' : i === n.idx ? '' : (!n.tomorrowNext && n.today[i] <= now) || n.tomorrowNext ? 'past' : ''; };
     if (tv) {
       var cards = NAMES.map(function (p, i) {
         var at = n.tomorrowNext && i === 0 ? n.tomorrow[0] : n.today[i];
-        var cls = i === n.idx ? 'on' : (!n.tomorrowNext && n.today[i] <= now) || n.tomorrowNext ? 'past' : '';
-        return '<div class="pc ' + cls + '"><div class="h"><span>' + p.fr + '</span><span class="ar">' + p.ar + '</span></div><div class="t num">' + hm(at) + '</div>' + (S.alerts[p.k] ? '' : BELL_OFF.replace('width="20" height="20"', 'class="off"')) + '</div>';
+        var cls = etat(i), qd = day(n.tomorrowNext && i === 0 ? 1 : 0);
+        return '<div class="pc ' + cls + '"><div class="h"><span>' + p.fr + '</span><span class="ar">' + p.ar + '</span></div><div class="t num">' + hm(at) + '</div>' + iqLine(qd, i, at) + (S.alerts[p.k] ? '' : BELL_OFF.replace('width="20" height="20"', 'class="off"')) + '</div>';
       }).join('');
       root.innerHTML = '<div id="stage"><div class="tv">' +
         '<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5EE0D0" stroke-width=".6"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="42"/></g></svg>' +
         '<div class="top"><div class="brand"><img class="logo" src="' + LOGO + '" alt=""><h1>KMS <b>Athan</b></h1></div><div class="tvnav">' +
           [['place', 'pin', 'Mosquée'], ['calendar', 'cal', 'Calendrier'], ['quran', 'book', 'Coran'], ['qibla', 'compass', 'Qibla'], ['settings', 'gear', 'Réglages']].map(function (b, i) { return '<button class="btn' + (i === tvBtn ? ' f' : '') + '" data-act="' + b[0] + '">' + (b[1] === 'pin' ? icon(PIN, 26) : ic(b[1])) + '<span>' + b[2] + '</span></button>'; }).join('') + '</div></div>' +
         '<div class="mid"><div><div class="clock"><span class="hm num" id="hm"></span><span class="ss num" id="ss"></span></div><div class="date" id="dt">' + dateFr(d, true) + '</div><div class="hij" id="hj">' + Prayer.hijri(d) + ' H</div>' + (evLine ? '<div class="evl">' + esc(evLine) + '</div>' : '') + '</div>' +
-        '<div class="next"><div class="lb">Prochaine prière</div><div class="nm"><span>' + NAMES[n.idx].fr + '</span><span class="ar">' + NAMES[n.idx].ar + '</span></div><div class="at">à ' + hm(n.at) + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cdl">Temps restant</div><div class="cd num" id="cd"></div></div></div>' +
+        '<div class="next' + (w ? ' wt' : '') + '"><div class="lb">' + titre + '</div><div class="nm"><span>' + (w ? w.nm : NAMES[n.idx].fr) + '</span><span class="ar">' + (w ? w.ar : NAMES[n.idx].ar) + '</span></div><div class="at">à ' + hm(w ? w.at : n.at) + (!w && n.tomorrowNext ? ' (demain)' : '') + '</div><div class="cdl">Temps avant ' + (w ? w.nm === 'Iqama' ? 'l’iqama' : 'la Jumu’a' : 'l’athan') + '</div><div class="cd num" id="' + (w ? 'cq' : 'cd') + '"></div>' + seconde + '</div></div>' +
         '<div class="row6">' + cards + '</div>' +
         '<div class="tvbar"><span>' + icon(PIN, 20).replace('<svg', '<svg style="vertical-align:-3px"') + ' ' + esc(locLabel()) + ' · ' + (mosqueTimes(new Date()) ? 'Horaires officiels Mawaqit' : Prayer.METHODS[opts().method].label + (S.asr === 2 ? ' · Asr hanafite' : '')) + '</span><span>◀ ▶ : choisir · OK : ouvrir · Retour : quitter</span></div>' +
         '</div></div>';
@@ -157,19 +198,23 @@
     } else {
       var rows = NAMES.map(function (p, i) {
         var at = n.tomorrowNext && i === 0 ? n.tomorrow[0] : n.today[i];
-        var cls = i === n.idx ? 'on' : (!n.tomorrowNext && n.today[i] <= now) || n.tomorrowNext ? 'past' : '';
+        var cls = etat(i), qd = day(n.tomorrowNext && i === 0 ? 1 : 0);
         var on = S.alerts[p.k];
-        return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tm num">' + hm(at) + '</span>' +
+        return '<div class="pr ' + cls + '"><div class="n"><b>' + p.fr + '</b><span class="ar">' + p.ar + '</span></div><span class="tc"><span class="tm num">' + hm(at) + '</span>' + iqLine(qd, i, at) + '</span>' +
           '<button class="bell' + (on ? '' : ' mute') + '" data-bell="' + p.k + '" aria-label="' + (on ? 'Désactiver' : 'Activer') + ' la notification de ' + p.fr + '">' + (on ? BELL : BELL_OFF) + '</button></div>';
       }).join('');
-      root.innerHTML = '<div class="ph"><div class="top"><h1><img class="logo" src="' + LOGO + '" alt="">KMS <span class="acc">Athan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+      root.innerHTML = '<div class="ph hor"><div class="top"><h1><img class="logo" src="' + LOGO + '" alt="">KMS <span class="acc">Athan</span></h1><button class="loc" data-act="place" aria-label="Ma position et ma mosquée">' + icon(PIN, 16) + '<span>' + esc(mosqueTimes(new Date()) && S.mosque.name ? S.mosque.name : (L.city || 'Ma position')) + '</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
         '<button class="dtb" data-tab="calendar" aria-label="Ouvrir le calendrier islamique"><div><div class="dt" id="dt">' + dateFr(d) + '</div><div class="hj">' + Prayer.hijri(d) + ' H</div>' + (evLine ? '<div class="evl">' + esc(evLine) + '</div>' : '') + '</div>' + ic('cal') + '</button>' +
-        '<div class="nx"><div class="lb">Prochaine prière' + (n.tomorrowNext ? ' (demain)' : '') + '</div><div class="r"><span>' + NAMES[n.idx].fr + ' <span class="ar">' + NAMES[n.idx].ar + '</span></span><span class="num">' + hm(n.at) + '</span></div><div class="cdl">Temps restant</div><div class="cd num" id="cd"></div></div>' +
+        '<div class="nx' + (w ? ' wt' : '') + '"><div class="lb">' + titre + '</div><div class="r"><span>' + (w ? w.nm : NAMES[n.idx].fr) + ' <span class="ar">' + (w ? w.ar : NAMES[n.idx].ar) + '</span></span><span class="num">' + hm(w ? w.at : n.at) + '</span></div><div class="cdl">Temps avant ' + (w ? w.nm === 'Iqama' ? 'l’iqama' : 'la Jumu’a' : 'l’athan') + '</div><div class="cd num" id="' + (w ? 'cq' : 'cd') + '"></div>' + seconde + '</div>' +
         rows + '</div>' + tabsHtml('main');
       stage = null;
     }
-    live = { next: n };
+    live = { next: n, wait: w, q: w || q };
     tick();
+  }
+  function duree(ms, big) {
+    var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600);
+    return (tv && big ? pad(h) + ':' : h ? h + ':' : '') + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
   }
   function tick() {
     if (view !== 'main' || !L) return;
@@ -181,12 +226,11 @@
       if (Platform.kind === 'tizen' && !S.tvOpen && now - nx.at < 120000 && S.alerts[NAMES[nx.idx].k]) showAlert({ kind: 'now', idx: nx.idx, at: nx.at }, false);
       return;
     }
+    if (live.wait && now >= live.wait.at) { renderMain(); return; }   /* l'iqama est faite : on passe à la prière suivante */
     var el = document.getElementById('hm'); if (el) el.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
     el = document.getElementById('ss'); if (el) el.textContent = pad(d.getSeconds());
-    var left = Math.max(0, Math.floor((live.next.at - now) / 1000));
-    el = document.getElementById('cd');
-    if (el) el.textContent = tv ? pad(Math.floor(left / 3600)) + ':' + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60)
-      : (left >= 3600 ? Math.floor(left / 3600) + ':' : '') + pad(Math.floor(left / 60) % 60) + ':' + pad(left % 60);
+    el = document.getElementById('cd'); if (el) el.textContent = duree(live.next.at - now, !live.wait);
+    el = document.getElementById('cq'); if (el && live.q) el.textContent = duree(live.q.at - now);
     if (d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0) renderMain();
   }
   setInterval(tick, 1000);
@@ -333,18 +377,18 @@
     if (!ev.demo && (late > 3 * 60000 || late < -3 * 60000)) { if (fromLaunch) Platform.backToPrevious(); return; }
     alertFromLaunch = fromLaunch;
     var p = NAMES[ev.idx] || NAMES[4], rem = ev.kind === 'remind', dur = (tv ? S.duration : 8) * 1000;
-    var prayerAt = rem ? ev.at + 600000 : ev.at;
+    var prayerAt = rem ? ev.at + 600000 : ev.at, iqa = iqamaOf(new Date(prayerAt), ev.idx, prayerAt);
     if (S.sound !== 'off' && window.KMSSounds && !(Platform.kind === 'android' && !ev.demo)) KMSSounds.play(rem ? 'rappel' : (S.sound || 'carillon'));
     if (tv) {
       var wrap = document.createElement('div');
       wrap.innerHTML = '<div class="alertbg"></div><div class="alert' + (rem ? ' rem' : '') + '" role="status" aria-live="polite"><div class="ring"><svg width="138" height="138" viewBox="0 0 138 138"><circle cx="69" cy="69" r="63" fill="none" stroke="#1E2C47" stroke-width="7"/><circle class="rc" cx="69" cy="69" r="63" fill="none" stroke="' + (rem ? '#F6C76A' : '#5EE0D0') + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="396" style="animation-duration:' + dur + 'ms"/></svg><div class="ico">' + icon(ICON, 54) + '</div></div>' +
         '<div class="bd"><span class="eb">' + (rem ? 'Dans 10 minutes' : 'C\'est l\'heure de la prière') + '</span><div class="nm"><span>' + p.fr + '</span><span class="ar">' + p.ar + '</span></div>' +
-        '<div class="meta"><span class="chip num">' + hm(prayerAt) + '</span><span>' + esc(L && L.city || '') + '</span><span class="ok"><i>OK</i>fermer</span></div></div></div>';
+        '<div class="meta"><span class="chip num">' + hm(prayerAt) + '</span><span' + (iqa ? ' class="iqa">' + iqa.nm + ' à ' + hm(iqa.at) : '>' + esc(L && L.city || '')) + '</span><span class="ok"><i>OK</i>fermer</span></div></div></div>';
       (stage || root).appendChild(wrap); alertEl = wrap;
     } else {
       var a = document.createElement('div');
       a.className = 'ph-alert'; a.setAttribute('role', 'status');
-      a.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#0B1424;display:flex;align-items:center;justify-content:center">' + icon(ICON, 22, '#5EE0D0') + '</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#4A5872">KMS Athan · exemple</span><b style="font-size:16px">' + (rem ? p.fr + ' dans 10 minutes' : p.fr + ' · ' + hm(prayerAt)) + '</b><span style="font-size:14px;color:#33415C">' + (rem ? 'Prière à ' + hm(prayerAt) : 'C\'est l\'heure de la prière') + (L && L.city ? ' à ' + esc(L.city) : '') + '</span></div>';
+      a.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#0B1424;display:flex;align-items:center;justify-content:center">' + icon(ICON, 22, '#5EE0D0') + '</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#4A5872">KMS Athan · exemple</span><b style="font-size:16px">' + (rem ? p.fr + ' dans 10 minutes' : p.fr + ' · ' + hm(prayerAt)) + '</b><span style="font-size:14px;color:#33415C">' + (iqa && iqa.at > prayerAt ? (rem ? 'Prière à ' + hm(prayerAt) + ' · ' + iqa.nm + ' à ' + hm(iqa.at) : iqa.nm + ' à ' + hm(iqa.at) + ' (dans ' + Math.round((iqa.at - prayerAt) / 60000) + ' min)') : (rem ? 'Prière à ' + hm(prayerAt) : 'C\'est l\'heure de la prière') + (L && L.city ? ' à ' + esc(L.city) : '')) + '</span></div>';
       document.body.appendChild(a); alertEl = a;
       a.addEventListener('click', function () { closeAlert(); });
     }
@@ -528,7 +572,8 @@
   function fetchCal(m, done) {
     mwReq('GET', '/2.0/mosque/' + encodeURIComponent(m.uuid) + '/prayer-times', null, function (st, j) {
       if (st !== 200 || !j || !j.calendar || j.calendar.length !== 12) { done(false, mwError(st)); return; }
-      MC = { uuid: m.uuid, y: new Date().getFullYear(), cal: j.calendar, t: Date.now() };
+      MC = { uuid: m.uuid, y: new Date().getFullYear(), cal: j.calendar, t: Date.now(), q: 1,
+        iq: j.iqamaEnabled === false ? null : j.iqamaCalendar || null, ju: j.jumua || '', jd: !!j.jumuaAsDuhr };
       store('kmsadhan_mcal', MC);
       S.mosque.uuid = m.uuid; S.mosque.name = (j.label || j.name || m.label || m.name || 'Mosquée').trim();
       if (m.proximity != null) S.mosque.dist = m.proximity;
@@ -539,7 +584,7 @@
   function syncMosque(force, done) {
     done = done || function () {};
     if (!mwActive() || !L || busy) { done(false); return; }
-    var fresh = MC && MC.uuid === S.mosque.uuid && MC.y === new Date().getFullYear() && Date.now() - MC.t < 7 * 86400000;
+    var fresh = MC && MC.q && MC.uuid === S.mosque.uuid && MC.y === new Date().getFullYear() && Date.now() - MC.t < 7 * 86400000;
     var needSearch = S.mosque.mode === 'auto' && (force || !S.mosque.uuid || moved());
     if (fresh && !needSearch && !force) { done(true); return; }
     busy = true;

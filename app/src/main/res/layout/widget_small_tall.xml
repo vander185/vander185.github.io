@@ -28,12 +28,21 @@
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="80sp" android:autoSizeStepGranularity="0.5sp" />
         <Chronometer android:id="@+id/w_cd" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.23"
             android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="13sp"
-            android:maxLines="1" android:gravity="top|center_horizontal" android:includeFontPadding="false"
+            android:maxLines="1" android:gravity="center" android:includeFontPadding="false"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="50sp" android:autoSizeStepGranularity="0.5sp" />
         <TextView android:id="@+id/w_cdtxt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.23"
             android:text="dans 1 h 12" android:textColor="#5EE0D0" android:textStyle="bold" android:textSize="13sp"
-            android:maxLines="1" android:gravity="top|center_horizontal" android:includeFontPadding="false" android:visibility="gone"
+            android:maxLines="1" android:gravity="center" android:includeFontPadding="false" android:visibility="gone"
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="50sp" android:autoSizeStepGranularity="0.5sp" />
+        <!-- Iqama : compte à rebours, ou petit texte -->
+        <Chronometer android:id="@+id/w_iq" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.2"
+            android:textColor="#F6C76A" android:textStyle="bold" android:textSize="11sp"
+            android:maxLines="1" android:gravity="center" android:includeFontPadding="false"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="36sp" android:autoSizeStepGranularity="0.5sp" />
+        <TextView android:id="@+id/w_iqtxt" android:text="Iqama dans 19:05" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.2"
+            android:textColor="#F6C76A" android:textStyle="bold" android:textSize="11sp"
+            android:maxLines="1" android:gravity="center" android:includeFontPadding="false"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="36sp" android:autoSizeStepGranularity="0.5sp" />
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>
