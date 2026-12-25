@@ -33,7 +33,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, nom: tv34, arch: x86, cible: android-tv, profil: tv_1080p, mode: tv }
+          - { api: 36, nom: ligne36, arch: x86_64, cible: google_apis, profil: pixel_6, mode: tel }
+          - { api: 31, nom: ligne31, arch: x86_64, cible: google_apis, profil: pixel_6, mode: tel }
+          - { api: 31, nom: lignetv, arch: x86, cible: android-tv, profil: tv_1080p, mode: tv }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -53,7 +55,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: mkdir -p essai/out/${{ matrix.nom }}; timeout 1500 python3 -u essai/tient_tv.py essai/out/${{ matrix.nom }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: mkdir -p essai/out/${{ matrix.nom }}; timeout 1500 python3 -u essai/enligne.py essai/out/${{ matrix.nom }} ${{ matrix.mode }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
