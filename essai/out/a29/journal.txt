@@ -1,67 +1,75 @@
-19:50:21 Android 10
-19:50:28 Performing Streamed Install
+20:12:06 Android 10
+20:12:13 Performing Streamed Install
 Success
-19:50:32 heure réglée : Fri Dec 25 15:28:04 CET 2026
-19:50:41 photo 1 widgets_turq
-19:50:41   OK  widgets_turq : aucun texte coupé
-19:50:50 photo 2 widgets2_turq
-19:50:50   OK  widgets2_turq : aucun texte coupé
-19:50:58 photo 3 widgets_or
-19:50:58   OK  widgets_or : aucun texte coupé
-19:51:11 photo 4 widgets2_or
-19:51:11   OK  widgets2_or : aucun texte coupé
-19:51:20 photo 5 widgets_vert
-19:51:20   OK  widgets_vert : aucun texte coupé
-19:51:29 photo 6 widgets2_vert
-19:51:29   OK  widgets2_vert : aucun texte coupé
-19:51:38 photo 7 widgets_rose
-19:51:38   OK  widgets_rose : aucun texte coupé
-19:51:48 photo 8 widgets2_rose
-19:51:48   OK  widgets2_rose : aucun texte coupé
-19:51:57 photo 9 widgets_noir
-19:51:57   OK  widgets_noir : aucun texte coupé
-19:52:06 photo 10 widgets2_noir
-19:52:06   OK  widgets2_noir : aucun texte coupé
-19:52:16 photo 11 widgets_clair
-19:52:16   OK  widgets_clair : aucun texte coupé
-19:52:25 photo 12 widgets2_clair
-19:52:25   OK  widgets2_clair : aucun texte coupé
-19:52:34 photo 13 vide_clair
-19:52:34   OK  vide_clair : aucun texte coupé
+20:12:18 heure réglée : Fri Dec 25 15:28:04 CET 2026
+20:12:27 photo 1 widgets_turq
+20:12:27   OK  widgets_turq : aucun texte coupé
+20:12:36 photo 2 widgets2_turq
+20:12:36   OK  widgets2_turq : aucun texte coupé
+20:12:45 photo 3 widgets_vif
+20:12:45   OK  widgets_vif : aucun texte coupé
+20:12:57 photo 4 widgets2_vif
+20:12:57   OK  widgets2_vif : aucun texte coupé
+20:13:06 photo 5 widgets_or
+20:13:06   OK  widgets_or : aucun texte coupé
+20:13:15 photo 6 widgets2_or
+20:13:15   OK  widgets2_or : aucun texte coupé
+20:13:24 photo 7 widgets_vert
+20:13:24   OK  widgets_vert : aucun texte coupé
+20:13:33 photo 8 widgets2_vert
+20:13:33   OK  widgets2_vert : aucun texte coupé
+20:13:42 photo 9 widgets_rubis
+20:13:42   OK  widgets_rubis : aucun texte coupé
+20:13:51 photo 10 widgets2_rubis
+20:13:51   OK  widgets2_rubis : aucun texte coupé
+20:14:00 photo 11 widgets_violet
+20:14:00   OK  widgets_violet : aucun texte coupé
+20:14:09 photo 12 widgets2_violet
+20:14:09   OK  widgets2_violet : aucun texte coupé
+20:14:18 photo 13 widgets_noir
+20:14:18   OK  widgets_noir : aucun texte coupé
+20:14:27 photo 14 widgets2_noir
+20:14:27   OK  widgets2_noir : aucun texte coupé
+20:14:36 photo 15 widgets_clair
+20:14:36   OK  widgets_clair : aucun texte coupé
+20:14:45 photo 16 widgets2_clair
+20:14:45   OK  widgets2_clair : aucun texte coupé
+20:14:54 photo 17 vide_clair
+20:14:54   OK  vide_clair : aucun texte coupé
 Traceback (most recent call last):
-  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 73, in <module>
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 72, in <module>
     try: (tv if MODE == 'tv' else tel)()
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
   File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 41, in tel
-    lancer(14); p = semer(Page()); dire(p.etat()); photo('appli_depart'); ok(theme_natif() == 'turq', 'au départ : couleurs actuelles')
+    lancer(14); p = semer(Page()); dire(p.etat()); photo('appli_depart'); ok(theme_natif() in ('turq', None), 'au départ : couleurs actuelles')
                     ~~~~~^^^^^^^^
   File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 27, in semer
     def semer(p): p.js("localStorage.setItem('kmsadhan_settings',%s);localStorage.setItem('kmsadhan_loc',%s);setTimeout(function(){location.reload()},50)" % (json.dumps(json.dumps(SEED)), json.dumps(json.dumps(dict(lat=50.84, lon=4.31, city='Anderlecht', cc='BE', src='manual', t=int(time.time()*1000)))))); p.w.close(); time.sleep(9); return Page()
                                                                                                                                                                                                                                                                                                                                                        ~~~~^^
   File "<string>", line 39, in __init__
 Exception: navigateur intégré introuvable
-19:53:43   ✗✗  essai interrompu
-19:53:44 photo 14 interrompu
-19:53:44   ✗✗  KMS Athan n'a pas planté
+20:16:03   ✗✗  essai interrompu
+20:16:04 photo 18 interrompu
+20:16:04   ✗✗  KMS Athan n'a pas planté
 15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.101  4744  4744 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.102  4744  4744 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.102  4744  4744 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
-12-25 15:30:22.102  4744  4744 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
-12-25 15:30:22.102  4744  4744 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-25 15:31:02.063  4995  4995 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
 
-12-25 15:30:06.462  1962  1962 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-25 15:30:41.157  1960  1960 E AppWidgetServiceImpl: android.os.DeadObjectException
 
 
-15 contrôles, 2 à revoir
+19 contrôles, 2 à revoir
  ✗ essai interrompu
  ✗ KMS Athan n'a pas planté
