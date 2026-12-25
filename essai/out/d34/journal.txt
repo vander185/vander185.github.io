@@ -1,0 +1,352 @@
+15:52:44 Android 14 Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+15:52:44 ===== ancienne 16h44
+15:52:46 Performing Streamed Install
+Success
+15:52:50 heure réglée : Fri Dec 25 16:44:04 CET 2026
+15:53:04 ouverte : 1.9.16
+15:53:19 ancienne 16h44 : pid 4777 | morte après 14 s | total        used        free      shared     buffers / Mem:             2978        2607         371          14          48 / -/+ buffers/cache:           2558         420
+15:53:19   ✗✗  ancienne 16h44 : l’appli reste ouverte
+15:53:20 photo 1 ancienne_16h44
+--- ancienne 16h44
+541,SystemServiceRegistry,No service published for: ethernet]
+12-25 16:44:18.401   549   580 I am_proc_start: [0,5353,10132,com.google.android.googlequicksearchbox,broadcast,{com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}]
+12-25 16:44:18.776   549   579 I am_wtf  : [0,549,system_server,-1,ActivityManager,Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<82238e2 android.intent.action.TIME_SET/u-1,reasonCode:TIME_CHANGED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]]
+12-25 16:44:18.823   549  2648 I am_wtf  : [0,1138,com.android.settings,952745541,DeviceStateAutoRotHelpr,Mismatch between number of device states and device states descriptions.]
+12-25 16:44:18.824   549   897 I am_wtf  : [0,1138,com.android.settings,952745541,DeviceStateAutoRotHelpr,Mismatch between number of device states and device states descriptions.]
+12-25 16:44:18.847   549   604 I am_kill : [0,4424,com.google.android.settings.intelligence,250,change com.google.android.settings.intelligence]
+12-25 16:44:19.343   549   580 I am_proc_start: [0,5409,10118,com.google.android.settings.intelligence,service,{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.PruneDatabaseJobService}]
+12-25 16:44:20.384   549  2073 I am_wtf  : [0,1138,com.android.settings,952745541,SystemServiceRegistry,No service published for: ethernet]
+12-25 16:44:32.361   549  2161 I am_proc_died: [0,1529,com.google.android.gms.persistent,0,3]
+12-25 16:44:32.369   549  2161 I am_kill : [0,4777,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 16:44:32.382   549  1007 I am_proc_died: [0,1588,com.google.android.gms,0,5]
+12-25 16:44:32.388   549   580 I am_proc_start: [0,5826,10127,com.google.android.gms.persistent,service,{com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}]
+12-25 16:44:32.408   549  2649 I am_proc_died: [0,4777,com.kmsdigitals.adhan,0,2]
+12-25 16:44:32.408   549  2649 I am_kill : [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 16:44:32.413   549  2649 I wm_finish_activity: [0,73673353,8,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 16:44:32.492   549  1772 I am_proc_died: [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 16:44:32.855   549  2523 I am_proc_died: [0,1138,com.android.settings,955,8]
+12-25 16:44:33.068   549   580 I am_proc_start: [0,5884,1000,com.android.settings,content provider,{com.android.settings/com.android.settings.slices.SettingsSliceProvider}]
+12-25 16:44:33.391   549   580 I am_proc_start: [0,5934,10127,com.google.android.gms,service,{com.google.android.gms/com.google.android.gms.ads.identifier.service.AdvertisingIdService}]
+12-25 16:44:34.333   549   628 I am_proc_died: [0,4783,com.google.android.gms.ui,0,10]
+
+12-25 16:44:32.413   549  2649 W ActivityTaskManager: Force removing ActivityRecord{4642a89 u0 com.kmsdigitals.adhan/.MainActivity t8}: app died, no saved state
+12-25 16:44:32.422  5409  5829 W AllowlistedPackageIdentifiers: Is debuggable: false
+12-25 16:44:32.449  5826  5826 E .gms.persistent: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:44:32.489  3699  3699 I ContentCaptureHelper: Setting logging level to DEBUG
+12-25 16:44:32.855   549  2523 I ActivityManager: Process com.android.settings (pid 1138) has died: cch+55 TRNB
+12-25 16:44:33.119  5884  5884 E ndroid.settings: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:44:33.444  5934  5934 E gle.android.gms: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:44:34.291  5934  6031 I GmsDebugLogger: [73] 1801
+12-25 16:44:34.314  5934  6031 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[MapsCoreDynamite.integ:264320701100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-25 16:44:34.333   549   628 I ActivityManager: Process com.google.android.gms.ui (pid 4783) has died: fg  SVC 
+12-25 16:44:35.090  5934  6031 I GmsDebugLogger: [46] container:2318189190800
+12-25 16:44:35.115  5934  6031 I GmsDebugLogger: [83] 1 [maps_core, mlkit.barcode.ui, mlkit.ocr.common, tflite_dynamite, vision.ocr]
+12-25 16:44:35.245  5934  6018 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.255  5934  6018 I GmsDebugLogger: [30] [MapsCoreDynamite.integ:264320701100800]
+12-25 16:44:35.261  5934  6018 I GmsDebugLogger: [83] 1 [maps_core]
+12-25 16:44:35.312  5934  6018 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.315  5934  6018 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-25 16:44:35.318  5934  6018 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-25 16:44:35.361  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.368  5934  6020 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-25 16:44:35.372  6129  6129 E .android.gms.ui: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:44:35.373  5934  6020 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-25 16:44:35.408  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.411  5934  6020 I GmsDebugLogger: [30] [MapsCoreDynamite.integ:264320701100800]
+12-25 16:44:35.413  5934  6020 I GmsDebugLogger: [83] 1 [maps_core]
+12-25 16:44:35.461  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.469  5934  6020 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-25 16:44:35.489  5934  6020 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-25 16:44:35.529  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.530  5826  5930 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-25 16:44:35.534  5934  6020 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-25 16:44:35.540  5934  6020 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-25 16:44:35.591  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.602  5934  6020 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-25 16:44:35.617  5934  6020 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-25 16:44:35.671  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.675  5934  6020 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 16:44:35.678  5934  6020 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 16:44:35.710  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.715  5934  6020 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 16:44:35.733  5934  6020 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 16:44:35.778  5934  6020 I GmsDebugLogger: [73] 1801
+12-25 16:44:35.780  5934  6020 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-25 16:44:35.785  5934  6020 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-25 16:44:37.202   549   578 D OomAdjuster: Not killing cached processes
+
+15:53:26 ===== ancienne 15h30
+15:53:28 Performing Streamed Install
+Success
+15:53:32 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:53:46 ouverte : 1.9.16
+15:54:27 ancienne 15h30 : pid 6380 | morte après None s | total        used        free      shared     buffers / Mem:             2978        2694         283          18          49 / -/+ buffers/cache:           2645         333
+15:54:27   OK  ancienne 15h30 : l’appli reste ouverte
+15:54:27 photo 2 ancienne_15h30
+--- ancienne 15h30
+umber of device states and device states descriptions.]
+12-25 16:44:18.824   549   897 I am_wtf  : [0,1138,com.android.settings,952745541,DeviceStateAutoRotHelpr,Mismatch between number of device states and device states descriptions.]
+12-25 16:44:18.847   549   604 I am_kill : [0,4424,com.google.android.settings.intelligence,250,change com.google.android.settings.intelligence]
+12-25 16:44:19.343   549   580 I am_proc_start: [0,5409,10118,com.google.android.settings.intelligence,service,{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.PruneDatabaseJobService}]
+12-25 16:44:20.384   549  2073 I am_wtf  : [0,1138,com.android.settings,952745541,SystemServiceRegistry,No service published for: ethernet]
+12-25 16:44:32.361   549  2161 I am_proc_died: [0,1529,com.google.android.gms.persistent,0,3]
+12-25 16:44:32.369   549  2161 I am_kill : [0,4777,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 16:44:32.382   549  1007 I am_proc_died: [0,1588,com.google.android.gms,0,5]
+12-25 16:44:32.388   549   580 I am_proc_start: [0,5826,10127,com.google.android.gms.persistent,service,{com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}]
+12-25 16:44:32.408   549  2649 I am_proc_died: [0,4777,com.kmsdigitals.adhan,0,2]
+12-25 16:44:32.408   549  2649 I am_kill : [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 16:44:32.413   549  2649 I wm_finish_activity: [0,73673353,8,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 16:44:32.492   549  1772 I am_proc_died: [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 16:44:32.855   549  2523 I am_proc_died: [0,1138,com.android.settings,955,8]
+12-25 16:44:33.068   549   580 I am_proc_start: [0,5884,1000,com.android.settings,content provider,{com.android.settings/com.android.settings.slices.SettingsSliceProvider}]
+12-25 16:44:33.391   549   580 I am_proc_start: [0,5934,10127,com.google.android.gms,service,{com.google.android.gms/com.google.android.gms.ads.identifier.service.AdvertisingIdService}]
+12-25 16:44:34.333   549   628 I am_proc_died: [0,4783,com.google.android.gms.ui,0,10]
+12-25 16:44:35.342   549   580 I am_proc_start: [0,6129,10127,com.google.android.gms.ui,service,{com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}]
+12-25 16:44:41.013   549  2147 I am_proc_died: [0,2699,com.android.externalstorage,999,19]
+12-25 16:44:41.083   549   580 I am_proc_start: [0,6269,10085,com.android.externalstorage,content provider,{com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}]
+12-25 15:30:04.108   549   580 I am_proc_start: [0,6380,10193,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.477   549   580 I am_proc_start: [0,6415,99001,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 15:30:10.260   549   580 I am_proc_start: [0,6521,10134,com.google.android.webview,broadcast,{com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}]
+
+12-25 15:30:10.308  6521  6521 D nativeloader: Configuring clns-6 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-25 15:30:10.313  6521  6521 D nativeloader: Configuring clns-7 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-25 15:30:10.329  6521  6521 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-25 15:30:10.401  3699  3934 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.464  3699  3939 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.504  3699  3939 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.538  3699  3934 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.607  3215  3399 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.656  5274  5295 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:10.685   549  2163 D OomAdjuster: Not killing cached processes
+12-25 15:30:10.809  3215  3489 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:11.204  1795  2103 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.382  1717  1765 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.400  1717  1765 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.404  4773  4977 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.409  3699  3934 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.418  4773  4977 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.451  4773  5264 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.467  3699  3934 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.491  3699  3935 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.536  3699  4157 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.550  3215  3489 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.570  3699  3939 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.648  5274  5300 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.708  3215  3489 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.743  3215  3484 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-25 15:30:12.787  5934  6321 I GmsDebugLogger: [73] 1801
+12-25 15:30:12.789  5934  6321 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 15:30:12.835  5934  6321 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 15:30:14.915   549   647 D ActivityManager: freezing 3180 com.google.android.webview:webview_service
+12-25 15:30:15.697   549  2637 D OomAdjuster: Not killing cached processes
+12-25 15:30:20.336   549   647 D ActivityManager: freezing 6521 com.google.android.webview
+12-25 15:30:21.159   549   578 D OomAdjuster: Not killing cached processes
+12-25 15:30:22.858  5934  6653 I GmsDebugLogger: [73] 1801
+12-25 15:30:22.860  5934  6653 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 15:30:22.886  5934  6653 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 15:30:26.160   549   578 D OomAdjuster: Not killing cached processes
+12-25 15:30:31.525   549   648 D OomAdjuster: Not killing cached processes
+12-25 15:30:37.760   549  2648 D OomAdjuster: Not killing cached processes
+12-25 15:30:42.977   549   578 D OomAdjuster: Not killing cached processes
+12-25 15:30:43.307  5934  6706 I GmsDebugLogger: [73] 1801
+12-25 15:30:43.309  5934  6706 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 15:30:43.319  5934  6706 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 15:30:48.354   549  2161 D OomAdjuster: Not killing cached processes
+12-25 15:30:56.402   549  2161 D OomAdjuster: Not killing cached processes
+
+15:54:32 ===== nouvelle 16h44
+15:54:34 Performing Streamed Install
+Success
+15:54:38 heure réglée : Fri Dec 25 16:44:04 CET 2026
+15:54:52 ouverte : 1.9.18
+15:55:33 nouvelle 16h44 : pid 6884 | morte après None s | total        used        free      shared     buffers / Mem:             2978        2683         295          18          52 / -/+ buffers/cache:           2631         347
+15:55:33   OK  nouvelle 16h44 : l’appli reste ouverte
+15:55:33 photo 3 nouvelle_16h44
+--- nouvelle 16h44
+n:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]]
+12-25 16:44:18.823   549  2648 I am_wtf  : [0,1138,com.android.settings,952745541,DeviceStateAutoRotHelpr,Mismatch between number of device states and device states descriptions.]
+12-25 16:44:18.824   549   897 I am_wtf  : [0,1138,com.android.settings,952745541,DeviceStateAutoRotHelpr,Mismatch between number of device states and device states descriptions.]
+12-25 16:44:18.847   549   604 I am_kill : [0,4424,com.google.android.settings.intelligence,250,change com.google.android.settings.intelligence]
+12-25 16:44:19.343   549   580 I am_proc_start: [0,5409,10118,com.google.android.settings.intelligence,service,{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.PruneDatabaseJobService}]
+12-25 16:44:20.384   549  2073 I am_wtf  : [0,1138,com.android.settings,952745541,SystemServiceRegistry,No service published for: ethernet]
+12-25 16:44:32.361   549  2161 I am_proc_died: [0,1529,com.google.android.gms.persistent,0,3]
+12-25 16:44:32.369   549  2161 I am_kill : [0,4777,com.kmsdigitals.adhan,0,depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)]
+12-25 16:44:32.382   549  1007 I am_proc_died: [0,1588,com.google.android.gms,0,5]
+12-25 16:44:32.388   549   580 I am_proc_start: [0,5826,10127,com.google.android.gms.persistent,service,{com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}]
+12-25 16:44:32.408   549  2649 I am_proc_died: [0,4777,com.kmsdigitals.adhan,0,2]
+12-25 16:44:32.408   549  2649 I am_kill : [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 16:44:32.413   549  2649 I wm_finish_activity: [0,73673353,8,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 16:44:32.492   549  1772 I am_proc_died: [0,4915,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 16:44:32.855   549  2523 I am_proc_died: [0,1138,com.android.settings,955,8]
+12-25 16:44:33.068   549   580 I am_proc_start: [0,5884,1000,com.android.settings,content provider,{com.android.settings/com.android.settings.slices.SettingsSliceProvider}]
+12-25 16:44:33.391   549   580 I am_proc_start: [0,5934,10127,com.google.android.gms,service,{com.google.android.gms/com.google.android.gms.ads.identifier.service.AdvertisingIdService}]
+12-25 16:44:34.333   549   628 I am_proc_died: [0,4783,com.google.android.gms.ui,0,10]
+12-25 16:44:35.342   549   580 I am_proc_start: [0,6129,10127,com.google.android.gms.ui,service,{com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}]
+12-25 16:44:41.013   549  2147 I am_proc_died: [0,2699,com.android.externalstorage,999,19]
+12-25 16:44:41.083   549   580 I am_proc_start: [0,6269,10085,com.android.externalstorage,content provider,{com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}]
+12-25 16:44:04.103   549   580 I am_proc_start: [0,6884,10194,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.510   549   580 I am_proc_start: [0,6923,99002,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+
+2:22.563   549   549 D SystemServerTiming: OnBootPhase_600_com.android.server.webkit.WebViewUpdateService
+12-25 16:52:22.574  1043  1043 E WebViewLoader-x: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.589  1043  1043 W WebViewLoader-x: Entry not found
+12-25 16:52:22.589  1043  1043 D nativeloader: Configuring clns-6 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.591  1043  1043 D nativeloader: Configuring clns-7 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.609   358   358 D Zygote  : mbuffer starts with 14, nice name is webview_zygote, mEnd = 404, mNext = 165, mLinesLeft = 6, mFd = 6
+12-25 16:52:22.609  1043  1043 I WebViewLoader-x: System.exit called, status: 0
+12-25 16:52:22.614   549  1006 I ActivityManager: Process WebViewLoader-x86_64 (pid 1043) has died: psvc PER 
+12-25 16:52:22.615   549  1006 D OomAdjuster: Not killing cached processes
+12-25 16:52:22.620  1071  1071 I webview_zygote: Using CollectorTypeCC GC.
+12-25 16:52:22.623  1071  1071 I WebViewZygoteInit: Starting WebViewZygoteInit
+12-25 16:52:22.638   549   567 W LocationTZDetector: onProviderStateChange: Ignoring provider state change because both providers have not yet completed initialization. providerState=ProviderState{stateEnum=Perm failure (5), event=null, currentUserConfiguration=null, mStateEntryTimeMillis=24850, mDebugInfo=Failed to initialize: onInitialize() returned false}
+12-25 16:52:22.670  1071  1071 I WebViewZygoteInit: Beginning application preload for com.google.android.webview
+12-25 16:52:22.672  1071  1071 W webview_zygote: Entry not found
+12-25 16:52:22.674  1071  1071 D nativeloader: Configuring clns-6 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.676  1071  1071 D nativeloader: Configuring clns-7 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.688  1071  1071 I WebViewZygoteInit: Application preload done
+12-25 16:52:22.691  1085  1085 E rkstack.process: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.703   549   549 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.webkit.WebViewUpdateService
+12-25 16:52:22.863  1109  1109 E droid.bluetooth: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.863  1110  1110 E com.android.se: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.932  1137  1137 E m.android.phone: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.933  1138  1138 E ndroid.settings: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.018  1180  1180 E s.nexuslauncher: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.140  1233  1233 E droid.bluetooth: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.447  1109  1109 I bt      : bt_common::init_flags: Flags loaded: asha_packet_drop_frequency_threshold=60asha_phy_update_retry_limit=5always_send_services_if_gatt_disc_done=truealways_use_private_gatt_for_debugging=falseasynchronously_start_l2cap_coc=truebtaa_hci=truebta_dm_clear_conn_id_on_client_close=truebtm_dm_flush_discovery_queue_on_search_cancel=falseclassic_discovery_only=falseclear_hidd_interrupt_cid_on_disconnect=truedelay_hidh_cleanup_until_hidh_ready_start=truedevice_iot_config_logging=falsedynamic_avrcp_version_enhancement=truefinite_att_timeout=truegatt_robust_caching_client=truegatt_robust_caching_server=falsegd_core=falsegd_hal_snoop_logger_socket=truegd_hal_snoop_logger_filtering=truegd_l2cap=falsegd_link_policy=falsegd_remote_name_request=falsegd_rust=falsehci_adapter=0hfp_dynamic_version=trueirk_rotation=falseleaudio_targeted_announcement_reconnection_mode=truepass_phy_update_callback=truepbap_pse_dynamic_version_upgrade=falseperiodic_advertising_adi=trueprivate_gatt=truequeue_l2cap_coc_while_encrypting=trueread_encryption_key_size=trueredact_log=truerust_event_loop=truesco_codec_select_lc3=falsesco_codec_timeout_clear=falsesdp_serialization=truesdp_skip_rnr_if_known=truebluetooth_quality_report_callback=trueset_min_encryption=truesubrating=truetrigger_advertising_callbacks_on_first_resume_after_pause=trueuse_unified_connection_manager=falsesdp_return_classic_services_when_le_discovery_fails=truedefault_log_level=4logging_explicit_tag_settings={}
+Segmentation fault 
+
+15:55:34 ===== nouvelle 15h30
+15:55:36 Performing Streamed Install
+Success
+15:55:40 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:55:54 ouverte : 1.9.18
+15:56:34 nouvelle 15h30 : pid 7282 | morte après None s | total        used        free      shared     buffers / Mem:             2978        2645         333          18          53 / -/+ buffers/cache:           2592         386
+15:56:34   OK  nouvelle 15h30 : l’appli reste ouverte
+15:56:35 photo 4 nouvelle_15h30
+--- nouvelle 15h30
+s/com.android.settings.slices.SettingsSliceProvider}]
+12-25 16:44:33.391   549   580 I am_proc_start: [0,5934,10127,com.google.android.gms,service,{com.google.android.gms/com.google.android.gms.ads.identifier.service.AdvertisingIdService}]
+12-25 16:44:34.333   549   628 I am_proc_died: [0,4783,com.google.android.gms.ui,0,10]
+12-25 16:44:35.342   549   580 I am_proc_start: [0,6129,10127,com.google.android.gms.ui,service,{com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}]
+12-25 16:44:41.013   549  2147 I am_proc_died: [0,2699,com.android.externalstorage,999,19]
+12-25 16:44:41.083   549   580 I am_proc_start: [0,6269,10085,com.android.externalstorage,content provider,{com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}]
+12-25 15:30:04.108   549   580 I am_proc_start: [0,6380,10193,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.477   549   580 I am_proc_start: [0,6415,99001,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 15:30:10.260   549   580 I am_proc_start: [0,6521,10134,com.google.android.webview,broadcast,{com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}]
+12-25 15:31:04.946   549   579 I am_kill : [0,6380,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 15:31:04.947   549   579 I am_kill : [0,6415,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 15:31:04.948   549   579 I wm_finish_activity: [0,97543406,9,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 15:31:04.997   549  2161 I am_proc_died: [0,6415,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 16:44:00.008   549   579 I am_wtf  : [0,549,system_server,-1,LazyAlarmStore,Removed TIME_TICK alarm]
+12-25 16:44:04.103   549   580 I am_proc_start: [0,6884,10194,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.510   549   580 I am_proc_start: [0,6923,99002,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 16:45:00.417   549   579 I am_kill : [0,6884,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 16:45:00.417   549   579 I am_kill : [0,6923,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 16:45:00.417   549   579 I wm_finish_activity: [0,123803705,10,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 16:45:00.611   549  1009 I am_proc_died: [0,6923,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 15:30:04.083   549   580 I am_proc_start: [0,7282,10195,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.469   549   580 I am_proc_start: [0,7315,99003,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+
+12-25 15:30:04.096   549  2073 D CoreBackPreview: Window{995afc6 u0 Splash Screen com.kmsdigitals.adhan}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@39b5e20, mPriority=0, mIsAnimationCallback=false}
+12-25 15:30:04.150  7282  7282 E sdigitals.adhan: Not starting debugger since process cannot load the jdwp agent.
+12-25 15:30:04.239  7282  7282 D nativeloader: Configuring clns-6 for other apk /data/app/~~zSc3hq-ijL2W3tW1kHZ68g==/com.kmsdigitals.adhan-2ZHz6LescrisgR5DWPlGLA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~zSc3hq-ijL2W3tW1kHZ68g==/com.kmsdigitals.adhan-2ZHz6LescrisgR5DWPlGLA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kmsdigitals.adhan
+12-25 15:30:04.324  7282  7282 I WebViewFactory: Loading com.google.android.webview version 113.0.5672.136 (code 567263637)
+12-25 15:30:04.327  7282  7282 D nativeloader: Configuring clns-7 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 15:30:04.329  7282  7282 D nativeloader: Configuring clns-8 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 15:30:04.386  7282  7282 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-25 15:30:04.403  7282  7310 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kmsdigitals.adhan/app_webview/variations_seed_new"
+12-25 15:30:04.403  7282  7310 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kmsdigitals.adhan/app_webview/variations_seed"
+12-25 15:30:04.403  7282  7310 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-25 15:30:04.419  7282  7282 I cr_LibraryLoader: Successfully loaded native library
+12-25 15:30:04.419  7282  7282 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-25 15:30:04.459   549  2073 D ActivityManager: sync unfroze 3180 com.google.android.webview:webview_service for 6
+12-25 15:30:04.469   549   580 I ActivityManager: Start proc 7315:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 15:30:04.474  7315  7315 E ocessService0:0: Not starting debugger since process cannot load the jdwp agent.
+12-25 15:30:04.480  7282  7319 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-25 15:30:04.507  7282  7343 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-25 15:30:04.508  7282  7328 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-25 15:30:04.520  7315  7315 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 15:30:04.522  7315  7315 I cr_ChildProcessService: Creating new ChildProcessService pid=7315
+12-25 15:30:04.532  7282  7336 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-25 15:30:04.533  7282  7336 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-25 15:30:04.537  7315  7352 I cr_LibraryLoader: Successfully loaded native library
+12-25 15:30:04.539  7315  7352 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-25 15:30:04.566   549  2073 D CoreBackPreview: Window{66b35b1 u0 com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@14a7f88, mPriority=0, mIsAnimationCallback=false}
+12-25 15:30:04.790   549   567 I ActivityTaskManager: Displayed com.kmsdigitals.adhan/.MainActivity for user 0: +720ms
+12-25 15:30:04.828  3180  3392 I cr_VariationsUtils: Seed download job already scheduled
+12-25 15:30:04.838   549  2073 D CoreBackPreview: Window{995afc6 u0 Splash Screen com.kmsdigitals.adhan EXITING}: Setting back callback null
+12-25 15:30:04.841   549  2582 W InputManager-JNI: Input channel object '995afc6 Splash Screen com.kmsdigitals.adhan (client)' was disposed without first being removed with the input manager!
+12-25 15:30:04.847   549  2073 I ImeTracker: com.kmsdigitals.adhan:257d5bbd: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 15:30:04.847   549  2073 I ImeTracker: com.kmsdigitals.adhan:257d5bbd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 15:30:04.868  1680  1680 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kmsdigitals.adhan fieldId=0 fieldName=null extras=null}, false)
+12-25 15:30:09.980  7282  7395 D ProfileInstaller: Installing profile for com.kmsdigitals.adhan
+12-25 15:30:10.087   549  2073 D OomAdjuster: Not killing cached processes
+12-25 15:30:14.876   549   647 D ActivityManager: freezing 3180 com.google.android.webview:webview_service
+12-25 15:30:15.218   549  2073 D OomAdjuster: Not killing cached processes
+12-25 15:30:29.082   549   639 D OomAdjuster: Not killing cached processes
+12-25 15:30:37.385   549  2636 D OomAdjuster: Not killing cached processes
+12-25 15:31:00.211   549  2523 D OomAdjuster: Not killing cached processes
+
+15:56:41 ===== nouvelle sans mosquée
+15:56:42 Performing Streamed Install
+Success
+15:56:46 heure réglée : Fri Dec 25 15:30:04 CET 2026
+15:57:00 ouverte : 1.9.18
+15:57:41 nouvelle sans mosquée : pid 7641 | morte après None s | total        used        free      shared     buffers / Mem:             2978        2669         308          18          54 / -/+ buffers/cache:           2615         363
+15:57:41   OK  nouvelle sans mosquée : l’appli reste ouverte
+15:57:41 photo 5 nouvelle_sans_mosquée
+--- nouvelle sans mosquée
+art: [0,6415,99001,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 15:30:10.260   549   580 I am_proc_start: [0,6521,10134,com.google.android.webview,broadcast,{com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}]
+12-25 15:31:04.946   549   579 I am_kill : [0,6380,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 15:31:04.947   549   579 I am_kill : [0,6415,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 15:31:04.948   549   579 I wm_finish_activity: [0,97543406,9,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 15:31:04.997   549  2161 I am_proc_died: [0,6415,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 16:44:00.008   549   579 I am_wtf  : [0,549,system_server,-1,LazyAlarmStore,Removed TIME_TICK alarm]
+12-25 16:44:04.103   549   580 I am_proc_start: [0,6884,10194,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 16:44:04.510   549   580 I am_proc_start: [0,6923,99002,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 16:45:00.417   549   579 I am_kill : [0,6884,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 16:45:00.417   549   579 I am_kill : [0,6923,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 16:45:00.417   549   579 I wm_finish_activity: [0,123803705,10,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 16:45:00.611   549  1009 I am_proc_died: [0,6923,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 15:30:04.083   549   580 I am_proc_start: [0,7282,10195,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.469   549   580 I am_proc_start: [0,7315,99003,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-25 15:31:05.082   549   579 I am_kill : [0,7282,com.kmsdigitals.adhan,0,stop com.kmsdigitals.adhan due to deletePackageX]
+12-25 15:31:05.083   549   579 I am_kill : [0,7315,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-25 15:31:05.083   549   579 I wm_finish_activity: [0,59398124,11,com.kmsdigitals.adhan/.MainActivity,proc died without state saved]
+12-25 15:31:05.110   549  1006 I am_proc_died: [0,7315,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-25 15:30:04.100   549   580 I am_proc_start: [0,7641,10196,com.kmsdigitals.adhan,next-top-activity,{com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}]
+12-25 15:30:04.521   549   580 I am_proc_start: [0,7677,99004,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}]
+
+2:22.563   549   549 D SystemServerTiming: OnBootPhase_600_com.android.server.webkit.WebViewUpdateService
+12-25 16:52:22.574  1043  1043 E WebViewLoader-x: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.589  1043  1043 W WebViewLoader-x: Entry not found
+12-25 16:52:22.589  1043  1043 D nativeloader: Configuring clns-6 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.591  1043  1043 D nativeloader: Configuring clns-7 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.609   358   358 D Zygote  : mbuffer starts with 14, nice name is webview_zygote, mEnd = 404, mNext = 165, mLinesLeft = 6, mFd = 6
+12-25 16:52:22.609  1043  1043 I WebViewLoader-x: System.exit called, status: 0
+12-25 16:52:22.614   549  1006 I ActivityManager: Process WebViewLoader-x86_64 (pid 1043) has died: psvc PER 
+12-25 16:52:22.615   549  1006 D OomAdjuster: Not killing cached processes
+12-25 16:52:22.620  1071  1071 I webview_zygote: Using CollectorTypeCC GC.
+12-25 16:52:22.623  1071  1071 I WebViewZygoteInit: Starting WebViewZygoteInit
+12-25 16:52:22.638   549   567 W LocationTZDetector: onProviderStateChange: Ignoring provider state change because both providers have not yet completed initialization. providerState=ProviderState{stateEnum=Perm failure (5), event=null, currentUserConfiguration=null, mStateEntryTimeMillis=24850, mDebugInfo=Failed to initialize: onInitialize() returned false}
+12-25 16:52:22.670  1071  1071 I WebViewZygoteInit: Beginning application preload for com.google.android.webview
+12-25 16:52:22.672  1071  1071 W webview_zygote: Entry not found
+12-25 16:52:22.674  1071  1071 D nativeloader: Configuring clns-6 for other apk /data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.676  1071  1071 D nativeloader: Configuring clns-7 for other apk /data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/lib/x86_64:/data/app/~~ykoCJBzvDXScEj_mxYnUvA==/com.google.android.webview-pLCrpWdRo_E-Q5UOKq-o8A==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~iivGSFltL43cUx18Xgb8aw==/com.google.android.trichromelibrary_567263637-lFlZJS2jbdGEErRirtwhsQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-25 16:52:22.688  1071  1071 I WebViewZygoteInit: Application preload done
+12-25 16:52:22.691  1085  1085 E rkstack.process: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.703   549   549 D SystemServerTimingAsync: ssm.onStartUser-0_com.android.server.webkit.WebViewUpdateService
+12-25 16:52:22.863  1109  1109 E droid.bluetooth: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.863  1110  1110 E com.android.se: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.932  1137  1137 E m.android.phone: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:22.933  1138  1138 E ndroid.settings: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.018  1180  1180 E s.nexuslauncher: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.140  1233  1233 E droid.bluetooth: Not starting debugger since process cannot load the jdwp agent.
+12-25 16:52:23.447  1109  1109 I bt      : bt_common::init_flags: Flags loaded: asha_packet_drop_frequency_threshold=60asha_phy_update_retry_limit=5always_send_services_if_gatt_disc_done=truealways_use_private_gatt_for_debugging=falseasynchronously_start_l2cap_coc=truebtaa_hci=truebta_dm_clear_conn_id_on_client_close=truebtm_dm_flush_discovery_queue_on_search_cancel=falseclassic_discovery_only=falseclear_hidd_interrupt_cid_on_disconnect=truedelay_hidh_cleanup_until_hidh_ready_start=truedevice_iot_config_logging=falsedynamic_avrcp_version_enhancement=truefinite_att_timeout=truegatt_robust_caching_client=truegatt_robust_caching_server=falsegd_core=falsegd_hal_snoop_logger_socket=truegd_hal_snoop_logger_filtering=truegd_l2cap=falsegd_link_policy=falsegd_remote_name_request=falsegd_rust=falsehci_adapter=0hfp_dynamic_version=trueirk_rotation=falseleaudio_targeted_announcement_reconnection_mode=truepass_phy_update_callback=truepbap_pse_dynamic_version_upgrade=falseperiodic_advertising_adi=trueprivate_gatt=truequeue_l2cap_coc_while_encrypting=trueread_encryption_key_size=trueredact_log=truerust_event_loop=truesco_codec_select_lc3=falsesco_codec_timeout_clear=falsesdp_serialization=truesdp_skip_rnr_if_known=truebluetooth_quality_report_callback=trueset_min_encryption=truesubrating=truetrigger_advertising_callbacks_on_first_resume_after_pause=trueuse_unified_connection_manager=falsesdp_return_classic_services_when_le_discovery_fails=truedefault_log_level=4logging_explicit_tag_settings={}
+Segmentation fault 
+
+
+5 contrôles, 1 à revoir
+ ✗ ancienne 16h44 : l’appli reste ouverte
