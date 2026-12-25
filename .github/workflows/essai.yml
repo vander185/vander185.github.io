@@ -20,13 +20,15 @@ jobs:
   essai:
     needs: hote
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 16
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, nom: p36, arch: x86_64 }
-          - { api: 31, nom: p31, arch: x86_64 }
+          - { api: 29, nom: b29, arch: x86_64, cible: default }
+          - { api: 29, nom: c29, arch: x86_64, cible: google_apis }
+          - { api: 30, nom: b30, arch: x86_64, cible: google_apis }
+          - { api: 34, nom: b34, arch: x86_64, cible: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -38,14 +40,14 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          target: google_apis
+          target: ${{ matrix.cible }}
           arch: ${{ matrix.arch }}
           profile: pixel_6
           ram-size: 3072M
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 1300 python3 -u essai/maj.py essai/out/${{ matrix.nom }} $(cat essai/mode.txt) > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: timeout 600 python3 -u essai/maj.py essai/out/${{ matrix.nom }} $(cat essai/mode.txt) > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
