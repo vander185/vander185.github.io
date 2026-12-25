@@ -1,0 +1,71 @@
+Performing Streamed Install
+Success
+== accueil
+12-25 10:58:16.095  4091  4091 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:16.160  4091  4091 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:16.171  4091  4091 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 10:58:16.229  4091  4091 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:16.257  4091  4091 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:58:16.262  4091  4091 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 10:58:16.280  4091  4091 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 10:58:16.281  4091  4091 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 10:58:21.485  4091  4091 I ESSAI   : FINI densite=2.625
+== accueil_clair
+12-25 10:58:21.485  4091  4091 I ESSAI   : FINI densite=2.625
+12-25 10:58:24.733  4630  4630 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:24.749  4630  4630 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:24.755  4630  4630 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 10:58:24.761  4630  4630 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:24.778  4630  4630 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:58:24.789  4630  4630 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 10:58:24.806  4630  4630 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 10:58:24.809  4630  4630 I ESSAI   : WidgetSmall 130x56 posé=true
+== calendrier
+12-25 10:58:24.733  4630  4630 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:24.749  4630  4630 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:24.755  4630  4630 I ESSAI   : WidgetSmall 344x94 posé=true
+12-25 10:58:24.761  4630  4630 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:24.778  4630  4630 I ESSAI   : WidgetSmall 168x200 posé=true
+12-25 10:58:24.789  4630  4630 I ESSAI   : WidgetCalendar 168x94 posé=true
+12-25 10:58:24.806  4630  4630 I ESSAI   : WidgetLogo 80x90 posé=true
+12-25 10:58:24.809  4630  4630 I ESSAI   : WidgetSmall 130x56 posé=true
+12-25 10:58:28.331  4713  4713 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 10:58:28.371  4713  4713 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 10:58:28.389  4713  4713 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 10:58:33.436  4713  4713 I ESSAI   : FINI densite=2.625
+== calendrier_clair
+12-25 10:58:33.436  4713  4713 I ESSAI   : FINI densite=2.625
+12-25 10:58:37.547  5632  5632 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 10:58:37.573  5632  5632 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 10:58:37.585  5632  5632 I ESSAI   : WidgetCalendar 344x94 posé=true
+== divers
+12-25 10:58:37.547  5632  5632 I ESSAI   : WidgetCalendar 344x420 posé=true
+12-25 10:58:37.573  5632  5632 I ESSAI   : WidgetQuran 344x200 posé=true
+12-25 10:58:37.585  5632  5632 I ESSAI   : WidgetCalendar 344x94 posé=true
+12-25 10:58:41.890  6515  6515 I ESSAI   : WidgetLarge 290x120 posé=true
+12-25 10:58:41.932  6515  6515 I ESSAI   : WidgetLarge 344x94 posé=true
+12-25 10:58:41.966  6515  6515 I ESSAI   : WidgetQuran 344x300 posé=true
+12-25 10:58:41.973  6515  6515 I ESSAI   : WidgetCalendar 210x200 posé=true
+12-25 10:58:41.990  6515  6515 I ESSAI   : WidgetSmall 122x160 posé=true
+12-25 10:58:47.014  6515  6515 W ESSAI   : COUPE « Chourouk » 86x76 dans 93x45
+12-25 10:58:47.014  6515  6515 W ESSAI   : COUPE « Maghrib » 92x76 dans 93x45
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Fajr » 53x38 dans 116x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Chourouk » 104x76 dans 116x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Duhr » 68x38 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Asr » 49x38 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Maghrib » 100x76 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Isha » 61x38 dans 117x30
+12-25 10:58:47.015  6515  6515 I ESSAI   : FINI densite=2.625
+== vide
+12-25 10:58:47.014  6515  6515 W ESSAI   : COUPE « Chourouk » 86x76 dans 93x45
+12-25 10:58:47.014  6515  6515 W ESSAI   : COUPE « Maghrib » 92x76 dans 93x45
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Fajr » 53x38 dans 116x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Chourouk » 104x76 dans 116x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Duhr » 68x38 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Asr » 49x38 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Maghrib » 100x76 dans 117x30
+12-25 10:58:47.015  6515  6515 W ESSAI   : COUPE « Isha » 61x38 dans 117x30
+12-25 10:58:47.015  6515  6515 I ESSAI   : FINI densite=2.625
+12-25 10:58:50.967  6714  6714 I ESSAI   : WidgetSmall 168x94 posé=true
+12-25 10:58:51.000  6714  6714 I ESSAI   : WidgetLarge 344x200 posé=true
+12-25 10:58:51.023  6714  6714 I ESSAI   : WidgetSmall 168x200 posé=true
