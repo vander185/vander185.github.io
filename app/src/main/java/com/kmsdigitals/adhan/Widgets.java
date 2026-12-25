@@ -22,7 +22,6 @@ import java.util.Locale;
 
 /** Widgets de l'écran d'accueil : mise à jour à chaque athan, à chaque iqama et à minuit (les comptes à rebours tournent tout seuls). */
 final class Widgets {
-    static final int TURQ = 0xFF5EE0D0, GOLD = 0xFFF6C76A, NAVY = 0xFF0B1424, WHITE = 0xFFFFFFFF, MUTED = 0xFFB9C7DD, DIM = 0xFF8C9BB4;
     /** Date de l'hégire du jour, avec le décalage choisi dans l'appli */
     static String hijri(Context c, long now) { return new Hijri(c, now).text(); }
 
@@ -113,17 +112,18 @@ final class Widgets {
     /** Prière et ses deux comptes à rebours : avant l'athan, « dans … » puis « Iqama dans … » ; après l'athan, « Iqama dans … » en grand jusqu'à l'iqama. */
     private static String fill(Context ctx, RemoteViews v, Etat e, long now, boolean line, float row) {
         String next = Prayer.FR[Math.max(0, e.idx)] + " " + hm(e.at);
+        Th c = Th.of(ctx);
         /* « puis Isha … » reste plus petit que le compte à rebours de l'iqama : un peu d'air au-dessus et en dessous */
         int air = e.wi >= 0 && Build.VERSION.SDK_INT >= 26 ? px(ctx, row * 0.17f) : 0; /* avant Android 8, sa taille est déjà calculée plus petite */
         v.setViewPadding(R.id.w_iqtxt, 0, air, 0, air);
         if (e.wi >= 0) {
-            countdown(v, R.id.w_cd, R.id.w_cdtxt, nom(e.wju) + " dans ", GOLD, e.wq, now);
-            text(v, R.id.w_iq, R.id.w_iqtxt, line ? "puis " + next : null, MUTED);
+            countdown(v, R.id.w_cd, R.id.w_cdtxt, nom(e.wju) + " dans ", c.gold, e.wq, now);
+            text(v, R.id.w_iq, R.id.w_iqtxt, line ? "puis " + next : null, c.mut);
             return Prayer.FR[e.wi] + " " + hm(e.wt);
         }
-        countdown(v, R.id.w_cd, R.id.w_cdtxt, "dans ", TURQ, e.at, now);
-        if (line && e.iq > e.at) countdown(v, R.id.w_iq, R.id.w_iqtxt, nom(e.ju) + " dans ", GOLD, e.iq, now);
-        else text(v, R.id.w_iq, R.id.w_iqtxt, line && e.ju && e.iq > 0 ? "Jumu’a à " + hm(e.iq) : null, GOLD);
+        countdown(v, R.id.w_cd, R.id.w_cdtxt, "dans ", c.acc, e.at, now);
+        if (line && e.iq > e.at) countdown(v, R.id.w_iq, R.id.w_iqtxt, nom(e.ju) + " dans ", c.gold, e.iq, now);
+        else text(v, R.id.w_iq, R.id.w_iqtxt, line && e.ju && e.iq > 0 ? "Jumu’a à " + hm(e.iq) : null, c.gold);
         return next;
     }
 
@@ -140,10 +140,12 @@ final class Widgets {
         String place = "Prochaine prière", next = "Ouvrez KMS Athan";
         float rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
         boolean line = rows >= 60f, five = false, wait = false; /* assez de hauteur pour une cinquième ligne */
-        text(v, R.id.w_cd, R.id.w_cdtxt, "", TURQ); text(v, R.id.w_iq, R.id.w_iqtxt, null, GOLD);
+        Th c = Th.of(ctx);
+        v.setTextColor(R.id.w_place, c.acc); v.setTextColor(R.id.w_date, c.mut); v.setTextColor(R.id.w_next, c.txt);
+        text(v, R.id.w_cd, R.id.w_cdtxt, "", c.acc); text(v, R.id.w_iq, R.id.w_iqtxt, null, c.gold);
         try {
             Etat e = state(ctx, now);
-            if (e == null) text(v, R.id.w_cd, R.id.w_cdtxt, "pour trouver votre position", TURQ);
+            if (e == null) text(v, R.id.w_cd, R.id.w_cdtxt, "pour trouver votre position", c.acc);
             else {
                 if (!e.place.isEmpty()) place = e.place;
                 next = fill(ctx, v, e, now, line, rows / 6f);
@@ -193,6 +195,9 @@ final class Widgets {
         float tSize = Math.max(7f, Math.min(part * 0.46f, cellW / 3.0f));
         float iSize = Math.max(6f, Math.min(part * 0.27f, cellW / (0.62f * 7f)));
         for (int i = 0; i < 6; i++) { sp(v, ns[i], nSize); sp(v, ts[i], tSize); sp(v, is[i], iSize); v.setViewVisibility(is[i], delais ? View.VISIBLE : View.GONE); }
+        Th c = Th.of(ctx);
+        v.setTextColor(R.id.w_place, c.txt); v.setTextColor(R.id.w_greg, c.txt); v.setTextColor(R.id.w_date, c.mut); v.setTextColor(R.id.w_next, c.acc);
+        for (int i = 0; i < 6; i++) { v.setInt(cells[i], "setBackgroundResource", c.cell); v.setTextColor(ns[i], c.mut); v.setTextColor(ts[i], c.txt); }
         if (Build.VERSION.SDK_INT < 26) {
             float half = (w - 36f - logo) / 2f;
             sp(v, R.id.w_place, Math.min(head * 0.3f, half / (0.66f * 16))); sp(v, R.id.w_greg, Math.min(head * 0.24f, half / (0.6f * 18))); sp(v, R.id.w_date, Math.min(head * 0.22f, half / (0.6f * 16)));
@@ -203,7 +208,7 @@ final class Widgets {
         try {
             if (e == null) {
                 v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli");
-                text(v, R.id.w_cd, R.id.w_cdtxt, "", TURQ); text(v, R.id.w_iq, R.id.w_iqtxt, null, GOLD);
+                text(v, R.id.w_cd, R.id.w_cdtxt, "", c.acc); text(v, R.id.w_iq, R.id.w_iqtxt, null, c.gold);
                 return v;
             }
             String place = e.place.isEmpty() ? "KMS Athan" : fit(e.place, (w - 36f - logo) * 0.53f);
@@ -211,7 +216,7 @@ final class Widgets {
             if (Build.VERSION.SDK_INT < 26) sp(v, R.id.w_place, Math.min(head * 0.3f, (w - 36f - logo) * 0.53f / (0.6f * Math.max(16, place.length()))));
             v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
             v.setTextViewText(R.id.w_next, fill(ctx, v, e, now, line, head * 0.28f));
-            v.setTextColor(R.id.w_next, e.wi >= 0 ? WHITE : TURQ);
+            v.setTextColor(R.id.w_next, e.wi >= 0 ? c.txt : c.acc);
             int wait = e.wi >= 0 && !e.veille ? e.wi : -1;
             for (int i = 0; i < 6; i++) {
                 boolean demain = e.idx < 0 && i == 0;                          /* la journée est finie : Fajr de demain */
@@ -220,10 +225,10 @@ final class Widgets {
                 long ti = demain ? e.tm[0] : e.t[i], iq = demain ? e.iq : e.q[i];
                 v.setTextViewText(ts[i], hm(ti));
                 v.setTextViewText(is[i], i == 2 && e.ven && iq > 0 ? "Jumu’a" : iq > ti ? "+" + Math.round((iq - ti) / 60000f) + " min" : "");
-                v.setInt(cells[i], "setBackgroundResource", on ? R.drawable.w_cell_on : or ? R.drawable.w_cell_or : R.drawable.w_cell);
-                v.setTextColor(ns[i], on || or ? NAVY : MUTED);
-                v.setTextColor(ts[i], on || or ? NAVY : past ? DIM : WHITE);
-                v.setTextColor(is[i], on || or ? NAVY : past ? DIM : GOLD);
+                v.setInt(cells[i], "setBackgroundResource", on ? c.cellOn : or ? c.cellOr : c.cell);
+                v.setTextColor(ns[i], on ? c.on : or ? c.onOr : c.mut);
+                v.setTextColor(ts[i], on ? c.on : or ? c.onOr : past ? c.dim : c.txt);
+                v.setTextColor(is[i], on ? c.on : or ? c.onOr : past ? c.dim : c.gold);
             }
         } catch (Exception ignored) { }
         return v;

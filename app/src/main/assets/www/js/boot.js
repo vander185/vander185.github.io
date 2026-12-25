@@ -10,7 +10,7 @@
  * Si une version téléchargée ne démarre pas, elle est écartée et la copie installée reprend la main.
  */
 (function () {
-  var SHELL = '1.9.18';                                   /* version de l'appli installée (copie de secours) */
+  var SHELL = '1.9.19';                                   /* version de l'appli installée (copie de secours) */
   var BASE = 'https://vander185.github.io/kms/adhan/';
   var CSS = 'css/style.css';
   var FILES = ['js/prayer.js', 'js/platform.js', 'js/sounds.js', 'js/quran.js', 'js/qibla.js', 'js/calendar.js', 'js/app.js'];
@@ -31,6 +31,9 @@
     }
     return 0;
   }
+
+  /* Couleurs choisies dans les réglages : posées avant le premier affichage (sinon on voit passer celles de départ) */
+  try { var th = (JSON.parse(ls('kmsadhan_settings') || 'null') || {}).theme; if (th) document.documentElement.setAttribute('data-th', th); } catch (e) {}
 
   /* Une version téléchargée qui n'a pas fini de démarrer la dernière fois est mise de côté */
   var crashed = ls(K_BOOT);
@@ -139,16 +142,16 @@
   function dialog(title, msg, onYes, yesLabel, noLabel) {
     var w = document.createElement('div');
     w.setAttribute('style', 'position:fixed;inset:0;background:rgba(5,8,15,.7);display:flex;align-items:center;justify-content:center;z-index:100;font-family:inherit');
-    w.innerHTML = '<div role="dialog" style="width:min(520px,90vw);background:#14213A;border:2px solid #23365A;border-radius:24px;padding:26px;color:#EAF2FF">' +
-      '<div class="kd-t" style="font-size:22px;font-weight:700;margin-bottom:10px"></div><div class="kd-m" style="font-size:16px;color:#B9C7DD;line-height:1.45;margin-bottom:22px"></div>' +
-      '<div style="display:flex;gap:12px"><button data-y style="flex:1;height:52px;border-radius:26px;border:2px solid #5EE0D0;background:#5EE0D0;color:#0B1424;font:700 16px inherit">Installer</button>' +
-      '<button data-n style="flex:1;height:52px;border-radius:26px;border:2px solid #23365A;background:#1A2842;color:#EAF2FF;font:600 16px inherit">Plus tard</button></div></div>';
+    w.innerHTML = '<div role="dialog" style="width:min(520px,90vw);background:var(--card,#14213A);border:2px solid var(--line,#23365A);border-radius:24px;padding:26px;color:var(--txt,#EAF2FF)">' +
+      '<div class="kd-t" style="font-size:22px;font-weight:700;margin-bottom:10px"></div><div class="kd-m" style="font-size:16px;color:var(--mut,#B9C7DD);line-height:1.45;margin-bottom:22px"></div>' +
+      '<div style="display:flex;gap:12px"><button data-y style="flex:1;height:52px;border-radius:26px;border:2px solid var(--acc,#5EE0D0);background:var(--acc,#5EE0D0);color:var(--on,#0B1424);font:700 16px inherit">Installer</button>' +
+      '<button data-n style="flex:1;height:52px;border-radius:26px;border:2px solid var(--line,#23365A);background:var(--btn,#1A2842);color:var(--txt,#EAF2FF);font:600 16px inherit">Plus tard</button></div></div>';
     w.querySelector('.kd-t').textContent = title;
     w.querySelector('.kd-m').textContent = msg;
     if (yesLabel) w.querySelector('[data-y]').textContent = yesLabel;
     if (noLabel === '') w.querySelector('[data-n]').style.display = 'none';
     var y = w.querySelector('[data-y]'), n = w.querySelector('[data-n]'), f = y;
-    function mark() { y.style.boxShadow = f === y ? '0 0 0 4px rgba(94,224,208,.45)' : 'none'; n.style.boxShadow = f === n ? '0 0 0 4px rgba(94,224,208,.45)' : 'none'; }
+    function mark() { y.style.boxShadow = f === y ? '0 0 0 4px rgba(var(--accr,94,224,208),.45)' : 'none'; n.style.boxShadow = f === n ? '0 0 0 4px rgba(var(--accr,94,224,208),.45)' : 'none'; }
     function close() { document.removeEventListener('keydown', key, true); if (w.parentNode) w.parentNode.removeChild(w); }
     function key(e) {
       var k = e.keyCode; e.stopPropagation(); e.preventDefault();

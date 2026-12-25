@@ -17,7 +17,6 @@ import java.util.Calendar;
 /** Widget « Calendrier islamique » : le mois comme dans l'appli (‹ › pour changer de mois), ou la date du jour s'il est petit. */
 public class WidgetCalendar extends AppWidgetProvider {
     private static final String NAV = "com.kmsdigitals.adhan.CAL_NAV";
-    private static final int ON_GOLD = 0xFF2A1D05;
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Widgets.updateAll(c); }
     @Override public void onDisabled(Context c) { Widgets.updateAll(c); }
@@ -43,6 +42,9 @@ public class WidgetCalendar extends AppWidgetProvider {
     private static RemoteViews day(Context c, Hijri hj, float w, float h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_day);
         Motif.day(c, v, w, h);
+        Th k = Th.of(c);
+        v.setInt(R.id.wc_num, "setBackgroundResource", k.cellOn); v.setTextColor(R.id.wc_num, k.on);
+        v.setTextColor(R.id.wc_month, k.txt); v.setTextColor(R.id.wc_greg, k.mut); v.setTextColor(R.id.wc_event, k.gold);
         int[] p = hj.parts(hj.today());
         v.setTextViewText(R.id.wc_num, String.valueOf(p[0]));
         v.setTextViewText(R.id.wc_month, Hijri.HM[p[1] - 1] + " " + p[2]);
@@ -62,6 +64,9 @@ public class WidgetCalendar extends AppWidgetProvider {
     private static RemoteViews month(Context c, Hijri hj, float w, float h, int id, int off) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
         Motif.calendar(c, v, w, h);
+        Th k = Th.of(c);
+        v.setTextColor(R.id.wc_prev, k.acc); v.setTextColor(R.id.wc_next, k.acc); v.setTextColor(R.id.wc_month, k.txt); v.setTextColor(R.id.wc_sub, k.mut); v.setTextColor(R.id.wc_event, k.gold);
+        for (int j : new int[]{R.id.wc_j0, R.id.wc_j1, R.id.wc_j2, R.id.wc_j3, R.id.wc_j4, R.id.wc_j5, R.id.wc_j6}) v.setTextColor(j, k.dim);
         Calendar t = hj.today();
         int[] p = hj.parts(t), ym = Hijri.norm(p[2], p[1] + off);
         int y = ym[0], m = ym[1], len = hj.length(y, m);
@@ -89,10 +94,10 @@ public class WidgetCalendar extends AppWidgetProvider {
                     Calendar g = Hijri.plus(f, d - 1);
                     boolean isT = Hijri.between(t, g) == 0;
                     Hijri.Event e = Hijri.event(m, d);
-                    int bg = isT ? R.drawable.w_cell_on : e != null && e.big ? R.drawable.w_cal_big : e != null ? R.drawable.w_cal_ev
-                            : m != 9 && d >= 13 && d <= 15 ? R.drawable.w_cal_white : R.drawable.w_cal_cell; /* point : jours blancs */
-                    int c1 = isT ? Widgets.NAVY : e != null && e.big ? ON_GOLD : i == 4 ? Widgets.TURQ : Widgets.WHITE;
-                    int c2 = isT ? Widgets.NAVY : e != null && e.big ? ON_GOLD : Widgets.DIM;
+                    int bg = isT ? k.cellOn : e != null && e.big ? k.calBig : e != null ? k.calEv
+                            : m != 9 && d >= 13 && d <= 15 ? k.calWhite : k.cal; /* point : jours blancs */
+                    int c1 = isT ? k.on : e != null && e.big ? k.onGold : i == 4 ? k.acc : k.txt;
+                    int c2 = isT ? k.on : e != null && e.big ? k.onGold : k.dim;
                     cell.setInt(R.id.wc_cell, "setBackgroundResource", bg);
                     cell.setTextViewText(R.id.wc_h, String.valueOf(d));
                     cell.setTextViewText(R.id.wc_g, String.valueOf(g.get(Calendar.DAY_OF_MONTH)));

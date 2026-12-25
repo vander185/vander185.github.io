@@ -56,6 +56,8 @@ public class WidgetQuran extends AppWidgetProvider {
     static RemoteViews build(Context c, float w, float h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_quran);
         Motif.quran(c, v, w, h);
+        Th k = Th.of(c);
+        v.setTextColor(R.id.wq_title, k.acc); v.setTextColor(R.id.wq_page, k.mut); v.setTextColor(R.id.wq_msg, k.coran);
         v.setOnClickPendingIntent(R.id.w_root, Widgets.openPage(c, "quran"));
         try {
             JSONObject q = content(c);
@@ -143,7 +145,7 @@ public class WidgetQuran extends AppWidgetProvider {
         }
         Typeface tf = face(c, file), amiri = face(c, "amiri-quran");
         TextPaint p = new TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(tf); p.setColor(0xFFF6EFD9);
+        p.setTypeface(tf); p.setColor(Th.of(c).coran);
 
         CharSequence[] parts = new CharSequence[vs.length()];
         for (int i = 0; i < parts.length; i++) {

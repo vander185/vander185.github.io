@@ -18,26 +18,29 @@ final class Hijri {
     static final String[] DAYS = {"dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"};
 
     static final class Event {
-        final int m, d; final String name; final boolean big;
-        Event(int m, int d, String name, boolean big) { this.m = m; this.d = d; this.name = name; this.big = big; }
+        /** quand prévenir : JOUR = la veille au soir et le matin même ; NUIT (elle commence la veille au soir) et VEILLE = la veille au soir seulement */
+        final int m, d, quand; final String name, ar; final boolean big;
+        Event(int m, int d, String name, String ar, boolean big, int quand) { this.m = m; this.d = d; this.name = name; this.ar = ar; this.big = big; this.quand = quand; }
     }
+    static final int JOUR = 0, NUIT = 1, VEILLE = 2;
     static final Event[] EVENTS = {
-            new Event(1, 1, "Nouvel an hégirien", false),
-            new Event(1, 10, "Achoura", false),
-            new Event(3, 12, "Mawlid", false),
-            new Event(7, 27, "Isra et Miraj", false),
-            new Event(8, 15, "Nuit du milieu de Chaabane", false),
-            new Event(9, 1, "Début du Ramadan", true),
-            new Event(9, 21, "Début des 10 dernières nuits", false),
-            new Event(9, 27, "Laylat al-Qadr", true),
-            new Event(10, 1, "Aïd al-Fitr", true),
-            new Event(12, 1, "Début des 10 jours de Dhou al-Hijja", false),
-            new Event(12, 8, "Jour de Tarwiya", false),
-            new Event(12, 9, "Jour d'Arafat", true),
-            new Event(12, 10, "Aïd al-Adha", true),
-            new Event(12, 11, "Jours de Tachriq (11 au 13)", false)
+            new Event(1, 1, "Nouvel an hégirien", "رأس السنة الهجرية", false, JOUR),
+            new Event(1, 10, "Achoura", "عاشوراء", false, JOUR),
+            new Event(3, 12, "Mawlid", "المولد النبوي", false, JOUR),
+            new Event(7, 27, "Isra et Miraj", "الإسراء والمعراج", false, NUIT),
+            new Event(8, 15, "Nuit du milieu de Chaabane", "ليلة النصف من شعبان", false, NUIT),
+            new Event(9, 1, "Début du Ramadan", "بداية رمضان", true, JOUR),
+            new Event(9, 21, "Début des 10 dernières nuits", "العشر الأواخر", false, NUIT),
+            new Event(9, 27, "Laylat al-Qadr", "ليلة القدر", true, NUIT),
+            new Event(10, 1, "Aïd al-Fitr", "عيد الفطر", true, JOUR),
+            new Event(12, 1, "Début des 10 jours de Dhou al-Hijja", "العشر من ذي الحجة", false, JOUR),
+            new Event(12, 8, "Jour de Tarwiya", "يوم التروية", false, VEILLE),
+            new Event(12, 9, "Jour d'Arafat", "يوم عرفة", true, JOUR),
+            new Event(12, 10, "Aïd al-Adha", "عيد الأضحى", true, JOUR),
+            new Event(12, 11, "Jours de Tachriq (11 au 13)", "أيام التشريق", false, VEILLE)
     };
-    static Event event(int m, int d) { for (Event e : EVENTS) if (e.m == m && e.d == d) return e; return null; }
+    static Event event(int m, int d) { int i = index(m, d); return i < 0 ? null : EVENTS[i]; }
+    static int index(int m, int d) { for (int i = 0; i < EVENTS.length; i++) if (EVENTS[i].m == m && EVENTS[i].d == d) return i; return -1; }
 
     private final int adj;
     private final Calendar today;
@@ -93,6 +96,37 @@ final class Hijri {
         return est;
     }
     int length(int y, int m) { int[] n = norm(y, m + 1); return between(firstDay(y, m), firstDay(n[0], n[1])); }
+
+    /* ---------- Prévenir des dates du calendrier : la veille à 19 h et le matin même à 8 h ---------- */
+    static final int SOIR = 19, MATIN = 8;
+    private static long a(Calendar d, int heure) { Calendar c = (Calendar) d.clone(); c.set(Calendar.HOUR_OF_DAY, heure); return c.getTimeInMillis(); }
+    /** Prochaine notification après « after » : {instant, numéro de la date, 1 si c'est le matin même}, ou null */
+    long[] nextNotice(long after) {
+        int[] p = parts(today);
+        for (int o = 0; o < 400; o++) {
+            Calendar d = plus(today, o);
+            int[] demain = parts(plus(d, 1));
+            int i = index(p[1], p[0]), j = index(demain[1], demain[0]);
+            long matin = a(d, MATIN), soir = a(d, SOIR);
+            if (i >= 0 && EVENTS[i].quand == JOUR && matin > after) return new long[]{matin, i, 1};
+            if (j >= 0 && soir > after) return new long[]{soir, j, 0};
+            p = demain;
+        }
+        return null;
+    }
+    /** Textes de la notification : {petite ligne, nom, titre complet, détail}. date = le jour de l'évènement. */
+    static String[] notice(int i, boolean matin, Calendar date, int annee) {
+        Event e = EVENTS[i];
+        boolean lune = e.m == 9 && e.d == 1 || e.m == 10 || e.m == 12 && e.d == 10;   // début et fin du Ramadan, Aïd al-Adha : selon la lune
+        String nom = e.quand == NUIT && e.name.startsWith("Nuit du ") ? e.name.substring(8) : e.name;
+        String bas = nom.startsWith("Début") || nom.startsWith("Jour") ? nom.substring(0, 1).toLowerCase(java.util.Locale.FRANCE) + nom.substring(1) : nom;
+        String quand = matin ? "Aujourd'hui" : e.quand == NUIT ? (e.name.startsWith("Début") ? "Ce soir" : "Cette nuit") : "Demain";
+        String heg = e.d + " " + HM[e.m - 1] + " " + annee;
+        String titre = matin && lune ? (e.m == 9 ? "Ramadan moubarak !" : "Aïd moubarak !") : quand + " : " + bas;
+        String detail = matin ? (lune ? "Aujourd'hui : " + bas + " · " + heg : day(date) + " · " + heg)
+                : lune ? "Prévu " + day(date) + " · à confirmer par votre mosquée" : e.quand == NUIT ? "Dès le coucher du soleil · " + heg : day(date) + " · " + heg;
+        return new String[]{quand, nom, titre, detail};
+    }
 
     static String in(int n) { return n == 0 ? "aujourd'hui" : n == 1 ? "demain" : "dans " + n + " jours"; }
     static String day(Calendar d) { return DAYS[d.get(Calendar.DAY_OF_WEEK) - 1] + " " + d.get(Calendar.DAY_OF_MONTH) + " " + MONTHS[d.get(Calendar.MONTH)]; }
