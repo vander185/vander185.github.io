@@ -4,15 +4,18 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -30,7 +33,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** KMS Pack : installe et met à jour KMS, KMS Player, KMS TV et KMS Athan. */
+/** KMS Pack : installe et met à jour les applis KMS faites pour l'appareil (KMS TV sur une télé, KMS Tube sur un téléphone ou une tablette). */
 public class MainActivity extends Activity {
     private static final String ONLINE = "https://vander185.github.io/kms/pack/";
     private static final String LOCAL = "file:///android_asset/www/index.html";
@@ -82,17 +85,46 @@ public class MainActivity extends Activity {
 
     private void js(String s) { ui.post(() -> web.evaluateJavascript(s, null)); }
 
-    private boolean isTV() {
-        UiModeManager um = (UiModeManager) getSystemService(UI_MODE_SERVICE);
-        return (um != null && um.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
-                || getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+    /** Un vrai écran tactile est-il branché ? (certains boîtiers TV disent en avoir un alors qu'il n'y en a pas) */
+    private boolean touchScreen() {
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) return false;
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && (d.getSources() & InputDevice.SOURCE_TOUCHSCREEN) == InputDevice.SOURCE_TOUCHSCREEN) return true;
+        }
+        return false;
     }
+
+    private boolean battery() {
+        Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        return b != null && b.getBooleanExtra(BatteryManager.EXTRA_PRESENT, false);
+    }
+
+    /** « tv » ou « mobile » (téléphone, tablette, borne tactile) : décide des applis montrées et installées. */
+    private String deviceType() {
+        PackageManager pm = getPackageManager();
+        boolean touch = touchScreen(), sim = pm.hasSystemFeature(PackageManager.FEATURE_TELEPHONY);
+        if (touch && sim) return "mobile";                                   // un téléphone, quoi qu'en dise le système
+        UiModeManager um = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+        if ((um != null && um.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
+                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || pm.hasSystemFeature("android.hardware.type.television")
+                || pm.hasSystemFeature("amazon.hardware.fire_tv")) return "tv";
+        if (touch || pm.hasSystemFeature("org.chromium.arc") || (sim && battery())) return "mobile";
+        return "tv";                                                         // boîtier TV sans l'étiquette Android TV
+    }
+
+    private boolean isTV() { return "tv".equals(deviceType()); }
 
     private void download(String id, String url) {
         String qid = JSONObject.quote(id);
         try {
             if (!(url.startsWith("https://vander185.github.io/") || url.startsWith("https://github.com/vander185/")))
                 throw new Exception("adresse refusée");
+            if (!isTV() && ("tv".equals(id) || url.contains("KMS_TV"))) {
+                js("KMSPackDone(" + qid + "," + JSONObject.quote("KMS TV est faite pour la télé : elle ne s'installe pas sur un téléphone ou une tablette.") + ")");
+                return;
+            }
             if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
                 ui.post(() -> {
                     try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
@@ -145,6 +177,7 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public boolean isTV() { return MainActivity.this.isTV(); }
+        @JavascriptInterface public String deviceType() { return MainActivity.this.deviceType(); }
         @JavascriptInterface public String installedVersion(String pkg) {
             try { PackageInfo pi = getPackageManager().getPackageInfo(pkg, 0); return pi.versionName == null ? "?" : pi.versionName; }
             catch (Exception e) { return ""; }

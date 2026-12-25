@@ -33,6 +33,8 @@ button:disabled{opacity:.45}
 #toast.on{opacity:1}
 html.tv .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
 html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:not(.tv) .app:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:900px){html.mobile .apps{grid-template-columns:repeat(3,minmax(0,1fr))}html.mobile .app:last-child:nth-child(odd){grid-column:auto}}
 @media (max-width:760px){html:not(.tv) .apps{grid-template-columns:1fr}.wrap{padding-left:14px;padding-right:14px}}
 @media (min-width:1200px){html{font-size:22px}}
 @media (min-width:1200px){.wrap{max-width:1500px}h1{font-size:40px}.sub{font-size:21px}.app{padding:28px;border-radius:28px}.app img{width:96px;height:96px}.app h2{font-size:30px}.app .st{font-size:19px}.app p{font-size:20px}button{font-size:22px;height:66px;padding:0 28px;border-radius:33px}.all .note{font-size:20px}}
@@ -41,7 +43,7 @@ html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
 <body>
 <div class="wrap">
   <h1>KMS <b>Pack</b></h1>
-  <div class="sub">Installe et met à jour les applis KMS sur cet appareil. Android demande de confirmer chaque installation.</div>
+  <div class="sub" id="sub"></div>
   <div class="apps" id="apps"></div>
   <div class="all"><button class="pri" id="allBtn" data-act="all">Tout installer</button><button id="packUp" data-act="pack" style="display:none">Mettre à jour KMS Pack</button><span class="note" id="allNote"></span></div>
   <div class="infos">Ahmed El Farissi · www.kmsgen.com · contact@kmsgen.com</div>
@@ -49,20 +51,35 @@ html:not(.tv) .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
 <div id="toast"></div>
 <script>
 'use strict';
-var PACK_VERSION='1.1.1';
+var PACK_VERSION='1.1.2';
 /* sur : 'tel' = appli pour téléphone, 'tv' = appli pour télé, rien = les deux */
 var APPS=[
- {id:'tel',sur:'tel',name:'KMS Tube',pkg:'com.mediashield.tube',img:'img/tel.png',url:'https://github.com/vander185/SmartTube/releases/download/mobile-latest/KMS.apk',desc:'YouTube sans publicité, pour le téléphone.'},
+ {id:'tel',sur:'tel',name:'KMS Tube',pkg:'com.mediashield.tube',img:'img/tel.png',url:'https://github.com/vander185/SmartTube/releases/download/mobile-latest/KMS.apk',desc:'YouTube sans publicité, pour le téléphone et la tablette.'},
  {id:'player',name:'KMS Player',pkg:'com.kmsdigitals.player',img:'img/player.png',url:'https://vander185.github.io/kms.apk',desc:'Lecteur IPTV : TV en direct, films, séries, guide TV, replay.'},
  {id:'tv',sur:'tv',name:'KMS TV',pkg:'be.mediashield.tv',img:'img/tv.png',url:'https://github.com/vander185/SmartTube/releases/download/latest/KMS_TV_universal.apk',desc:'YouTube sans publicité, pour la télé (Android TV / Google TV).'},
  {id:'adhan',name:'KMS Athan',pkg:'com.kmsdigitals.adhan',img:'img/adhan.png',url:'https://vander185.github.io/adhan.apk',desc:'Horaires de prière de votre mosquée (Mawaqit), calendrier islamique, Coran, Qibla et notification discrète.'}
 ];
 var N=window.KMSPackNative||null, queue=[], busy=null, updating=false;
-var TV=(function(){try{return N?!!N.isTV():matchMedia('(min-width:1200px)').matches}catch(e){return false}})();
-if(TV){document.documentElement.className='tv';if(N)APPS=APPS.filter(function(a){return a.sur!=='tel'})}
-else APPS.push(APPS.splice(APPS.map(function(a){return a.id}).indexOf('tv'),1)[0]);
-/* « Tout installer » : les applis faites pour cet appareil, plus celles déjà installées */
-function mine(){return APPS.filter(function(a){return !a.sur||a.sur===(TV?'tv':'tel')||ver(a)})}
+/* L'appareil : 'tv' (télé ou boîtier TV), 'mobile' (téléphone ou tablette), 'pc' (page ouverte sur un ordinateur) */
+function ask(q){try{return matchMedia(q).matches}catch(e){return false}}
+var KIND=(function(){
+  var ua=navigator.userAgent||'',points=navigator.maxTouchPoints||0;
+  if(N){
+    try{if(N.deviceType)return N.deviceType()==='tv'?'tv':'mobile'}catch(e){}
+    try{if(N.isTV())return 'tv'}catch(e){}
+    /* KMS Pack 1.1.1 et avant : un boîtier TV qui ne se déclare pas n'a aucun écran tactile */
+    return ask('(any-pointer:none)')||(!points&&ask('(any-pointer:fine)')&&!ask('(any-pointer:coarse)'))?'tv':'mobile';
+  }
+  if(/\bTV\b|SmartTV|GoogleTV|BRAVIA|CrKey|\bAFT[A-Z0-9]+\b/i.test(ua))return 'tv';
+  if(/Android|iPhone|iPad|iPod/i.test(ua)||(points&&ask('(pointer:coarse)')))return 'mobile';
+  return 'pc';
+})(), TV=KIND==='tv';
+/* KMS TV n'existe que sur une télé, KMS Tube que sur un téléphone ou une tablette : ailleurs, ni affichée, ni téléchargée, ni installée */
+if(KIND!=='pc')APPS=APPS.filter(function(a){return !a.sur||a.sur===(TV?'tv':'tel')});
+document.documentElement.className=KIND;
+document.getElementById('sub').textContent=KIND==='pc'
+  ?'Ouvrez cette page sur votre téléphone, votre tablette ou votre télé Android : KMS Pack y installe les applis KMS faites pour l\'appareil.'
+  :'Installe et met à jour les applis KMS pour '+(TV?'la télé':'téléphone et tablette')+'. Android demande de confirmer chaque installation.';
 function packOld(){
   var v=N?ver({pkg:'com.kmsdigitals.pack'}):'';if(!v)return false;
   var a=v.split('.'),b=PACK_VERSION.split('.');
@@ -81,7 +98,7 @@ function render(){
      (v?'<button data-act="open" data-id="'+a.id+'">Ouvrir</button>':'')+'</div></div>';
   }).join('');
   document.getElementById('apps').innerHTML=html;
-  var missing=mine().filter(function(a){return !ver(a)}).length,pu=document.getElementById('packUp');
+  var missing=APPS.filter(function(a){return !ver(a)}).length,pu=document.getElementById('packUp');
   pu.style.display=packOld()?'':'none';pu.disabled=!!busy;
   document.getElementById('allBtn').textContent=!N?'Télécharger l\'appli KMS Pack':missing?'Tout installer ('+missing+')':'Tout mettre à jour';
   document.getElementById('allBtn').disabled=!!busy;
@@ -114,9 +131,9 @@ function act(el){
   else if(a==='open'){try{N.open(app.pkg)}catch(e){}}
   else if(a==='all'&&!N){location.href='https://vander185.github.io/kmspack.apk'}
   else if(a==='all'){
-    var miss=mine().filter(function(x){return !ver(x)});
+    var miss=APPS.filter(function(x){return !ver(x)});
     updating=!miss.length;
-    queue=(miss.length?miss:mine()).map(function(x){return x.id});
+    queue=(miss.length?miss:APPS).map(function(x){return x.id});
     install(byId(queue.shift()));
   }
 }
