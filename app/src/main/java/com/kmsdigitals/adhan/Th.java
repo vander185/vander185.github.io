@@ -42,7 +42,16 @@ final class Th {
         cell = d[0]; cellOn = d[1]; cellOr = d[2]; cal = d[3]; calBig = d[4]; calEv = d[5]; calWhite = d[6];
         style = STYLES[i]; clair = "clair".equals(NOMS[i]);
     }
-    static Th of(Context c) { return nomme(Scheduler.prefs(c).getString("theme", NOMS[0])); }
+    static Th of(Context c) {
+        android.content.SharedPreferences p = Scheduler.prefs(c);
+        String nom = p.getString("theme", null);
+        if (nom == null) { /* appli mise à jour mais pas encore rouverte : la couleur est déjà dans les réglages envoyés par la page */
+            nom = NOMS[0];
+            try { nom = new org.json.JSONObject(p.getString("cfg", "{}")).getJSONObject("settings").optString("theme", NOMS[0]); } catch (Exception ignored) { }
+            p.edit().putString("theme", nom).apply();
+        }
+        return nomme(nom);
+    }
     static Th nomme(String nom) { for (int i = 1; i < NOMS.length; i++) if (NOMS[i].equals(nom)) return new Th(i); return new Th(0); }
     /** Même couleur, avec cette transparence (0 à 255) */
     static int alpha(int couleur, int a) { return couleur & 0x00FFFFFF | a << 24; }
