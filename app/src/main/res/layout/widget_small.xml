@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Petit widget : grand logo KMS Athan à gauche ; à droite le nom de la mosquée, la prochaine prière et le temps restant.
      Chaque ligne a sa part de hauteur et le texte se réduit tout seul pour tenir en entier (jamais coupé). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/w_bg" android:orientation="horizontal" android:gravity="center_vertical"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_fond" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/w_fond_small" android:scaleType="fitXY" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
     android:paddingLeft="8dp" android:paddingRight="12dp" android:paddingTop="6dp" android:paddingBottom="6dp">
     <ImageView android:id="@+id/w_logo" android:layout_width="52dp" android:layout_height="match_parent"
         android:src="@drawable/w_logo" android:scaleType="fitCenter" android:adjustViewBounds="false"
@@ -32,3 +35,4 @@
             android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="50sp" android:autoSizeStepGranularity="0.5sp" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

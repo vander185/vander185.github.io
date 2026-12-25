@@ -102,6 +102,7 @@ final class Widgets {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), tall ? R.layout.widget_small_tall : R.layout.widget_small);
         float logo = tall ? Math.min(w - 24f, (h - 20f) * 0.52f) : Math.max(30f, Math.min(h - 12f, w * 0.36f));
         if (!tall && Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
+        Motif.small(ctx, v, w, h, tall || Build.VERSION.SDK_INT >= 31 ? logo : 52f, tall); /* avant Android 12, le logo garde la largeur du layout */
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         String place = "Prochaine prière", next = "Ouvrez KMS Athan";
         try {
@@ -135,6 +136,7 @@ final class Widgets {
         float head = (h - 28f) * 0.44f;
         float logo = Math.max(30f, Math.min(head, w * 0.2f));
         if (Build.VERSION.SDK_INT >= 31) v.setViewLayoutWidth(R.id.w_logo, logo, TypedValue.COMPLEX_UNIT_DIP);
+        Motif.large(ctx, v, w, h, Build.VERSION.SDK_INT >= 31 ? logo : 50f);
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
         int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};

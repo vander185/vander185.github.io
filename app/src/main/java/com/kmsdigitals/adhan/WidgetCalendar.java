@@ -36,12 +36,13 @@ public class WidgetCalendar extends AppWidgetProvider {
 
     static RemoteViews build(Context c, long now, float w, float h, int id, int off) {
         Hijri hj = new Hijri(c, now);
-        return h >= 200 && w >= 200 ? month(c, hj, w, h, id, off) : day(c, hj);
+        return h >= 200 && w >= 200 ? month(c, hj, w, h, id, off) : day(c, hj, w, h);
     }
 
     /* ---------- Petit : date du jour ---------- */
-    private static RemoteViews day(Context c, Hijri hj) {
+    private static RemoteViews day(Context c, Hijri hj, float w, float h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_day);
+        Motif.day(c, v, w, h);
         int[] p = hj.parts(hj.today());
         v.setTextViewText(R.id.wc_num, String.valueOf(p[0]));
         v.setTextViewText(R.id.wc_month, Hijri.HM[p[1] - 1] + " " + p[2]);
@@ -54,6 +55,7 @@ public class WidgetCalendar extends AppWidgetProvider {
     /* ---------- Grand : le mois entier ---------- */
     private static RemoteViews month(Context c, Hijri hj, float w, float h, int id, int off) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
+        Motif.calendar(c, v, w, h);
         Calendar t = hj.today();
         int[] p = hj.parts(t), ym = Hijri.norm(p[2], p[1] + off);
         int y = ym[0], m = ym[1], len = hj.length(y, m);

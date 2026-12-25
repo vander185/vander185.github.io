@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Petit widget Calendrier : date de l'hégire du jour et prochaine date importante -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/w_bg" android:orientation="horizontal" android:padding="8dp" android:gravity="center_vertical">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_fond" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/w_fond_small" android:scaleType="fitXY" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:padding="8dp" android:gravity="center_vertical">
     <TextView android:id="@+id/wc_num" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.3"
         android:background="@drawable/w_cell_on" android:text="13" android:textColor="#0B1424" android:textStyle="bold" android:textSize="28sp" android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:paddingLeft="4dp" android:paddingRight="4dp" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="60sp" />
     <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.7" android:layout_marginLeft="10dp" android:orientation="vertical">
@@ -10,3 +14,4 @@
         <TextView android:id="@+id/wc_event" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.3" android:text="" android:textColor="#F6C76A" android:textStyle="bold" android:textSize="11sp" android:gravity="center_vertical|left" android:maxLines="1" android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeStepGranularity="0.5sp" android:autoSizeMinTextSize="6sp" android:autoSizeMaxTextSize="22sp" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

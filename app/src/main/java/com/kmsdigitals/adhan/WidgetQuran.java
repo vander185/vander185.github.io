@@ -56,6 +56,7 @@ public class WidgetQuran extends AppWidgetProvider {
 
     static RemoteViews build(Context c, float w, float h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_quran);
+        Motif.quran(c, v, w, h);
         v.setOnClickPendingIntent(R.id.w_root, Widgets.openPage(c, "quran"));
         try {
             JSONObject q = content(c);

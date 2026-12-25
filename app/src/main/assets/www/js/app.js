@@ -1,9 +1,9 @@
 'use strict';
 /* KMS Adhan – écran des horaires, réglages et alertes */
 (function () {
-  var VERSION = '1.9.15';
+  var VERSION = '1.9.16';
   /* Version à montrer : sur Android celle de l'appli installée (l'APK), pas celle du code reçu en ligne */
-  var APK_CODE = 25, APK_NAME = '1.9.15';
+  var APK_CODE = 26, APK_NAME = '1.9.16';
   function shownVersion() {
     var N = window.KMSAdhanNative, c = 0;
     try { if (N && N.versionName) return String(N.versionName()); c = N && N.versionCode ? Number(N.versionCode()) || 0 : 0; } catch (e) {}

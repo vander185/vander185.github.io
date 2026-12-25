@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Grand widget : en haut, grand logo KMS Athan + nom de la mosquée + date du jour et date de l'hégire, et à droite la prochaine prière avec le temps restant ;
      en bas, les six horaires du jour. Chaque texte se réduit tout seul pour tenir en entier dans sa place (jamais coupé). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/w_bg" android:orientation="vertical" android:padding="10dp">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_fond" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/w_fond_large" android:scaleType="fitXY" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="10dp">
     <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.44"
         android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:id="@+id/w_logo" android:layout_width="50dp" android:layout_height="match_parent"
@@ -55,3 +58,4 @@
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>
