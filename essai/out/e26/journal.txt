@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/publie20.py", line 3, in <module>
+    s = open('essai/couleurs20.py', encoding='utf-8').read(); exec(s[:s.index('def parcours():')])
+                                                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 3
+    s = open('essai/maj.py', encoding='utf-8').read(); exec(s[:s.index('
+                                                                       ^
+SyntaxError: unterminated string literal (detected at line 3)
