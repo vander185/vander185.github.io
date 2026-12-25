@@ -1,31 +1,81 @@
-20:12:40 Android 14
-20:12:49 Performing Streamed Install
+20:26:37 Android 14
+20:26:44 Performing Streamed Install
 Success
-20:13:06 photo 1 tv_ouverture
-20:13:06       topResumedActivity=ActivityRecord{6809c45 u0 com.google.android.tvlauncher/.MainActivity t5}
-  ResumedActivity: ActivityRecord{6809c45 u0 com.google.android.tvlauncher/.MainActivity t5}
+20:26:45 webview : Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+    Valid package com.google.android.webview (versionName: 113.0.5672.136, versionCode: 567263631, targetSdkVersion: 34) is  installed/enabled for all users
+20:26:47 Starting: Intent { cmp=com.kmsdigitals.adhan/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.kmsdigitals.adhan/.MainActivity
+TotalTime: 1122
+WaitTime: 1154
+Complete
+
+20:26:58 photo 1 tv_ouverture
+:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{e075e21 com.google.android.tvlauncher/10078} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6575246 com.google.android.rkpdapp/10116} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6638c07 com.google.android.youtube.tvmusic/10089} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{176f134 com.google.android.nearby.halfsheet/10121} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f5abb5d com.google.android.safetycenter.resources/10108} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{5a64cd2 com.google.android.connectivity.resources/10120} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{7728545 com.google.android.syncadapters.calendar/10092} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{fa2e1a3 com.android.systemui.emulation.pixel_3a_xl/10029} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{2beca0 com.android.systemui.emulation.pixel_6_pro/10009} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{88cb059 com.android.systemui.emulation.pixel_7_pro/10003} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f78641e com.android.systemui.emulation.pixel_8_pro/10038} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{1f7f4ff com.google.android.healthconnect.controller/10102} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f7332cc com.android.internal.emulation.pixel_2_xl/10036} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{34ef915 com.android.internal.emulation.pixel_3_xl/10010} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3c2a42a com.android.internal.emulation.pixel_4_xl/10004} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{a60e21b com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{c06afb8 com.android.systemui.emulation.pixel_3a/10032} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{8b31191 com.android.systemui.emulation.pixel_4a/10018} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{abed8f6 com.android.systemui.emulation.pixel_6a/10027} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{da184f7 com.android.systemui.emulation.pixel_7a/10031} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{2530f64 com.google.android.uwb.resources/10115} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3d0cc31 com.android.cts.ctsshim/10105} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{76635cd com.google.android.wifi.resources/10110} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{4778e82 com.google.android.wifi.dialog/10112} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{edf7993 com.google.android.youtube.tv/10093} BLOCKED
+12-25 20:26:46.206   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{6e3bdd0 com.android.connectivity.resources.goldfish.overlay/10050} BLOCKED
+12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{1ad61c9 com.google.android.tv.remote.service/10083} BLOCKED
+12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{51410ce android.auto_generated_rro_product__/10000} BLOCKED
+12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{3fe1bef com.google.android.play.games/10090} BLOCKED
+12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{98ee6fc com.google.android.inputmethod.latin/10091} BLOCKED
+12-25 20:26:46.207   507   523 I AppsFilter: interaction: PackageSetting{f1c7d6a com.kmsdigitals.adhan/10122} -> PackageSetting{f215185 android.auto_generated_rro_vendor__/10049} BLOCKED
+12-25 20:26:46.261   507   539 I ActivityManager: Start proc 3246:com.google.android.webview:webview_service/u0a94 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 20:26:46.275  3246  3246 I webview_service: Using CollectorTypeCC GC.
+12-25 20:26:46.278  3246  3246 W webview_service: Unexpected CPU variant for x86: x86.
+12-25 20:26:46.278  3246  3246 W webview_service: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 20:26:46.280  3246  3246 E webview_service: Not starting debugger since process cannot load the jdwp agent.
+12-25 20:26:46.293   507   539 I ActivityManager: Start proc 3267:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 20:26:46.300  3246  3246 W webview_service: Entry not found
+12-25 20:26:46.300  3246  3246 D nativeloader: Configuring clns-6 for other apk /data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/lib/x86:/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk!/lib/x86:/data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-25 20:26:46.302  3246  3246 D nativeloader: Configuring clns-7 for other apk /data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/lib/x86:/data/app/~~HnrLLXvia88_1zKI9gi0_A==/com.google.android.webview-X8EACUu-r2eMZUy2lophOg==/WebViewGoogle.apk!/lib/x86:/data/app/~~VQdtx4VmuL7W3DWTYJ7lEQ==/com.google.android.trichromelibrary_567263631-3TLtWp8bTrkf-bDCsJMI5w==/TrichromeLibrary.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-25 20:26:46.328  3246  3246 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
+12-25 20:26:46.328  3246  3246 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
+12-25 20:26:46.329  3246  3246 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_service
+12-25 20:26:46.365  3214  3266 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kmsdigitals.adhan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-25 20:26:46.365  3214  3266 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.kmsdigitals.adhan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+Segmentation fault 
+
+20:26:58       topResumedActivity=ActivityRecord{3a2be9 u0 com.google.android.tvlauncher/.MainActivity t5}
+  ResumedActivity: ActivityRecord{3a2be9 u0 com.google.android.tvlauncher/.MainActivity t5}
 
 Traceback (most recent call last):
   File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 72, in <module>
     try: (tv if MODE == 'tv' else tel)()
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
   File "/home/runner/work/vander185.github.io/vander185.github.io/essai/couleurs.py", line 62, in tv
-    debut(); lancer(16); photo('tv_ouverture'); dire(sh('dumpsys activity activities | grep -m3 -E "ResumedActivity|topResumed"')); p = semer(Page()); dire(p.etat()); photo('tv_depart')
-                                                                                                                                              ~~~~^^
+    debut(); dire('webview :', sh("dumpsys webviewupdate | grep -iE 'current|valid' | head -5").strip()); sh('input keyevent 3; logcat -c'); dire(sh(f'am start -W -n {P}/.MainActivity')); time.sleep(10); photo('tv_ouverture'); print(sh("logcat -d | grep -iE 'kmsdigitals|AndroidRuntime|ActivityTaskManager|WebView' | tail -60")[-9000:]); dire(sh('dumpsys activity activities | grep -m3 -E "ResumedActivity|topResumed"')); p = semer(Page()); dire(p.etat()); photo('tv_depart')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                ~~~~^^
   File "<string>", line 39, in __init__
 Exception: navigateur intégré introuvable
-20:13:52   ✗✗  essai interrompu
-20:13:53 photo 2 interrompu
-20:13:53   OK  KMS Athan n'a pas planté
+20:27:45   ✗✗  essai interrompu
+20:27:45 photo 2 interrompu
+20:27:45   OK  KMS Athan n'a pas planté
 
-12-25 20:12:34.999   509   536 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
-12-25 20:12:35.437   854   940 E AppWidgetManager: java.lang.IllegalStateException: User 0 must be unlocked for widgets to be available
-12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
-12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.createException(Parcel.java:3041)
-12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:3024)
-12-25 20:12:35.437   854   940 E AppWidgetManager: 	at android.os.Parcel.readException(Parcel.java:2966)
-12-25 20:12:35.437   854   940 E AppWidgetManager: Caused by: android.os.RemoteException: Remote stack trace:
-12-25 20:12:36.839   509   816 W AppWidgetServiceImpl: Failed to read state: java.io.FileNotFoundException: /data/system/users/0/appwidgets.xml: open failed: ENOENT (No such file or directory)
 
 
 2 contrôles, 1 à revoir
