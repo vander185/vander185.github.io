@@ -1,0 +1,78 @@
+20:26:02 Android 12
+20:26:11 Performing Streamed Install
+Success
+20:26:12 webview : Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 91.0.4472.114)
+    Valid package com.google.android.webview (versionName: 91.0.4472.114, versionCode: 447211481, targetSdkVersion: 31) is  installed/enabled for all users
+20:26:13 Starting: Intent { cmp=com.kmsdigitals.adhan/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.kmsdigitals.adhan/.MainActivity
+TotalTime: 1047
+WaitTime: 1050
+Complete
+
+20:26:24 photo 1 tv_ouverture
+ger: START u0 {flg=0x10000000 cmp=com.kmsdigitals.adhan/.MainActivity} from uid 2000
+12-25 20:26:12.807   513   637 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=5 attached=false
+12-25 20:26:12.857   513   560 I ActivityManager: Start proc 3116:com.kmsdigitals.adhan/u0a80 for pre-top-activity {com.kmsdigitals.adhan/com.kmsdigitals.adhan.MainActivity}
+12-25 20:26:13.165  3116  3116 V GraphicsEnvironment: ANGLE Developer option for 'com.kmsdigitals.adhan' set to: 'default'
+12-25 20:26:13.250  3116  3116 I WebViewFactory: Loading com.google.android.webview version 91.0.4472.114 (code 447211481)
+12-25 20:26:13.351   513   560 I ActivityManager: Start proc 3153:com.google.android.webview:webview_service/u0a63 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 20:26:13.367   513   560 I ActivityManager: Start proc 3158:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.kmsdigitals.adhan/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 20:26:13.369  3153  3153 W webview_servic: Unexpected CPU variant for X86 using defaults: x86
+12-25 20:26:13.375  3153  3153 E webview_servic: Not starting debugger since process cannot load the jdwp agent.
+12-25 20:26:13.425  3153  3153 V GraphicsEnvironment: ANGLE Developer option for 'com.google.android.webview' set to: 'default'
+12-25 20:26:13.855   513   548 I ActivityTaskManager: Displayed com.kmsdigitals.adhan/.MainActivity: +1s47ms
+12-25 20:26:14.031   513  1348 W InputManager-JNI: Input channel object '49f5cda Splash Screen com.kmsdigitals.adhan (client)' was disposed without first being removed with the input manager!
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , WebViewCluster__enable_web_view_cluster
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , WebViewCluster__url_prefix_allowlist
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , Webview__enable_phonesky_triggered_web_refresh
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , Webview__exact_url_allowlist
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , Webview__play_points_refresh_url_allowlist
+12-25 20:26:14.788  2550  2593 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 82971808, 3, , Webview__subdomain_allowlist
+12-25 20:26:14.813  2550  2593 D GetConfigurationSnapsho: p_spi_ads, false, 2, 0), Flag(VisualRefreshPhase2__enable_details_page_xsell_reordering, true, 2, 0), Flag(VisualRefreshPhase2__enable_developer_details_styling, true, 2, 0), Flag(VisualRefreshPhase2__enable_immersive_header_migration_general, true, 2, 0), Flag(VisualRefreshPhase2__enable_immersive_header_migration_user_voting, false, 2, 0), Flag(VisualRefreshPhase2__enable_install_aware_thumbnail_dynamic_inflation, true, 2, 0), Flag(VisualRefreshPhase2__enable_lazy_install_aware_thumbnail_inflation, true, 2, 0), Flag(VisualRefreshPhase2__enable_liveops_migration, true, 2, 0), Flag(VisualRefreshPhase2__enable_top_padding_above_chips, true, 2, 0), Flag(VisualRefreshPhase2__enable_view_pager_slide_n_fade_transition, true, 2, 0), Flag(VisualRefreshPhase2__enable_visual_refresh_phase_2, false, 2, 0), Flag(VisualRefreshPhase2__min_ram_to_enable_details_page_transition, 5000, 1, 0), Flag(VoiceSearch__enable_voice_search_button_visibility_logging, false, 2, 0), Flag(VoiceSearch__voice_search_max_results, 1, 1, 0), Flag(WatchFaceDetailsPageRestructuring__enable_circular_app_icon, false, 2, 0), Flag(WatchFaceDetailsPageRestructuring__enable_layout_restructuring, false, 2, 0), Flag(Wayfinder__enable_call_to_action_button_link_change, false, 2, 0), Flag(WearHygieneOptimization__enable_wear_hygiene_optimization, true, 2, 0), Flag(WebViewCluster__enable_web_view_cluster, false, 2, 0), Flag(WebViewCluster__url_prefix_allowlist, '', 5, 0), Flag(Webview__enable_phonesky_triggered_web_refresh, true, 2, 0), Flag(Webview__exact_url_allowlist, '', 5, 0), Flag(Webview__play_points_refresh_url_allowlist, 'ChJwb2ludHMvc3dlZXBzdGFrZXMKFWxveWFsdHl2b3VjaGVyZGV0YWlscw', 5, 0), Flag(Webview__subdomain_allowlist, 'ChNhY2NvdW50cy5nb29nbGUuY29tCg9kb2NzLmdvb2dsZS5jb20KD3BsYXkuZ29vZ2xlLmNvbQoTcG9saWNpZXMuZ29vZ2xlLmNvbQoQc3RvcmUuZ29vZ2xlLmNvbQoSc3VwcG9ydC5nb29nbGUuY29tCgtwbGF5Lmdvb2dsZQofcGxheS1wcmVwcm9kLnNhbmRib3guZ29vZ2xlLmNvbQogcGxheS1pbnRlcm5hbC5zYW5kYm94Lmdvb2dsZS5jb20KIHBsYXktYXV0b3B1c2guc2FuZGJveC5nb29nbGUuY29t', 5, 0), Flag(WideMediaVideoScreenshotHeightOverride__enable_cluster_height_override, false, 2, 0)
+12-25 20:26:14.856   513  2576 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-25 20:26:14.857   513   559 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.android.vending/com.google.android.finsky.packagemanager.impl.PackageMonitorReceiverImpl$RegisteredReceiver
+12-25 20:26:14.857   513   559 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-25 20:26:14.857   513   559 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-25 20:26:14.857   513   559 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-25 20:26:14.857   513   559 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.kmsdigitals.adhan flg=0x4000010 (has extras) } to com.google.android.tv/com.android.tv.receiver.PackageIntentsReceiver
+12-25 20:26:14.909  1151  2189 W GoogleCertificatesImpl: Source stamp verification failed, package: com.google.android.webview status: CANNOT_VERIFY
+12-25 20:26:19.428  3116  3499 D ProfileInstaller: Installing profile for com.kmsdigitals.adhan
+12-25 20:26:19.892  2550  2987 D GetConfigurationSnapsho: p_spi_ads, false, 2, 0), Flag(VisualRefreshPhase2__enable_details_page_xsell_reordering, true, 2, 0), Flag(VisualRefreshPhase2__enable_developer_details_styling, true, 2, 0), Flag(VisualRefreshPhase2__enable_immersive_header_migration_general, true, 2, 0), Flag(VisualRefreshPhase2__enable_immersive_header_migration_user_voting, false, 2, 0), Flag(VisualRefreshPhase2__enable_install_aware_thumbnail_dynamic_inflation, true, 2, 0), Flag(VisualRefreshPhase2__enable_lazy_install_aware_thumbnail_inflation, true, 2, 0), Flag(VisualRefreshPhase2__enable_liveops_migration, true, 2, 0), Flag(VisualRefreshPhase2__enable_top_padding_above_chips, true, 2, 0), Flag(VisualRefreshPhase2__enable_view_pager_slide_n_fade_transition, true, 2, 0), Flag(VisualRefreshPhase2__enable_visual_refresh_phase_2, false, 2, 0), Flag(VisualRefreshPhase2__min_ram_to_enable_details_page_transition, 5000, 1, 0), Flag(VoiceSearch__enable_voice_search_button_visibility_logging, false, 2, 0), Flag(VoiceSearch__voice_search_max_results, 1, 1, 0), Flag(WatchFaceDetailsPageRestructuring__enable_circular_app_icon, false, 2, 0), Flag(WatchFaceDetailsPageRestructuring__enable_layout_restructuring, false, 2, 0), Flag(Wayfinder__enable_call_to_action_button_link_change, false, 2, 0), Flag(WearHygieneOptimization__enable_wear_hygiene_optimization, true, 2, 0), Flag(WebViewCluster__enable_web_view_cluster, false, 2, 0), Flag(WebViewCluster__url_prefix_allowlist, '', 5, 0), Flag(Webview__enable_phonesky_triggered_web_refresh, true, 2, 0), Flag(Webview__exact_url_allowlist, '', 5, 0), Flag(Webview__play_points_refresh_url_allowlist, 'ChJwb2ludHMvc3dlZXBzdGFrZXMKFWxveWFsdHl2b3VjaGVyZGV0YWlscw', 5, 0), Flag(Webview__subdomain_allowlist, 'ChNhY2NvdW50cy5nb29nbGUuY29tCg9kb2NzLmdvb2dsZS5jb20KD3BsYXkuZ29vZ2xlLmNvbQoTcG9saWNpZXMuZ29vZ2xlLmNvbQoQc3RvcmUuZ29vZ2xlLmNvbQoSc3VwcG9ydC5nb29nbGUuY29tCgtwbGF5Lmdvb2dsZQofcGxheS1wcmVwcm9kLnNhbmRib3guZ29vZ2xlLmNvbQogcGxheS1pbnRlcm5hbC5zYW5kYm94Lmdvb2dsZS5jb20KIHBsYXktYXV0b3B1c2guc2FuZGJveC5nb29nbGUuY29t', 5, 0), Flag(WideMediaVideoScreenshotHeightOverride__enable_cluster_height_override, false, 2, 0)
+
+20:26:24     mResumedActivity: ActivityRecord{ee95f82 u0 com.kmsdigitals.adhan/.MainActivity t5}
+  ResumedActivity: ActivityRecord{ee95f82 u0 com.kmsdigitals.adhan/.MainActivity t5}
+
+20:26:33 {'v': '1.9.19', 'source': 'local', 'shell': '1.9.19', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nFajr\nالفجر\nà 07:00 (demain)\nTEMPS AVANT L’ATHAN\n10:33:27\nIqama 07:10\ndans 10:43:27', 'code': 28, 'iq': []}
+20:26:34 photo 2 tv_depart
+20:26:42 photo 3 tv_rubis
+20:26:42   OK  TV rubis : couleur passée aux bannières
+20:26:45 photo 4 tv_banniere_date_rubis
+20:27:03 photo 5 tv_banniere_priere_rubis
+20:27:28 photo 6 tv_clair
+20:27:28   OK  TV clair : couleur passée aux bannières
+20:27:30 photo 7 tv_banniere_date_clair
+20:27:49 photo 8 tv_banniere_priere_clair
+20:28:13 photo 9 tv_or
+20:28:13   OK  TV or : couleur passée aux bannières
+20:28:15 photo 10 tv_banniere_date_or
+20:28:34 photo 11 tv_banniere_priere_or
+20:28:52 Mosquée
+20:28:55 Couleurs
+Bleu royal et or
+20:28:56 photo 12 tv_reglages
+20:28:57 photo 13 tv_couleurs
+20:29:00 photo 14 tv_couleurs_apres
+20:29:00 couleur : vif
+20:29:00   OK  télécommande : la couleur au-dessus de « Bleu royal et or » est « Turquoise vif »
+20:29:01 Couleurs
+Turquoise vif
+20:29:01   OK  Retour : on revient aux réglages
+20:29:01 photo 15 tv_retour
+20:29:01   OK  KMS Athan n'a pas planté
+
+
+
+6 contrôles, 0 à revoir
