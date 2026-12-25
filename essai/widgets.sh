@@ -8,8 +8,8 @@ adb shell cmd statusbar collapse; adb shell settings put secure immersive_mode_c
 page() { # nom, liste, options
   n=$1; l=$2; shift 2
   adb shell am force-stop $P; sleep 1
-  adb shell "am start -W -n $P/.EssaiWidgets --es liste '$l' $*" > /dev/null
-  for i in $(seq 1 30); do adb logcat -d -s ESSAI | grep -q FINI && break; sleep 1; done
+  adb shell "am start -W -n $P/.EssaiWidgets --es liste '$l' --es page_nom $n $*" > /dev/null
+  for i in $(seq 1 30); do adb logcat -d -s ESSAI | grep -q "FINI $n " && break; sleep 1; done
   sleep 1; adb exec-out screencap -p > $O/$n.png
   echo "== $n"; adb logcat -d -s ESSAI AndroidRuntime | grep -v "beginning of"; adb logcat -c
 }
