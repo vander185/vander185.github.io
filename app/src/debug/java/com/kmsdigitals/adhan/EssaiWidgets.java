@@ -72,7 +72,7 @@ public class EssaiWidgets extends Activity {
             root.addView(v, lp);
         }
         host.startListening();
-        root.postDelayed(() -> { StringBuilder t = new StringBuilder(); controle(root, t); Log.i("ESSAI", "FINI densite=" + d + t); }, 5000);
+        root.postDelayed(() -> { StringBuilder t = new StringBuilder(); controle(root, t); Log.i("ESSAI", "FINI densite=" + d + t); }, getIntent().getIntExtra("attente", 5000));
     }
 
     /** Cherche les textes coupés */

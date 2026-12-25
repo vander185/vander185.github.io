@@ -198,9 +198,10 @@ final class Widgets {
         float w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
         float h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
         if (w > 0 && h > 0 && (Math.abs(w - p[0]) >= 8 || Math.abs(h - p[1]) >= 8)) try {
-            m.updateAppWidget(id, new RemoteViews(d.taille(w, h), d.taille(p[0], p[1])));
+            long t0 = SystemClock.elapsedRealtime(); RemoteViews a = d.taille(w, h), b = d.taille(p[0], p[1]); long t1 = SystemClock.elapsedRealtime();
+            m.updateAppWidget(id, new RemoteViews(a, b)); android.util.Log.i("ESSAI", "envoyé " + id + " deux dessins " + (t1 - t0) + " ms, envoi " + (SystemClock.elapsedRealtime() - t1) + " ms");
             return;
-        } catch (RuntimeException ignored) { } /* deux dessins trop lourds pour ce téléphone : seulement debout */
+        } catch (RuntimeException ignored) { android.util.Log.w("ESSAI", "trop lourd " + id + " " + ignored); } /* deux dessins trop lourds pour ce téléphone : seulement debout */
         m.updateAppWidget(id, d.taille(p[0], p[1]));
     }
 
