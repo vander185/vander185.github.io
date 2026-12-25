@@ -25,10 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 29, nom: b29, arch: x86_64, cible: default }
-          - { api: 29, nom: c29, arch: x86_64, cible: google_apis }
-          - { api: 30, nom: b30, arch: x86_64, cible: google_apis }
-          - { api: 34, nom: b34, arch: x86_64, cible: google_apis }
+          - { api: 34, nom: d34, arch: x86_64, cible: google_apis }
+          - { api: 29, nom: d29, arch: x86_64, cible: default }
+          - { api: 36, nom: d36, arch: x86_64, cible: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -47,7 +46,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 600 python3 -u essai/maj.py essai/out/${{ matrix.nom }} $(cat essai/mode.txt) > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: timeout 600 python3 -u essai/ferme.py essai/out/${{ matrix.nom }} $(cat essai/mode.txt) > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
