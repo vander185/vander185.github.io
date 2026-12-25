@@ -106,7 +106,23 @@ var YT = (function () {
   }
   /* demandé à l'avance, pour que la première vidéo s'ouvre plus vite */
   function warm() { var l = pref('kmstv_client'); visitor(CLIENTS.filter(function (C) { return C.c.clientName === l; })[0] || CLIENTS[0], function () {}); }
-  /* YouTube donne parfois un lien qui s'arrête après 1 Mo : on lit quelques octets plus loin avant de le choisir */
+  /* Depuis l'automne 2026, YouTube coupe les fichiers classiques après 1 Mo pour une partie des appareils : la vidéo s'arrête au
+     bout de quelques secondes. La même vidéo en HLS (petits morceaux) n'est pas coupée : elle passe devant, comme dans KMS Tube. */
+  function list(sd, cb) {
+    var x = new XMLHttpRequest(); if (!sd.hlsManifestUrl) return cb(false, 'pas de hls');
+    try {
+      x.open('GET', sd.hlsManifestUrl, true); x.timeout = 9000;
+      x.onload = function () { cb(x.status === 200 && x.responseText.indexOf('#EXTM3U') >= 0, 'hls ' + x.status); };
+      x.onerror = function () { cb(false, 'hls bloqué'); }; x.ontimeout = function () { cb(false, 'hls trop long'); }; x.send();
+    } catch (e) { cb(false, 'hls erreur'); }
+  }
+  function check(s, all, cb) {
+    list(s.sd, function (ok, why) {
+      s.hls = ok; if (ok && !all) return cb(true, why);
+      probe(s.sd, s.live, function (good, w) { s.file = good; cb(ok || good, why + ', fichier ' + w); });
+    });
+  }
+  /* on lit quelques octets plus loin que 1 Mo avant de choisir un fichier classique */
   function probe(sd, live, cb) {
     var f = (sd.adaptiveFormats || []).filter(function (x) { return x.url && /^video\/mp4/.test(x.mimeType) && (x.height || 0) <= 1080; }).sort(function (a, b) { return (b.height || 0) - (a.height || 0); })[0] || (sd.formats || []).filter(function (x) { return x.url; })[0];
     if (live || !f) return cb(true, 'direct');
@@ -138,7 +154,7 @@ var YT = (function () {
             if (!ok || ps.status !== 'OK') { tried.push(n + (vd ? '' : ' sans visiteur') + ': ' + st + ' ' + (ps.status || '') + ' ' + (ps.reason || '')); return next(i + 1); }
             (sd.adaptiveFormats || []).concat(sd.formats || []).forEach(function (f) { if (f.url) f.url += '&cpn=' + cpn; });
             var d = j.videoDetails || {}, s = { client: n, sd: sd, title: d.title, dur: +d.lengthSeconds || 0, live: !!d.isLive };
-            probe(sd, s.live, function (good, why) {
+            check(s, all, function (good, why) {
               tried.push(n + ': ' + (good ? 'bon' : 'coupé') + ' (' + why + ')');
               if (good && !all) { pref('kmstv_client', n); return cb(s, tried.join(' | ')); }
               spare = spare || s; next(i + 1);

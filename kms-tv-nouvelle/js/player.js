@@ -98,35 +98,39 @@ var Player = (function () {
     } catch (e) {}
   }
 
-  /* Essais successifs : DASH (HD) -> HLS -> fichier simple 360p. Si la vidéo se coupe en route, elle reprend au même endroit avec l'appareil suivant */
+  /* Essais successifs : HLS -> DASH -> fichier simple 360p. Si la vidéo se coupe en route, elle reprend au même endroit avec l'appareil suivant */
   function start(s, report) {
     var tries = [], me = cur;
     var m = s.sd && !s.live ? mpd(s.sd, s.dur) : null;
-    if (m && window.shaka && shaka.Player.isBrowserSupported()) tries.push(['dash', m]);
-    if (s.sd.hlsManifestUrl) tries.push(['hls', s.sd.hlsManifestUrl]);
+    var h = s.sd.hlsManifestUrl, can = window.shaka && shaka.Player.isBrowserSupported(), H = [];
+    if (h && can) H.push(['hls', h]);
+    if (h) H[s.live ? 'unshift' : 'push'](['hls télé', h]);      /* lu par la télé elle-même, sans choix de la qualité */
+    if (s.hls || s.live) tries = tries.concat(H);
+    if (m && can) tries.push(['dash', m]);
+    if (!s.hls && !s.live) tries = tries.concat(H);
     (s.sd.formats || []).filter(function (f) { return f.url; }).sort(function (a, b) { return (b.height || 0) - (a.height || 0); })
       .forEach(function (f) { tries.push(['mp4', f.url]); });
-    var log = [];
+    var log = [], net = false;                    /* net : c'est internet qui a coupé, pas YouTube */
     (function next(i) {
       if (cur !== me) return;
-      if (i >= tries.length) { report(me.at ? 'coupure' : 'échec lecture', s.client + ' ' + (me.at ? 'à ' + Math.round(me.at) + ' s, ' : '') + log.join(' | ')); return me.again(s.client); }
+      if (i >= tries.length) { report(me.at ? 'coupure' : 'échec lecture', s.client + ' ' + (me.at ? 'à ' + Math.round(me.at) + ' s, ' : '') + log.join(' | ')); return me.again(s.client, net); }
       var t = tries[i], on = true, begun = false;   /* on : cet essai est toujours celui en cours ; begun : l'image a commencé */
       stopAll(); me.mode = t[0];
       function bad(why) {
         if (cur !== me || !on) return; on = false;
         if (video.currentTime > 1) me.at = video.currentTime;
-        stopAll(); spin.classList.add('on'); log.push(t[0] + ': ' + why); next(begun ? tries.length : i + 1);
+        net = /100[23]/.test(why); stopAll(); spin.classList.add('on'); log.push(t[0] + ': ' + why); next(begun ? tries.length : i + 1);
       }
       function good() { if (cur !== me || !on) return; begun = true; ok(t[0]); }
       function go() {
         if (cur !== me || !on) return;
-        if (t[0] === 'dash') {
+        if (t[0] === 'dash' || t[0] === 'hls') {
           sk = new shaka.Player();
           sk.attach(video).then(function () {
-            sk.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 3 }, abr: { enabled: true, restrictions: { maxHeight: 1080 } } });
+            sk.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 3, retryParameters: { maxAttempts: 6, baseDelay: 800, backoffFactor: 1.6 } }, abr: { enabled: true, restrictions: { maxHeight: 1080 } } });
             sk.addEventListener('error', function (e) { bad('err ' + (e.detail && e.detail.code)); });
             if (cur !== me || !on) return;
-            return sk.load('data:application/dash+xml;base64,' + btoa(unescape(encodeURIComponent(t[1]))));
+            return t[0] === 'hls' ? sk.load(t[1], null, 'application/x-mpegurl') : sk.load('data:application/dash+xml;base64,' + btoa(unescape(encodeURIComponent(t[1]))));
           }).then(function () { return video.play(); }).then(good, function (e) { bad(e && (e.code || e.message || e.name)); });
         } else {
           video.onerror = function () { bad('code ' + (video.error && video.error.code)); };
@@ -138,7 +142,7 @@ var Player = (function () {
       if (gone && gone.then) gone.then(go, go); else go();
     })(0);
     function ok(mode) {
-      if (mode === 'dash') applyQ();
+      if (sk) applyQ();
       try {
         var T = JSON.parse(localStorage.getItem('kmstv_t') || '{}');
         if (me.live) {} else if (me.at) video.currentTime = me.at;
@@ -159,7 +163,7 @@ var Player = (function () {
     setSug(null); YT.related(it, function (r) { if (cur && item === it) App.near(it, r || [], function (l) { if (cur && item === it) setSug(l); }); });
     zone = 1; box.classList.remove('hidden'); spin.classList.add('on'); showBar(); tick();
     var me = cur, not = [];                       /* not : appareils déjà essayés pour cette vidéo */
-    me.again = function (client) { if (client) not.push(client); ask(); };
+    me.again = function (client, net) { if (!net || me.net) not.push(client); me.net = net; ask(); };   /* internet coupé : on redemande une fois au même */
     ask();
     function ask() {
       YT.streams(it.id, function (s, why) {
