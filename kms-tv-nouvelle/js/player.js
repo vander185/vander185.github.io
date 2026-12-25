@@ -4,7 +4,7 @@ var Player = (function () {
   var box = document.getElementById('player'), video = document.getElementById('video');
   var bar = document.getElementById('pbar'), spin = document.getElementById('pspin');
   var sk = null, cur = null, hideT = null, onClose = null, tickT = null;
-  var sTo = null, sT = null, sN = 0, sL = 0;
+  var sTo = null, sT = null, sN = 0, sL = 0, sureT = null, gone = null;   /* gone : fin de l'ancien lecteur Shaka, deux à la fois sur la même image se bloquent */
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function fmt(s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
@@ -79,9 +79,9 @@ var Player = (function () {
     $('pqual').textContent = video.videoHeight ? Math.round(video.videoHeight) + 'p' : '';
   }
   function stopAll() {
-    clearInterval(tickT);
+    clearInterval(tickT); clearTimeout(sureT); video.onerror = null;
     try { video.pause(); } catch (e) {}
-    if (sk) { try { sk.destroy(); } catch (e) {} sk = null; }
+    if (sk) { try { gone = sk.destroy(); } catch (e) {} sk = null; }
     video.removeAttribute('src'); try { video.load(); } catch (e) {}
   }
 
@@ -98,7 +98,7 @@ var Player = (function () {
     } catch (e) {}
   }
 
-  /* Essais successifs : DASH (HD) -> HLS -> fichier simple 360p */
+  /* Essais successifs : DASH (HD) -> HLS -> fichier simple 360p. Si la vidéo se coupe en route, elle reprend au même endroit avec l'appareil suivant */
   function start(s, report) {
     var tries = [], me = cur;
     var m = s.sd && !s.live ? mpd(s.sd, s.dur) : null;
@@ -109,33 +109,44 @@ var Player = (function () {
     var log = [];
     (function next(i) {
       if (cur !== me) return;
-      if (i >= tries.length) { report('échec lecture', log.join(' | ')); return fail('Cette vidéo ne peut pas être lue pour le moment.'); }
-      var t = tries[i];
-      stopAll();
-      function bad(why) { if (cur !== me) return; log.push(t[0] + ': ' + why); next(i + 1); }
-      if (t[0] === 'dash') {
-        sk = new shaka.Player();
-        sk.attach(video).then(function () {
-          sk.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 3 }, abr: { enabled: true, restrictions: { maxHeight: 1080 } } });
-          sk.addEventListener('error', function (e) { if (cur === me && cur.mode === 'dash') { cur.mode = null; bad('err ' + (e.detail && e.detail.code)); } });
-          if (cur !== me) return;
-          cur.mode = 'dash';
-          return sk.load('data:application/dash+xml;base64,' + btoa(unescape(encodeURIComponent(t[1]))));
-        }).then(function () { return video.play(); }).then(function () { ok(t[0]); }, function (e) { if (cur === me && cur.mode === 'dash') { cur.mode = null; bad(e && (e.code || e.message || e.name)); } });
-      } else {
-        cur.mode = t[0];
-        var done = false;
-        video.onerror = function () { if (done) return; done = true; bad('code ' + (video.error && video.error.code)); };
-        video.src = t[1];
-        var p = video.play();
-        if (p && p.then) p.then(function () { if (!done) { done = true; ok(t[0]); } }, function (e) { if (!done) { done = true; bad(e && e.name); } });
+      if (i >= tries.length) { report(me.at ? 'coupure' : 'échec lecture', s.client + ' ' + (me.at ? 'à ' + Math.round(me.at) + ' s, ' : '') + log.join(' | ')); return me.again(s.client); }
+      var t = tries[i], on = true, begun = false;   /* on : cet essai est toujours celui en cours ; begun : l'image a commencé */
+      stopAll(); me.mode = t[0];
+      function bad(why) {
+        if (cur !== me || !on) return; on = false;
+        if (video.currentTime > 1) me.at = video.currentTime;
+        stopAll(); spin.classList.add('on'); log.push(t[0] + ': ' + why); next(begun ? tries.length : i + 1);
       }
+      function good() { if (cur !== me || !on) return; begun = true; ok(t[0]); }
+      function go() {
+        if (cur !== me || !on) return;
+        if (t[0] === 'dash') {
+          sk = new shaka.Player();
+          sk.attach(video).then(function () {
+            sk.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 3 }, abr: { enabled: true, restrictions: { maxHeight: 1080 } } });
+            sk.addEventListener('error', function (e) { bad('err ' + (e.detail && e.detail.code)); });
+            if (cur !== me || !on) return;
+            return sk.load('data:application/dash+xml;base64,' + btoa(unescape(encodeURIComponent(t[1]))));
+          }).then(function () { return video.play(); }).then(good, function (e) { bad(e && (e.code || e.message || e.name)); });
+        } else {
+          video.onerror = function () { bad('code ' + (video.error && video.error.code)); };
+          video.src = t[1];
+          var p = video.play();
+          if (p && p.then) p.then(good, function (e) { bad(e && e.name); }); else good();
+        }
+      }
+      if (gone && gone.then) gone.then(go, go); else go();
     })(0);
     function ok(mode) {
-      if (cur !== me) return;
       if (mode === 'dash') applyQ();
-      try { var T = JSON.parse(localStorage.getItem('kmstv_t') || '{}'); if (!cur.live && T[cur.id] > 20) { video.currentTime = T[cur.id]; App.toast('Reprise là où tu t\u2019étais arrêté'); } } catch (e) {}
-      spin.classList.remove('on'); video.onerror = null; report('lecture OK', mode + ' via ' + s.client); clearInterval(tickT); tickT = setInterval(tick, 500); showBar(); }
+      try {
+        var T = JSON.parse(localStorage.getItem('kmstv_t') || '{}');
+        if (me.live) {} else if (me.at) video.currentTime = me.at;
+        else if (T[me.id] > 20) { video.currentTime = T[me.id]; App.toast('Reprise là où tu t\u2019étais arrêté'); }
+      } catch (e) {}
+      spin.classList.remove('on'); report('lecture OK', mode + ' via ' + s.client); clearInterval(tickT); tickT = setInterval(tick, 500); showBar();
+      clearTimeout(sureT); sureT = setTimeout(function () { if (cur === me && !video.paused) report('lecture sans coupure', Math.round(video.currentTime) + ' s, ' + mode + ' via ' + s.client); }, 90000);
+    }
   }
   function fail(msg) { spin.classList.remove('on'); App.toast(msg); close(); }
 
@@ -145,15 +156,19 @@ var Player = (function () {
     cur = { id: it.id, dur: 0, live: !!it.live, mode: null };
     $('ptitle').textContent = it.title || '';
     $('pchan').textContent = [it.channel, it.views, it.ago].filter(Boolean).join(' \u2022 ');
-    setSug(null); YT.related(it, function (r) { if (cur && item === it) setSug(r || []); });
+    setSug(null); YT.related(it, function (r) { if (cur && item === it) App.near(it, r || [], function (l) { if (cur && item === it) setSug(l); }); });
     zone = 1; box.classList.remove('hidden'); spin.classList.add('on'); showBar(); tick();
-    var me = cur;
-    YT.streams(it.id, function (s, why) {
-      if (cur !== me) return;
-      if (!s) { report('pas de flux', why); return fail('Vidéo indisponible (' + (why || 'réseau') + ')'); }
-      cur.dur = s.dur; cur.live = s.live;
-      start(s, report);
-    });
+    var me = cur, not = [];                       /* not : appareils déjà essayés pour cette vidéo */
+    me.again = function (client) { if (client) not.push(client); ask(); };
+    ask();
+    function ask() {
+      YT.streams(it.id, function (s, why) {
+        if (cur !== me) return;
+        if (!s) { report('pas de flux', why); return fail(not.length ? 'Cette vidéo ne peut pas être lue pour le moment.' : 'Vidéo indisponible (' + (why || 'réseau') + ')'); }
+        me.dur = s.dur; me.live = s.live;
+        start(s, report);
+      }, not);
+    }
   }
   function savePos() {
     try {

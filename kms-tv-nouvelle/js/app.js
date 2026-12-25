@@ -23,7 +23,7 @@ var App = (function () {
   function img(n) { return '<var class="ic" style="-webkit-mask-image:url(' + IC[n] + ')"></var>'; }
 
   /* ---------- Rapport technique : ce qui marche sur la télé, sans titres ni recherches ---------- */
-  var LOG = { v: (window.KMSBoot && KMSBoot.running) || '1.3.0', steps: [] };
+  var LOG = { v: (window.KMSBoot && KMSBoot.running) || '1.4.0', steps: [] };
   function report(k, v) {
     LOG.steps.push([new Date().toISOString().slice(11, 19), k, String(v || '').slice(0, 600)]);
     if (LOG.steps.length > 40) LOG.steps.shift();
@@ -83,6 +83,30 @@ var App = (function () {
   var view = 'home', zone = 'content', back = 'content', mi = 0, mT = null;
   var rows = [], fr = 0, grid = null, gf = 0, title = '';
 
+  /* ---------- « Pour vous » : des recherches sur les sujets de l'historique, mélangées et vérifiées titre par titre ---------- */
+  var RECO = 3600000;                                          /* gardé une heure, l'accueil s'ouvre tout de suite */
+  function forYou(cb) {
+    var h = history(), g = Gouts.of(h), k = ls('kmstv_reco'), l = k && k.l ? k.l.filter(function (x) { return !g.seen(x.id); }) : [];
+    if (l.length > 7 && Date.now() - k.t < RECO && Date.now() >= k.t) return cb(l);
+    var ts = g.topics(5), left = ts.length, r = []; if (!left) return cb(l);
+    ts.forEach(function (t, i) {
+      YT.search(t.q, function (a) {
+        r[i] = { l: a || [], words: t.words }; if (--left) return;
+        var m = g.mix(r, 30).map(slim); if (m.length > 3) ls('kmstv_reco', { t: Date.now(), l: m }); cb(m.length > 3 ? m : l);
+      });
+    });
+  }
+  /* suggestions à côté d'une vidéo : sans compte, YouTube les complète avec des vidéos à la mode sans rapport */
+  function near(it, list, cb) {
+    var g = Gouts.of([it].concat(history())), ok = g.near(it, list), t = Gouts.of([it]).topics(1)[0];
+    if (ok.length > 7 || !t) return cb(t ? ok : list);
+    YT.search(t.q, function (a) {
+      var had = {}; ok.forEach(function (x) { had[x.id] = 1; });
+      var more = g.mix([{ l: (a || []).filter(function (x) { return !had[x.id]; }), words: t.words }], 20);
+      cb(ok.concat(more).length ? ok.concat(more) : list);
+    });
+  }
+
   /* ---------- Rangées de l'accueil ---------- */
   function homeInit() {
     var recent = (ls('kmstv_q') || []).slice(0, 2).map(function (q) { return { t: 'Pour vous : ' + q, q: q }; });
@@ -90,7 +114,14 @@ var App = (function () {
     rows = (hist.length ? [{ t: 'Reprendre', items: hist.slice(0, 15) }] : []).concat(recent, SEC.filter(function (s) { return s.q && s.id !== 'live'; }).map(function (s) { return { t: s.t, q: s.q }; }))
       .map(function (r) { return { t: r.t, q: r.q, items: r.items || null, f: 0 }; });
     fr = 0; grid = null;
-    var mine = rows;
+    var mine = rows, you = hist.length > 1 ? { t: 'Pour vous', items: null, f: 0 } : null;
+    if (you) {
+      rows.splice(1, 0, you);
+      forYou(function (list) {
+        you.items = list; if (list.length) { if (rows === mine && view === 'home') fillRow(mine.indexOf(you)); return; }
+        var i = mine.indexOf(you); mine.splice(i, 1); if (rows === mine) { if (fr > i) fr--; if (view === 'home') build(true); }
+      });
+    }
     mine.forEach(function (r) {
       if (!r.q) return;
       YT.search(r.q, function (list, st) { r.items = list || []; r.cont = list && list.cont; if (!list) r.err = st; if (rows === mine && view === 'home') fillRow(mine.indexOf(r)); });
@@ -132,7 +163,7 @@ var App = (function () {
     { ic: 'sound', t: 'Son du bandeau', v: function () { return onoff('kms_priere_muet') ? 'Activé' : 'Désactivé'; }, go: function () { choose('Son du bandeau', ['Activé', 'Désactivé'], onoff('kms_priere_muet') ? 0 : 1, function (i) { KMSPriere.muet(i === 1); }); } },
     { ic: 'hq', t: 'Qualité vidéo', v: function () { return Player.qName(); }, go: function () { choose('Qualité vidéo', Player.QN, Player.qIdx(), function (i) { Player.setQ(i); }); } },
     { ic: 'loop', t: 'Vidéo suivante', v: function () { return ls('kmstv_suite') === 0 ? 'Désactivée' : 'Automatique'; }, go: function () { choose('Lire la vidéo suivante', ['Automatique', 'Désactivée'], ls('kmstv_suite') === 0 ? 1 : 0, function (i) { ls('kmstv_suite', i ? 0 : 1); }); } },
-    { ic: 'trash', t: 'Effacer l\u2019historique', v: function () { return history().length + ' vidéo' + (history().length > 1 ? 's' : ''); }, go: function () { choose('Effacer l\u2019historique ?', ['Annuler', 'Effacer'], 0, function (i) { if (i) { ls('kmstv_hist', []); ls('kmstv_pos', {}); ls('kmstv_t', {}); toast('Historique effacé'); } }); } },
+    { ic: 'trash', t: 'Effacer l\u2019historique', v: function () { return history().length + ' vidéo' + (history().length > 1 ? 's' : ''); }, go: function () { choose('Effacer l\u2019historique ?', ['Annuler', 'Effacer'], 0, function (i) { if (i) { ls('kmstv_hist', []); ls('kmstv_pos', {}); ls('kmstv_t', {}); ls('kmstv_reco', {}); toast('Historique effacé'); } }); } },
     { ic: 'search', t: 'Effacer les recherches', v: function () { var n = (ls('kmstv_q') || []).length; return n + ' recherche' + (n > 1 ? 's' : ''); }, go: function () { choose('Effacer les recherches ?', ['Annuler', 'Effacer'], 0, function (i) { if (i) { ls('kmstv_q', []); toast('Recherches effacées'); } }); } },
     { ic: 'info', t: 'À propos', v: function () { return 'Version ' + LOG.v; }, go: function () { choose('KMS TV ' + LOG.v, ['Ahmed El Farissi', 'www.kmsgen.com', 'contact@kmsgen.com', 'Icônes : SmartTube, licence MIT'], -1, function () {}); } }
   ];
@@ -319,6 +350,7 @@ var App = (function () {
   clock(); setInterval(clock, 5000);
   report('démarrage', navigator.userAgent);
   go('home', 'menu');
+  setTimeout(YT.warm, 2500);
   /* ---------- Test automatique, une fois par version : accueil, lien vidéo, début du fichier ---------- */
   function selfTest() {
     if (ls('kmstv_test') === LOG.v) return;
@@ -327,13 +359,9 @@ var App = (function () {
     var it = null; rs.forEach(function (r) { (r.items || []).forEach(function (x) { if (!it && !x.live) it = x; }); });
     if (!it) return;
     ls('kmstv_test', LOG.v);
-    YT.streams(it.id, function (s, why) {
-      if (!s) return report('test flux', it.id + ' refusé : ' + why);
-      var f = (s.sd.adaptiveFormats || []).concat(s.sd.formats || []).filter(function (x) { return x.url; });
-      report('test flux', it.id + ' ' + s.client + ' formats=' + f.length + ' hls=' + !!s.sd.hlsManifestUrl);
-    });
+    YT.streams(it.id, function (s, why) { report('test flux', why); }, null, true);   /* chaque appareil est essayé, pour savoir lesquels marchent sur cette télé */
   }
   setTimeout(selfTest, 12000);
   if (window.KMSBoot) KMSBoot.ready();
-  return { toast: toast, play: play, channel: channel, choose: choose, img: img, isFav: isFav, toggleFav: toggleFav, card: card, load: load };
+  return { toast: toast, play: play, channel: channel, choose: choose, img: img, isFav: isFav, toggleFav: toggleFav, card: card, load: load, near: near };
 })();

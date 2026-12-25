@@ -3,17 +3,22 @@ var YT = (function () {
   'use strict';
   var BASE = 'https://www.youtube.com/youtubei/v1/';
   var WEB = { clientName: 'WEB', clientVersion: '2.20251215.01.00', hl: 'fr', gl: 'BE' };
-  /* Clients essayés pour obtenir les flux, dans l'ordre (ceux qui donnent des liens directs) */
+  /* Appareils annoncés à YouTube pour obtenir les vidéos, dans l'ordre. Le premier est celui de KMS Tube (NewPipe, décembre 2026).
+     Aucun n'est sûr pour toujours : chaque réponse est vérifiée avant la lecture, et le lecteur passe au suivant si une vidéo se coupe. */
   var CLIENTS = [
+    { id: 101, own: true, c: { clientName: 'VISIONOS', clientVersion: '1.04', clientScreen: 'WATCH', platform: 'MOBILE', deviceMake: 'Apple', deviceModel: 'RealityDevice17,1', osName: 'visionOS', osVersion: '26.6.0.23O770', hl: 'fr', gl: 'BE' } },
     { id: 28, c: { clientName: 'ANDROID_VR', clientVersion: '1.62.27', deviceMake: 'Oculus', deviceModel: 'Quest 3', androidSdkVersion: 32, osName: 'Android', osVersion: '12L', hl: 'fr', gl: 'BE' } },
     { id: 5, c: { clientName: 'IOS', clientVersion: '20.10.4', deviceMake: 'Apple', deviceModel: 'iPhone16,2', osName: 'iPhone', osVersion: '18.3.2.22D82', hl: 'fr', gl: 'BE' } },
     { id: 85, c: { clientName: 'TVHTML5_SIMPLY_EMBEDDED_PLAYER', clientVersion: '2.0', hl: 'fr', gl: 'BE' }, embed: true }
   ];
+  function pref(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function rand(n) { var a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', t = ''; while (t.length < n) t += a.charAt(Math.floor(Math.random() * 64)); return t; }
 
+  function at(path) { return path.indexOf('http') ? BASE + path + '?prettyPrint=false' : path; }
   function post(path, body, hdr, done) {
     var x = new XMLHttpRequest();
     try {
-      x.open('POST', BASE + path + '?prettyPrint=false', true);
+      x.open('POST', at(path), true);
       x.timeout = 20000;
       x.setRequestHeader('Content-Type', 'application/json');
       if (hdr) for (var k in hdr) { if (k !== '__plain') { try { x.setRequestHeader(k, hdr[k]); } catch (e) {} } }
@@ -30,7 +35,7 @@ var YT = (function () {
   function postPlain(path, body, hdr, done) {
     var x = new XMLHttpRequest();
     try {
-      x.open('POST', BASE + path + '?prettyPrint=false', true); x.timeout = 20000;
+      x.open('POST', at(path), true); x.timeout = 20000;
       x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
       x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} done(x.status === 200 ? j : null, x.status, j); };
       x.onerror = function () { done(null, 0); }; x.ontimeout = function () { done(null, -1); };
@@ -94,25 +99,54 @@ var YT = (function () {
     });
   }
 
-  /* Flux d'une vidéo : essaie les clients un par un */
-  function streams(id, cb) {
-    var tried = [];
+  /* numéro de visiteur : sans lui, YouTube refuse souvent de donner la vidéo */
+  function visitor(C, cb) {
+    if (C.vd !== undefined) return cb(C.vd);
+    post('visitor_id', { context: { client: C.c } }, null, function (j) { C.vd = (j && j.responseContext && j.responseContext.visitorData) || ''; cb(C.vd); });
+  }
+  /* demandé à l'avance, pour que la première vidéo s'ouvre plus vite */
+  function warm() { var l = pref('kmstv_client'); visitor(CLIENTS.filter(function (C) { return C.c.clientName === l; })[0] || CLIENTS[0], function () {}); }
+  /* YouTube donne parfois un lien qui s'arrête après 1 Mo : on lit quelques octets plus loin avant de le choisir */
+  function probe(sd, live, cb) {
+    var f = (sd.adaptiveFormats || []).filter(function (x) { return x.url && /^video\/mp4/.test(x.mimeType) && (x.height || 0) <= 1080; }).sort(function (a, b) { return (b.height || 0) - (a.height || 0); })[0] || (sd.formats || []).filter(function (x) { return x.url; })[0];
+    if (live || !f) return cb(true, 'direct');
+    var n = +(f.contentLength || 0), p = n && n < 2500000 ? Math.max(0, n - 2048) : 2200000, x = new XMLHttpRequest(), over = false;
+    function end(ok, why) { if (over) return; over = true; cb(ok, why); }
+    try {
+      x.open('GET', f.url, true); x.timeout = 9000; x.responseType = 'arraybuffer'; x.setRequestHeader('Range', 'bytes=' + p + '-' + (p + 1023));
+      x.onload = function () { end(x.status === 206 || x.status === 200, 'code ' + x.status); }; x.onerror = function () { end(false, 'bloqué'); }; x.ontimeout = function () { end(false, 'trop long'); };
+      x.send();
+    } catch (e) { end(false, 'erreur'); }
+  }
+
+  /* Flux d'une vidéo : essaie les appareils un par un, en commençant par celui qui a marché la dernière fois.
+     not : ceux déjà essayés pour cette vidéo ; all : les essayer tous, pour le rapport technique */
+  function streams(id, cb, not, all) {
+    var tried = [], spare = null, last = pref('kmstv_client'), L = CLIENTS.filter(function (C) { return !not || not.indexOf(C.c.clientName) < 0; });
+    L.sort(function (a, b) { return (b.c.clientName === last) - (a.c.clientName === last) || CLIENTS.indexOf(a) - CLIENTS.indexOf(b); });
     (function next(i) {
-      if (i >= CLIENTS.length) return cb(null, tried.join(' | '));
-      var C = CLIENTS[i], body = { context: { client: C.c }, videoId: id, contentCheckOk: true, racyCheckOk: true };
-      if (C.embed) body.context.thirdParty = { embedUrl: 'https://www.youtube.com/' };
-      post('player', body, { 'X-YouTube-Client-Name': String(C.id), 'X-YouTube-Client-Version': C.c.clientVersion }, function (j, st, raw) {
-        var ps = (j || raw || {}).playabilityStatus || {};
-        var sd = j && j.streamingData;
-        var ok = sd && ((sd.adaptiveFormats || []).some(function (f) { return f.url; }) || (sd.formats || []).some(function (f) { return f.url; }) || sd.hlsManifestUrl);
-        if (ok && ps.status === 'OK') {
-          return cb({ client: C.c.clientName, sd: sd, title: j.videoDetails && j.videoDetails.title, dur: +(j.videoDetails && j.videoDetails.lengthSeconds) || 0, live: !!(j.videoDetails && j.videoDetails.isLive) });
-        }
-        tried.push(C.c.clientName + ':' + st + ':' + (ps.status || '') + ' ' + (ps.reason || ''));
-        next(i + 1);
+      if (i >= L.length) return cb(all ? null : spare, tried.join(' | '));
+      var C = L[i], n = C.c.clientName;
+      visitor(C, function (vd) {
+        var c = {}, k, cpn = rand(16); for (k in C.c) c[k] = C.c[k]; if (vd) c.visitorData = vd;
+        var body = { context: { client: c }, videoId: id, cpn: cpn, contentCheckOk: true, racyCheckOk: true };
+        if (C.embed) body.context.thirdParty = { embedUrl: 'https://www.youtube.com/' };
+        post(C.own ? 'https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false&t=' + rand(12) + '&id=' + id : 'player', body,
+          C.own ? { 'X-Goog-Api-Format-Version': '2' } : { 'X-YouTube-Client-Name': String(C.id), 'X-YouTube-Client-Version': c.clientVersion }, function (j, st, raw) {
+            var ps = (j || raw || {}).playabilityStatus || {}, sd = j && j.streamingData;
+            var ok = sd && ((sd.adaptiveFormats || []).some(function (f) { return f.url; }) || (sd.formats || []).some(function (f) { return f.url; }) || sd.hlsManifestUrl);
+            if (!ok || ps.status !== 'OK') { tried.push(n + (vd ? '' : ' sans visiteur') + ': ' + st + ' ' + (ps.status || '') + ' ' + (ps.reason || '')); return next(i + 1); }
+            (sd.adaptiveFormats || []).concat(sd.formats || []).forEach(function (f) { if (f.url) f.url += '&cpn=' + cpn; });
+            var d = j.videoDetails || {}, s = { client: n, sd: sd, title: d.title, dur: +d.lengthSeconds || 0, live: !!d.isLive };
+            probe(sd, s.live, function (good, why) {
+              tried.push(n + ': ' + (good ? 'bon' : 'coupé') + ' (' + why + ')');
+              if (good && !all) { pref('kmstv_client', n); return cb(s, tried.join(' | ')); }
+              spare = spare || s; next(i + 1);
+            });
+          });
       });
     })(0);
   }
 
-  return { search: search, streams: streams, related: related };
+  return { search: search, streams: streams, related: related, warm: warm };
 })();
