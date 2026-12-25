@@ -1,0 +1,17 @@
+20:51:33 manifeste en ligne : {'version': '1.9.19', 'file': 'kmsa-1.9.19.json', 'shell': '1.2.0', 'apk': {'code': 27, 'version': '1.9.18', 'url': 'https://vander185.github.io/adhan.apk'}}
+20:51:33   OK  fichier en ligne complet : 1.9.19 220079 40711
+20:51:33 Android 12
+20:51:44 Performing Streamed Install
+Success versionCode=27 minSdk=21 targetSdk=34 versionName=1.9.18
+Traceback (most recent call last):
+  File "/home/runner/work/vander185.github.io/vander185.github.io/essai/enligne.py", line 11, in <module>
+    lancer(14); p = semer(Page()); e = p.etat(); dire(e); ok(e.get('v') in ('1.9.18', '1.9.19') and e.get('code') == 27, f"appli installée : {e.get('v')} {e.get('source')} code {e.get('code')}"); photo('avant')
+                          ~~~~^^
+  File "<string>", line 39, in __init__
+Exception: navigateur intégré introuvable
+20:53:04   ✗✗  essai interrompu
+20:53:04 photo 1 interrompu
+20:53:04   OK  KMS Athan n'a pas planté
+
+3 contrôles, 1 à revoir
+ ✗ essai interrompu
