@@ -72,6 +72,39 @@ final class Prayer {
         } catch (Exception e) { return null; }
     }
 
+    /** Vendredi, dans une mosquée qui fait la Jumu'a : à Duhr on montre l'heure de la Jumu'a au lieu d'une iqama. */
+    static boolean jumua(org.json.JSONObject st, int y, int m, int d) {
+        if (st == null || st.optJSONObject("mosque") == null || !(st.optBoolean("mjd") || !st.optString("mju").isEmpty())) return false;
+        return new java.util.GregorianCalendar(y, m - 1, d).get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+    }
+    /** Iqamas du jour, comme iqamaOf() dans js/app.js : délai (« +10 ») ou heure fixe (« 13:30 ») donnés par la mosquée ; 0 si elle ne les donne pas. t : athans du jour. */
+    static long[] iqama(org.json.JSONObject st, int y, int m, int d, long[] t) {
+        long[] q = new long[6];
+        try {
+            if (st == null || st.optJSONObject("mosque") == null) return q;
+            org.json.JSONArray cal = st.optJSONArray("miq");
+            org.json.JSONObject mo = cal == null ? null : cal.optJSONObject(m - 1);
+            org.json.JSONArray row = mo == null ? null : mo.optJSONArray(String.valueOf(d));
+            for (int i = 0; i < 6; i++) {
+                if (i == 1) continue;
+                if (i == 2 && jumua(st, y, m, d)) { q[i] = st.optBoolean("mjd") ? t[i] : fixed(y, m, d, st.optString("mju"), t[i]); continue; }
+                if (row == null || row.length() < 5) continue;
+                String v = row.optString(row.length() >= 6 ? i : i == 0 ? 0 : i - 1, "").trim();
+                long x = v.matches("^\\+?\\d{1,3}$") ? t[i] + Integer.parseInt(v.replace("+", "")) * 60000L : fixed(y, m, d, v, t[i]);
+                if (x > t[i]) q[i] = x;
+            }
+        } catch (Exception ignored) { }
+        return q;
+    }
+    private static long fixed(int y, int m, int d, String v, long at) {
+        if (v == null || !v.matches("^\\d{1,2}:\\d{2}.*")) return 0;
+        int h = Integer.parseInt(v.substring(0, v.indexOf(':'))), mi = Integer.parseInt(v.substring(v.indexOf(':') + 1, v.indexOf(':') + 3));
+        if (h > 23 || mi > 59) return 0;
+        java.util.Calendar c = java.util.Calendar.getInstance(); c.clear(); c.set(y, m - 1, d, h, mi, 0);
+        if (c.getTimeInMillis() < at - 43200000L) c.add(java.util.Calendar.DAY_OF_MONTH, 1); /* Isha tard : iqama après minuit */
+        return c.getTimeInMillis();
+    }
+
     /** y, m (1-12), d : jour local. method : 12, 15, 18, 19, maroc. asr : 1 ou 2. */
     static long[] times(int y, int m, int d, double lat, double lon, String method, int asrFac) {
         double fa, ia = 0, ishaMin = 0;

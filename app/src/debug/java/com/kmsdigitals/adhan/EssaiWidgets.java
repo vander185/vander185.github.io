@@ -32,6 +32,20 @@ public class EssaiWidgets extends Activity {
         try {
             org.json.JSONObject st = new org.json.JSONObject().put("method", "12").put("asr", 1);
             if (nom != null) st.put("mosque", new org.json.JSONObject().put("name", nom)).put("mcy", an);
+            String iq = getIntent().getStringExtra("iqama"); /* « secondes avant l'athan de Maghrib, délai en minutes [, heure de Jumu'a] » */
+            if (iq != null) {
+                String[] z = iq.split(","); long mg = System.currentTimeMillis() + Long.parseLong(z[0]) * 1000L;
+                String[] h = new String[6]; long[] ec = {-34200000L, -27000000L, -14400000L, -8220000L, 0, 7200000L};
+                for (int i = 0; i < 6; i++) h[i] = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.FRANCE).format(new java.util.Date(mg + ec[i]));
+                org.json.JSONArray cal = new org.json.JSONArray(), miq = new org.json.JSONArray();
+                for (int m = 0; m < 12; m++) {
+                    org.json.JSONObject a = new org.json.JSONObject(), q = new org.json.JSONObject();
+                    for (int j = 1; j <= 31; j++) { a.put("" + j, new org.json.JSONArray(java.util.Arrays.asList(h))); q.put("" + j, new org.json.JSONArray(java.util.Arrays.asList("+10", "+10", "+10", "+" + z[1], "+10"))); }
+                    cal.put(a); miq.put(q);
+                }
+                st.put("mcal", cal).put("miq", miq).put("mcy", an).put("mju", z.length > 2 ? z[2] : "").put("mjd", false);
+                Log.i("ESSAI", "heures " + java.util.Arrays.toString(h) + " maintenant " + new java.util.Date());
+            }
             org.json.JSONObject loc = new org.json.JSONObject().put("lat", 50.8503).put("lon", 4.3517).put("city", "Bruxelles");
             boolean vide = getIntent().getBooleanExtra("vide", false);
             Scheduler.prefs(this).edit().putString("cfg", vide ? "{}" : new org.json.JSONObject().put("settings", st).put("loc", loc).toString())

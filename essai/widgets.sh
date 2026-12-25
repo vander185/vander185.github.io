@@ -9,13 +9,26 @@ page() { # nom, liste, options
   n=$1; l=$2; shift 2
   adb shell am force-stop $P; sleep 1
   adb shell "am start -W -n $P/.EssaiWidgets --es liste '$l' --es page_nom $n $*" > /dev/null
-  for i in $(seq 1 30); do adb logcat -d -s ESSAI | grep -q "FINI $n " && break; sleep 1; done
+  for i in $(seq 1 ${MAX:-160}); do adb logcat -d -s ESSAI | grep -q "FINI $n " && break; sleep 1; done
   sleep 1; adb exec-out screencap -p > $O/$n.png
   echo "== $n"; adb logcat -d -s ESSAI AndroidRuntime | grep -v "beginning of"; adb logcat -c
 }
 G="WidgetSmall,20,30,168,94;WidgetSmall,196,30,168,94;WidgetSmall,20,136,344,94;WidgetLarge,20,242,344,200;WidgetSmall,20,454,168,200;WidgetCalendar,196,454,168,94;WidgetLogo,196,560,80,90;WidgetSmall,20,666,130,56"
 page accueil "$G" --es mosquee "'Mosquée Al Khalil'"
 page accueil_clair "$G" --es mosquee "'Mosquée Al Khalil'" --ez clair true
+S="WidgetSmall,20,30,168,94;WidgetSmall,196,30,168,94;WidgetLarge,20,136,344,200;WidgetSmall,20,348,344,94;WidgetSmall,20,454,168,200;WidgetSmall,196,454,122,160;WidgetSmall,196,626,130,56;WidgetSmall,20,666,150,70"
+D="WidgetLarge,20,30,290,120;WidgetLarge,20,162,344,94;WidgetLarge,20,268,344,130;WidgetLarge,20,410,344,260;WidgetSmall,20,682,250,60"
+# il faut une minute ronde : les heures sont en HH:MM
+ronde() { s=$(adb shell date +%S | tr -d '\r' | sed 's/^0//'); sleep $(( (62 - s) % 60 )); }
+page iqama_avant "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 4320,7
+page iqama_avant_tailles "$D" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 4320,7
+page iqama_attente "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama -180,7
+page iqama_attente_tailles "$D" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama -180,7
+page iqama_jumua "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 4320,7,12:45 --ez clair true
+page iqama_nuit "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama -10800,7
+# passages tout seuls : l'athan arrive (1 min), puis l'iqama (1 min après)
+ronde; page passage_athan "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 60,1 --ei attente 75000
+ronde; page passage_iqama "$S" --es mosquee "'ASSOUNNA - Anderlecht'" --es iqama 60,1 --ei attente 135000
 page calendrier "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --es mosquee "'Mosquée Al Khalil'"
 page calendrier_clair "WidgetCalendar,20,30,344,420;WidgetQuran,20,464,344,200;WidgetCalendar,20,676,344,94" --ez clair true --ei page 1
 page divers "WidgetLarge,20,30,290,120;WidgetLarge,20,162,344,94;WidgetQuran,20,268,344,300;WidgetCalendar,20,580,210,200;WidgetSmall,242,580,122,160" --es mosquee "'Grande Mosquée et centre islamique et culturel de Belgique'"

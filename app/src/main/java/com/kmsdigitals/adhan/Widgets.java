@@ -20,9 +20,9 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/** Widgets de l'écran d'accueil : mise à jour à chaque prière et à minuit (le compte à rebours tourne tout seul). */
+/** Widgets de l'écran d'accueil : mise à jour à chaque athan, à chaque iqama et à minuit (les comptes à rebours tournent tout seuls). */
 final class Widgets {
-    static final int TURQ = 0xFF5EE0D0, NAVY = 0xFF0B1424, WHITE = 0xFFFFFFFF, MUTED = 0xFFB9C7DD, DIM = 0xFF8C9BB4;
+    static final int TURQ = 0xFF5EE0D0, GOLD = 0xFFF6C76A, NAVY = 0xFF0B1424, WHITE = 0xFFFFFFFF, MUTED = 0xFFB9C7DD, DIM = 0xFF8C9BB4;
     /** Date de l'hégire du jour, avec le décalage choisi dans l'appli */
     static String hijri(Context c, long now) { return new Hijri(c, now).text(); }
 
@@ -54,44 +54,74 @@ final class Widgets {
         return PendingIntent.getActivity(c, 5, it, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
 
-    /** Heures du jour, de demain, index de la prochaine prière et son instant. */
-    private static Object[] state(Context ctx, long now) throws Exception {
+    /** Ce qu'il y a à montrer maintenant */
+    private static final class Etat {
+        long[] t, tm, q;            /* athans du jour et de demain, iqamas du jour (0 : pas donnée par la mosquée) */
+        int idx = -1; long at, iq;  /* prochaine prière (-1 : Fajr de demain), son athan, son iqama */
+        boolean ju, ven;            /* la prochaine « iqama » est la Jumu'a ; aujourd'hui, Duhr est la Jumu'a */
+        int wi = -1; long wt, wq;   /* athan fait, prière pas encore commencée : laquelle, son athan, son iqama */
+        boolean wju, veille;        /* ... c'est la Jumu'a ; c'est l'Isha d'hier (iqama après minuit) */
+        String place;
+    }
+    private static Etat state(Context ctx, long now) throws Exception {
         JSONObject all = new JSONObject(Scheduler.prefs(ctx).getString("cfg", "{}"));
         JSONObject st = all.optJSONObject("settings"), loc = all.optJSONObject("loc");
         if (loc == null || !loc.has("lat")) return null;
-        String method = st == null ? "12" : st.optString("method", "12");
-        int asr = st == null ? 1 : st.optInt("asr", 1);
-        Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
-        long[] t = Prayer.day(st, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"));
-        c.add(Calendar.DAY_OF_MONTH, 1);
-        long[] tm = Prayer.day(st, c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), loc.getDouble("lat"), loc.getDouble("lon"));
-        int idx = -1;
-        for (int i = 0; i < 6; i++) if (i != 1 && t[i] > now) { idx = i; break; }
-        long at = idx < 0 ? tm[0] : t[idx];
+        double lat = loc.getDouble("lat"), lon = loc.getDouble("lon");
+        Etat e = new Etat();
+        long[][] t = new long[3][], q = new long[3][]; boolean[] ju = new boolean[3];
+        for (int o = 0; o < 3; o++) { /* hier, aujourd'hui, demain */
+            Calendar c = Calendar.getInstance(); c.setTimeInMillis(now); c.add(Calendar.DAY_OF_MONTH, o - 1);
+            int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH) + 1, d = c.get(Calendar.DAY_OF_MONTH);
+            t[o] = Prayer.day(st, y, m, d, lat, lon); q[o] = Prayer.iqama(st, y, m, d, t[o]); ju[o] = Prayer.jumua(st, y, m, d);
+        }
+        e.t = t[1]; e.tm = t[2]; e.q = q[1]; e.ven = ju[1];
+        for (int i = 0; i < 6; i++) if (i != 1 && e.t[i] > now) { e.idx = i; break; }
+        e.at = e.idx < 0 ? e.tm[0] : e.t[e.idx];
+        e.iq = e.idx < 0 ? q[2][0] : e.q[e.idx];
+        e.ju = e.idx == 2 && ju[1];
+        for (int o = 0; o < 2; o++) for (int i = 0; i < 6; i++)
+            if (t[o][i] <= now && q[o][i] > now && (e.wi < 0 || q[o][i] < e.wq)) { e.wi = i; e.wt = t[o][i]; e.wq = q[o][i]; e.wju = i == 2 && ju[o]; e.veille = o == 0; }
         JSONObject mq = st == null ? null : st.optJSONObject("mosque");
         String place = mq != null && st.optInt("mcy", 0) == Calendar.getInstance().get(Calendar.YEAR) ? mq.optString("name", "") : "";
-        return new Object[]{t, tm, idx, at, place.isEmpty() ? loc.optString("city", "") : place};
+        e.place = place.isEmpty() ? loc.optString("city", "") : place;
+        return e;
     }
+    private static String hm(long t) { return new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(t)); }
+    private static String nom(boolean jumua) { return jumua ? "Jumu’a" : "Iqama"; }
 
-    private static void countdown(RemoteViews v, long at, long now) {
+    /** Compte à rebours qui tourne tout seul (cd), ou texte (txt) avant Android 7 */
+    private static void countdown(RemoteViews v, int cd, int txt, String avant, int color, long at, long now) {
         long left = Math.max(0, at - now);
         if (Build.VERSION.SDK_INT >= 24) {
-            v.setChronometer(R.id.w_cd, SystemClock.elapsedRealtime() + left, "dans %s", true);
-            v.setChronometerCountDown(R.id.w_cd, true);
-            v.setViewVisibility(R.id.w_cd, View.VISIBLE);
-            v.setViewVisibility(R.id.w_cdtxt, View.GONE);
+            v.setChronometer(cd, SystemClock.elapsedRealtime() + left, avant + "%s", true);
+            v.setChronometerCountDown(cd, true);
+            v.setTextColor(cd, color);
+            v.setViewVisibility(cd, View.VISIBLE);
+            v.setViewVisibility(txt, View.GONE);
         } else {
             long min = (left + 59999) / 60000;
-            v.setTextViewText(R.id.w_cdtxt, "dans " + (min >= 60 ? (min / 60) + " h " + String.format(Locale.FRANCE, "%02d", min % 60) : min + " min"));
-            v.setViewVisibility(R.id.w_cd, View.GONE);
-            v.setViewVisibility(R.id.w_cdtxt, View.VISIBLE);
+            text(v, cd, txt, avant + (min >= 60 ? (min / 60) + " h " + String.format(Locale.FRANCE, "%02d", min % 60) : min + " min"), color);
         }
     }
-
-    private static void noCountdown(RemoteViews v, String msg) {
-        v.setViewVisibility(R.id.w_cd, View.GONE);
-        v.setViewVisibility(R.id.w_cdtxt, View.VISIBLE);
-        v.setTextViewText(R.id.w_cdtxt, msg);
+    /** Texte fixe à la place du compte à rebours ; null : ligne enlevée */
+    private static void text(RemoteViews v, int cd, int txt, String s, int color) {
+        v.setViewVisibility(cd, View.GONE);
+        v.setViewVisibility(txt, s == null ? View.GONE : View.VISIBLE);
+        if (s != null) { v.setTextViewText(txt, s); v.setTextColor(txt, color); }
+    }
+    /** Prière et ses deux comptes à rebours : avant l'athan, « dans … » puis « Iqama dans … » ; après l'athan, « Iqama dans … » en grand jusqu'à l'iqama. */
+    private static String fill(RemoteViews v, Etat e, long now, boolean line) {
+        String next = Prayer.FR[Math.max(0, e.idx)] + " " + hm(e.at);
+        if (e.wi >= 0) {
+            countdown(v, R.id.w_cd, R.id.w_cdtxt, nom(e.wju) + " dans ", GOLD, e.wq, now);
+            text(v, R.id.w_iq, R.id.w_iqtxt, line ? "puis " + next : null, MUTED);
+            return Prayer.FR[e.wi] + " " + hm(e.wt);
+        }
+        countdown(v, R.id.w_cd, R.id.w_cdtxt, "dans ", TURQ, e.at, now);
+        if (line && e.iq > e.at) countdown(v, R.id.w_iq, R.id.w_iqtxt, nom(e.ju) + " dans ", GOLD, e.iq, now);
+        else text(v, R.id.w_iq, R.id.w_iqtxt, line && e.ju && e.iq > 0 ? "Jumu’a à " + hm(e.iq) : null, GOLD);
+        return next;
     }
 
     /* Android 8 et plus : chaque texte se réduit tout seul pour tenir dans sa place (autoSize dans le layout).
@@ -105,14 +135,16 @@ final class Widgets {
         Motif.small(ctx, v, w, h, tall || Build.VERSION.SDK_INT >= 31 ? logo : 52f, tall); /* avant Android 12, le logo garde la largeur du layout */
         v.setOnClickPendingIntent(R.id.w_root, openApp(ctx));
         String place = "Prochaine prière", next = "Ouvrez KMS Athan";
+        float rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
+        boolean line = rows >= 60f, five = false; /* assez de hauteur pour une cinquième ligne */
+        text(v, R.id.w_cd, R.id.w_cdtxt, "", TURQ); text(v, R.id.w_iq, R.id.w_iqtxt, null, GOLD);
         try {
-            Object[] s = state(ctx, now);
-            if (s == null) noCountdown(v, "pour trouver votre position");
+            Etat e = state(ctx, now);
+            if (e == null) text(v, R.id.w_cd, R.id.w_cdtxt, "pour trouver votre position", TURQ);
             else {
-                int idx = (int) s[2]; long at = (long) s[3];
-                if (!((String) s[4]).isEmpty()) place = (String) s[4];
-                next = Prayer.FR[idx < 0 ? 0 : idx] + " " + new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(at));
-                countdown(v, at, now);
+                if (!e.place.isEmpty()) place = e.place;
+                next = fill(v, e, now, line);
+                five = line && (e.wi >= 0 || e.iq > 0);
             }
         } catch (Exception ignored) { }
         float col = tall ? w - 24f : w - 28f - logo;
@@ -122,12 +154,14 @@ final class Widgets {
         v.setTextViewText(R.id.w_date, date);
         v.setTextViewText(R.id.w_next, next);
         if (Build.VERSION.SDK_INT < 26) {
-            float colW = Math.max(40f, col), rows = tall ? Math.max(30f, (h - 20f) * 0.48f) : Math.max(30f, h - 12f);
+            float colW = Math.max(40f, col);
+            if (five) rows /= 1.2f;
             sp(v, R.id.w_place, Math.min(rows * 0.17f, colW / (0.66f * Math.max(8, place.length()))));
             sp(v, R.id.w_date, Math.min(rows * 0.16f, colW / (0.6f * Math.max(8, date.length()))));
             sp(v, R.id.w_next, Math.min(rows * 0.26f, colW / (0.66f * Math.max(8, next.length()))));
             float cd = Math.min(rows * 0.18f, colW / (0.66f * 13));
             sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd);
+            float iq = Math.min(rows * 0.16f, colW / (0.62f * 18)); sp(v, R.id.w_iq, iq); sp(v, R.id.w_iqtxt, iq);
         }
         return v;
     }
@@ -142,36 +176,51 @@ final class Widgets {
         int[] cells = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
         int[] ns = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
         int[] ts = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+        int[] is = {R.id.w_i0, R.id.w_i1, R.id.w_i2, R.id.w_i3, R.id.w_i4, R.id.w_i5};
+        Etat e = null;
+        try { e = state(ctx, now); } catch (Exception ignored) { }
+        boolean line = head >= 36f;
         /* Même taille pour toutes les cases : calculée sur le nom le plus long (Chourouk) et sur « 00:00 » */
         float cellW = (w - 20f - 20f) / 6f - 6f, cellH = (h - 28f) * 0.56f - 8f;
-        float nSize = Math.max(6f, Math.min(cellH * 0.30f, cellW / (0.6f * 8.4f)));
-        float tSize = Math.max(7f, Math.min(cellH * 0.46f, cellW / 3.0f));
-        for (int i = 0; i < 6; i++) { sp(v, ns[i], nSize); sp(v, ts[i], tSize); }
+        /* Délai de l'iqama sous chaque heure (« +10 min »), si la mosquée le donne et si la case est assez haute */
+        boolean delais = false;
+        if (e != null && cellH >= 40f) for (long x : e.q) if (x > 0) delais = true;
+        float part = delais ? cellH / 1.34f : cellH;
+        float nSize = Math.max(6f, Math.min(part * 0.30f, cellW / (0.6f * 8.4f)));
+        float tSize = Math.max(7f, Math.min(part * 0.46f, cellW / 3.0f));
+        float iSize = Math.max(6f, Math.min(part * 0.27f, cellW / (0.62f * 7f)));
+        for (int i = 0; i < 6; i++) { sp(v, ns[i], nSize); sp(v, ts[i], tSize); sp(v, is[i], iSize); v.setViewVisibility(is[i], delais ? View.VISIBLE : View.GONE); }
         if (Build.VERSION.SDK_INT < 26) {
             float half = (w - 36f - logo) / 2f;
             sp(v, R.id.w_place, Math.min(head * 0.3f, half / (0.66f * 16))); sp(v, R.id.w_greg, Math.min(head * 0.24f, half / (0.6f * 18))); sp(v, R.id.w_date, Math.min(head * 0.22f, half / (0.6f * 16)));
-            float nx = Math.min(head * 0.34f, half / (0.66f * 13)); sp(v, R.id.w_next, nx); sp(v, R.id.w_cd, nx); sp(v, R.id.w_cdtxt, nx);
+            float nx = Math.min(head * 0.31f, half / (0.66f * 13)); sp(v, R.id.w_next, nx); 
+            float cd = Math.min(head * 0.25f, half / (0.62f * 16)); sp(v, R.id.w_cd, cd); sp(v, R.id.w_cdtxt, cd); sp(v, R.id.w_iq, Math.min(head * 0.21f, half / (0.62f * 18))); sp(v, R.id.w_iqtxt, Math.min(head * 0.21f, half / (0.62f * 18)));
         }
         v.setTextViewText(R.id.w_greg, Hijri.day(new Hijri(ctx, now).today()));
         try {
-            Object[] s = state(ctx, now);
-            if (s == null) { v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli"); noCountdown(v, ""); return v; }
-            long[] t = (long[]) s[0], tm = (long[]) s[1]; int idx = (int) s[2]; long at = (long) s[3]; String place = (String) s[4];
-            SimpleDateFormat f = new SimpleDateFormat("HH:mm", Locale.FRANCE);
-            place = place.isEmpty() ? "KMS Athan" : fit(place, (w - 36f - logo) * 0.53f);
+            if (e == null) {
+                v.setTextViewText(R.id.w_place, "KMS Athan"); v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H"); v.setTextViewText(R.id.w_next, "Ouvrez l'appli");
+                text(v, R.id.w_cd, R.id.w_cdtxt, "", TURQ); text(v, R.id.w_iq, R.id.w_iqtxt, null, GOLD);
+                return v;
+            }
+            String place = e.place.isEmpty() ? "KMS Athan" : fit(e.place, (w - 36f - logo) * 0.53f);
             v.setTextViewText(R.id.w_place, place);
             if (Build.VERSION.SDK_INT < 26) sp(v, R.id.w_place, Math.min(head * 0.3f, (w - 36f - logo) * 0.53f / (0.6f * Math.max(16, place.length()))));
             v.setTextViewText(R.id.w_date, hijri(ctx, now) + " H");
-            v.setTextViewText(R.id.w_next, Prayer.FR[idx < 0 ? 0 : idx] + " " + f.format(new Date(at)));
-            countdown(v, at, now);
+            v.setTextViewText(R.id.w_next, fill(v, e, now, line));
+            v.setTextColor(R.id.w_next, e.wi >= 0 ? WHITE : TURQ);
+            int wait = e.wi >= 0 && !e.veille ? e.wi : -1;
             for (int i = 0; i < 6; i++) {
-                boolean on = idx < 0 ? i == 0 : i == idx;
-                boolean past = idx < 0 || t[i] <= now;
-                long ti = idx < 0 && i == 0 ? tm[0] : t[i];
-                v.setTextViewText(ts[i], f.format(new Date(ti)));
-                v.setInt(cells[i], "setBackgroundResource", on ? R.drawable.w_cell_on : R.drawable.w_cell);
-                v.setTextColor(ns[i], on ? NAVY : MUTED);
-                v.setTextColor(ts[i], on ? NAVY : past ? DIM : WHITE);
+                boolean demain = e.idx < 0 && i == 0;                          /* la journée est finie : Fajr de demain */
+                boolean on = e.wi < 0 && i == Math.max(0, e.idx), or = i == wait;  /* prochaine prière ; prière dont on attend l'iqama */
+                boolean past = !demain && e.t[i] <= now;
+                long ti = demain ? e.tm[0] : e.t[i], iq = demain ? e.iq : e.q[i];
+                v.setTextViewText(ts[i], hm(ti));
+                v.setTextViewText(is[i], i == 2 && e.ven && iq > 0 ? "Jumu’a" : iq > ti ? "+" + Math.round((iq - ti) / 60000f) + " min" : "");
+                v.setInt(cells[i], "setBackgroundResource", on ? R.drawable.w_cell_on : or ? R.drawable.w_cell_or : R.drawable.w_cell);
+                v.setTextColor(ns[i], on || or ? NAVY : MUTED);
+                v.setTextColor(ts[i], on || or ? NAVY : past ? DIM : WHITE);
+                v.setTextColor(is[i], on || or ? NAVY : past ? DIM : GOLD);
             }
         } catch (Exception ignored) { }
         return v;
@@ -198,10 +247,9 @@ final class Widgets {
         float w = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
         float h = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
         if (w > 0 && h > 0 && (Math.abs(w - p[0]) >= 8 || Math.abs(h - p[1]) >= 8)) try {
-            long t0 = SystemClock.elapsedRealtime(); RemoteViews a = d.taille(w, h), b = d.taille(p[0], p[1]); long t1 = SystemClock.elapsedRealtime();
-            m.updateAppWidget(id, new RemoteViews(a, b)); android.util.Log.i("ESSAI", "envoyé " + id + " deux dessins " + (t1 - t0) + " ms, envoi " + (SystemClock.elapsedRealtime() - t1) + " ms");
+            m.updateAppWidget(id, new RemoteViews(d.taille(w, h), d.taille(p[0], p[1])));
             return;
-        } catch (RuntimeException ignored) { android.util.Log.w("ESSAI", "trop lourd " + id + " " + ignored); } /* deux dessins trop lourds pour ce téléphone : seulement debout */
+        } catch (RuntimeException ignored) { } /* deux dessins trop lourds pour ce téléphone : seulement debout */
         m.updateAppWidget(id, d.taille(p[0], p[1]));
     }
 
@@ -222,7 +270,7 @@ final class Widgets {
         scheduleRefresh(ctx, a.length + b.length + cal.length > 0, now);
     }
 
-    /** Prochain rafraîchissement : à la prochaine prière (ou à minuit, si c'est plus tôt). */
+    /** Prochain rafraîchissement : au prochain athan ou à la prochaine iqama (ou à minuit, si c'est plus tôt). */
     private static void scheduleRefresh(Context ctx, boolean any, long now) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         Intent it = new Intent(ctx, WidgetTick.class);
@@ -231,7 +279,7 @@ final class Widgets {
         Calendar mid = Calendar.getInstance(); mid.setTimeInMillis(now);
         mid.add(Calendar.DAY_OF_MONTH, 1); mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 5); mid.set(Calendar.MILLISECOND, 0);
         long next = mid.getTimeInMillis();
-        try { Object[] s = state(ctx, now); if (s != null) next = Math.min(next, (long) s[3] + 1000); } catch (Exception ignored) { }
+        try { Etat e = state(ctx, now); if (e != null) next = Math.min(next, (e.wi >= 0 ? Math.min(e.at, e.wq) : e.at) + 1000); } catch (Exception ignored) { }
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         if (Build.VERSION.SDK_INT >= 23) { if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC, next, pi); else am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi); }
         else am.setExact(AlarmManager.RTC, next, pi);

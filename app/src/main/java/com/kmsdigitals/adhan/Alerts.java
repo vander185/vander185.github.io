@@ -50,6 +50,19 @@ final class Alerts {
         try { return new JSONObject(Scheduler.prefs(c).getString("cfg", "{}")).optJSONObject("loc").optString("city", ""); }
         catch (Exception e) { return ""; }
     }
+    /** Iqama (ou Jumu'a) de la prière dont l'athan est à « at » : {instant, 1 si Jumu'a}, ou null */
+    static long[] iqama(Context c, int idx, long at) {
+        try {
+            JSONObject all = new JSONObject(Scheduler.prefs(c).getString("cfg", "{}")), st = all.getJSONObject("settings");
+            java.util.Calendar k = java.util.Calendar.getInstance(); k.setTimeInMillis(at);
+            int y = k.get(java.util.Calendar.YEAR), m = k.get(java.util.Calendar.MONTH) + 1, d = k.get(java.util.Calendar.DAY_OF_MONTH);
+            long[] t = new long[6]; java.util.Arrays.fill(t, at);
+            long q = Prayer.iqama(st, y, m, d, t)[idx];
+            return q > at ? new long[]{q, idx == 2 && Prayer.jumua(st, y, m, d) ? 1 : 0} : null;
+        } catch (Exception e) { return null; }
+    }
+    private static String iqamaText(long[] q) { return (q[1] == 1 ? "Jumu’a à " : "Iqama à ") + new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(q[0])); }
+
     static int duration(Context c) {
         try { return Math.max(5, new JSONObject(Scheduler.prefs(c).getString("cfg", "{}")).optJSONObject("settings").optInt("duration", 15)); }
         catch (Exception e) { return 15; }
@@ -92,12 +105,12 @@ final class Alerts {
         final String time = new SimpleDateFormat("HH:mm", Locale.FRANCE).format(new Date(prayerAt));
         if (isTV(ctx) && canOverlay(ctx)) {
             new Handler(Looper.getMainLooper()).post(() -> {
-                try { overlay(ctx, remind, idx, time); } catch (Exception e) { notify(ctx, remind, idx, time); }
+                try { overlay(ctx, remind, idx, time, prayerAt); } catch (Exception e) { notify(ctx, remind, idx, time, prayerAt); }
             });
-        } else notify(ctx, remind, idx, time);
+        } else notify(ctx, remind, idx, time, prayerAt);
     }
 
-    static void notify(Context ctx, boolean remind, int idx, String time) {
+    static void notify(Context ctx, boolean remind, int idx, String time, long at) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
             NotificationChannel ch = new NotificationChannel(CH, "Heures de prière", NotificationManager.IMPORTANCE_HIGH);
@@ -110,6 +123,8 @@ final class Alerts {
         String c = city(ctx);
         String title = remind ? Prayer.FR[idx] + " dans 10 minutes" : Prayer.FR[idx] + " · " + time;
         String text = (remind ? "Prière à " + time : "C'est l'heure de la prière") + (c.isEmpty() ? "" : " à " + c);
+        long[] q = iqama(ctx, idx, at);
+        if (q != null) text = remind ? "Prière à " + time + " · " + iqamaText(q) : iqamaText(q) + " (dans " + Math.round((q[0] - at) / 60000f) + " min)";
         Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(ctx, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CH) : new Notification.Builder(ctx);
@@ -131,7 +146,7 @@ final class Alerts {
     }
 
     /** Bannière en haut à droite, qui ne prend ni le focus ni la télécommande, puis disparaît seule. */
-    static void overlay(final Context ctx, boolean remind, int idx, String time) {
+    static void overlay(final Context ctx, boolean remind, int idx, String time, long at) {
         final WindowManager wm = (WindowManager) ctx.getSystemService(Context.WINDOW_SERVICE);
         int acc = remind ? GOLD : TURQ;
 
@@ -168,7 +183,8 @@ final class Alerts {
         nameRow.addView(tv(ctx, Prayer.AR[idx], 20, Color.WHITE, true));
         col.addView(nameRow);
         String c = city(ctx);
-        TextView meta = tv(ctx, time + (c.isEmpty() ? "" : "   ·   " + c), 14, 0xFFC9D5E8, false);
+        long[] q = iqama(ctx, idx, at);
+        TextView meta = tv(ctx, time + (q != null ? "   ·   " + iqamaText(q) : c.isEmpty() ? "" : "   ·   " + c), 14, 0xFFC9D5E8, false);
         col.addView(meta);
         row.addView(col, colLp);
         card.addView(row);
