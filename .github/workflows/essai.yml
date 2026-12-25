@@ -20,14 +20,14 @@ jobs:
   essai:
     needs: hote
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, nom: d34, arch: x86_64, cible: google_apis }
-          - { api: 29, nom: d29, arch: x86_64, cible: default }
-          - { api: 36, nom: d36, arch: x86_64, cible: google_apis }
+          - { api: 36, nom: e36, arch: x86_64, cible: google_apis }
+          - { api: 31, nom: e31, arch: x86_64, cible: google_apis }
+          - { api: 26, nom: e26, arch: x86, cible: google_apis }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -46,7 +46,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 600 python3 -u essai/ferme.py essai/out/${{ matrix.nom }} $(cat essai/mode.txt) > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: timeout 800 python3 -u essai/couleurs20.py essai/out/${{ matrix.nom }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
