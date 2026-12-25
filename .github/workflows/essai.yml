@@ -46,7 +46,7 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: timeout 800 python3 -u essai/couleurs20.py essai/out/${{ matrix.nom }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
+          script: timeout 1000 python3 -u essai/publie20.py essai/out/${{ matrix.nom }} > essai/out/${{ matrix.nom }}/journal.txt 2>&1 || true
       - name: Résultats
         if: always()
         run: |
