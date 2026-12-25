@@ -1,104 +1,97 @@
-Performing Streamed Install
+19:50:59 Android 16
+19:51:19 Performing Streamed Install
 Success
-== accueil
-12-25 14:07:26.080  2954  2954 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:26.282  2954  2954 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:26.319  2954  2954 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:07:26.503  2954  2954 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:07:26.679  2954  2954 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:07:26.747  2954  2954 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 14:07:26.832  2954  2954 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 14:07:26.842  2954  2954 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:07:32.480  2954  2954 I ESSAI   : FINI accueil densite=2.8125
-== accueil_clair
-12-25 14:07:38.600  3468  3468 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:38.659  3468  3468 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:38.699  3468  3468 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:07:38.746  3468  3468 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:07:38.793  3468  3468 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:07:38.808  3468  3468 I ESSAI   : WidgetCalendar 168x94 posé=true
-12-25 14:07:38.837  3468  3468 I ESSAI   : WidgetLogo 80x90 posé=true
-12-25 14:07:38.846  3468  3468 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:07:44.380  3468  3468 I ESSAI   : FINI accueil_clair densite=2.8125
-== iqama_avant
-12-25 14:07:51.065  4040  4040 I ESSAI   : heures [05:49, 07:49, 11:19, 13:02, 15:19, 17:19] maintenant Fri Dec 25 14:07:51 UTC 2026
-12-25 14:07:51.242  4040  4040 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:51.306  4040  4040 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:07:51.676  4040  4040 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:07:51.811  4040  4040 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:07:51.846  4040  4040 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:07:51.869  4040  4040 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:07:51.887  4040  4040 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:07:51.913  4040  4040 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:07:58.286  4040  4040 I ESSAI   : FINI iqama_avant densite=2.8125
-== iqama_avant_tailles
-12-25 14:08:06.199  4394  4394 I ESSAI   : heures [05:50, 07:50, 11:20, 13:03, 15:20, 17:20] maintenant Fri Dec 25 14:08:06 UTC 2026
-12-25 14:08:06.300  4394  4394 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 14:08:06.358  4394  4394 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 14:08:06.397  4394  4394 I ESSAI   : WidgetLarge 344x130 posé=true
-12-25 14:08:06.429  4394  4394 I ESSAI   : WidgetLarge 344x260 posé=true
-12-25 14:08:06.460  4394  4394 I ESSAI   : WidgetSmall 250x60 posé=true
-12-25 14:08:11.737  4394  4394 I ESSAI   : FINI iqama_avant_tailles densite=2.8125
-== iqama_attente
-12-25 14:08:17.433  4674  4674 I ESSAI   : heures [04:35, 06:35, 10:05, 11:48, 14:05, 16:05] maintenant Fri Dec 25 14:08:17 UTC 2026
-12-25 14:08:17.793  4674  4674 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:17.839  4674  4674 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:17.853  4674  4674 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:08:17.893  4674  4674 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:08:17.920  4674  4674 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:08:17.942  4674  4674 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:08:17.960  4674  4674 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:08:17.980  4674  4674 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:08:23.626  4674  4674 I ESSAI   : FINI iqama_attente densite=2.8125
-== iqama_attente_tailles
-12-25 14:08:29.031  5025  5025 I ESSAI   : heures [04:35, 06:35, 10:05, 11:48, 14:05, 16:05] maintenant Fri Dec 25 14:08:29 UTC 2026
-12-25 14:08:29.308  5025  5025 I ESSAI   : WidgetLarge 290x120 posé=true
-12-25 14:08:29.375  5025  5025 I ESSAI   : WidgetLarge 344x94 posé=true
-12-25 14:08:29.400  5025  5025 I ESSAI   : WidgetLarge 344x130 posé=true
-12-25 14:08:29.431  5025  5025 I ESSAI   : WidgetLarge 344x260 posé=true
-12-25 14:08:29.451  5025  5025 I ESSAI   : WidgetSmall 250x60 posé=true
-12-25 14:08:35.011  5025  5025 I ESSAI   : FINI iqama_attente_tailles densite=2.8125
-== iqama_jumua
-12-25 14:08:38.494  5140  5140 I ESSAI   : heures [05:50, 07:50, 11:20, 13:03, 15:20, 17:20] maintenant Fri Dec 25 14:08:38 UTC 2026
-12-25 14:08:38.735  5140  5140 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:38.755  5140  5140 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:38.764  5140  5140 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:08:38.786  5140  5140 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:08:38.796  5140  5140 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:08:38.803  5140  5140 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:08:38.812  5140  5140 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:08:38.822  5140  5140 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:08:44.182  5140  5140 I ESSAI   : FINI iqama_jumua densite=2.8125
-== iqama_nuit
-12-25 14:08:48.320  5210  5210 I ESSAI   : heures [01:38, 03:38, 07:08, 08:51, 11:08, 13:08] maintenant Fri Dec 25 14:08:48 UTC 2026
-12-25 14:08:48.462  5210  5210 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:48.480  5210  5210 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:08:48.489  5210  5210 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:08:48.515  5210  5210 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:08:48.523  5210  5210 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:08:48.533  5210  5210 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:08:48.543  5210  5210 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:08:48.550  5210  5210 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:08:53.892  5210  5210 I ESSAI   : FINI iqama_nuit densite=2.8125
-== passage_athan
-12-25 14:09:04.169  5387  5387 I ESSAI   : heures [04:40, 06:40, 10:10, 11:53, 14:10, 16:10] maintenant Fri Dec 25 14:09:04 UTC 2026
-12-25 14:09:04.605  5387  5387 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:09:04.627  5387  5387 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:09:04.635  5387  5387 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:09:04.675  5387  5387 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:09:04.686  5387  5387 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:09:04.751  5387  5387 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:09:04.801  5387  5387 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:09:04.840  5387  5387 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:10:20.362  5387  5387 I ESSAI   : FINI passage_athan densite=2.8125
-== passage_iqama
-12-25 14:11:03.404  6013  6013 I ESSAI   : heures [04:42, 06:42, 10:12, 11:55, 14:12, 16:12] maintenant Fri Dec 25 14:11:03 UTC 2026
-12-25 14:11:03.693  6013  6013 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:11:03.716  6013  6013 I ESSAI   : WidgetSmall 168x94 posé=true
-12-25 14:11:03.724  6013  6013 I ESSAI   : WidgetLarge 344x200 posé=true
-12-25 14:11:03.746  6013  6013 I ESSAI   : WidgetSmall 344x94 posé=true
-12-25 14:11:03.755  6013  6013 I ESSAI   : WidgetSmall 168x200 posé=true
-12-25 14:11:03.764  6013  6013 I ESSAI   : WidgetSmall 122x160 posé=true
-12-25 14:11:03.775  6013  6013 I ESSAI   : WidgetSmall 130x56 posé=true
-12-25 14:11:03.784  6013  6013 I ESSAI   : WidgetSmall 150x70 posé=true
-12-25 14:13:19.136  6013  6013 I ESSAI   : FINI passage_iqama densite=2.8125
+19:51:25 heure réglée : Fri Dec 25 15:28:04 CET 2026
+19:51:35 photo 1 widgets_turq
+19:51:35   OK  widgets_turq : aucun texte coupé
+19:51:46 photo 2 widgets2_turq
+19:51:46   OK  widgets2_turq : aucun texte coupé
+19:51:57 photo 3 widgets_or
+19:51:57   OK  widgets_or : aucun texte coupé
+19:52:08 photo 4 widgets2_or
+19:52:08   OK  widgets2_or : aucun texte coupé
+19:52:17 photo 5 widgets_vert
+19:52:17   OK  widgets_vert : aucun texte coupé
+19:52:26 photo 6 widgets2_vert
+19:52:26   OK  widgets2_vert : aucun texte coupé
+19:52:36 photo 7 widgets_rose
+19:52:36   OK  widgets_rose : aucun texte coupé
+19:52:45 photo 8 widgets2_rose
+19:52:45   OK  widgets2_rose : aucun texte coupé
+19:52:55 photo 9 widgets_noir
+19:52:55   OK  widgets_noir : aucun texte coupé
+19:53:04 photo 10 widgets2_noir
+19:53:04   OK  widgets2_noir : aucun texte coupé
+19:53:14 photo 11 widgets_clair
+19:53:14   OK  widgets_clair : aucun texte coupé
+19:53:23 photo 12 widgets2_clair
+19:53:23   OK  widgets2_clair : aucun texte coupé
+19:53:32 photo 13 vide_clair
+19:53:32   OK  vide_clair : aucun texte coupé
+19:53:56 {'v': '1.9.18', 'source': 'local', 'shell': '1.9.18', 'attente': None, 'mosquee': 'ASSOUNNA - Anderlecht', 'carte': 'PROCHAINE PRIÈRE\nMaghrib المغرب\n16:43\nTEMPS AVANT L’ATHAN\n1:12:25\nIqama 16:50\ndans 1:19:25', 'code': 27, 'iq': ['Iqama 07:10', 'Jumu’a 12:45', 'Iqama 14:36', 'Iqama 16:50', 'Iqama 18:53']}
+19:53:56 photo 14 appli_depart
+19:53:56   OK  au départ : couleurs actuelles
+19:53:58 photo 15 choix_or
+19:54:00 photo 16 appli_or
+19:54:00   OK  or : couleur passée aux widgets (or)
+19:54:03 photo 17 appli_vert
+19:54:03   OK  vert : couleur passée aux widgets (vert)
+19:54:07 photo 18 appli_rose
+19:54:07   OK  rose : couleur passée aux widgets (rose)
+19:54:10 photo 19 appli_noir
+19:54:10   OK  noir : couleur passée aux widgets (noir)
+19:54:12 photo 20 choix_clair
+19:54:14 photo 21 appli_clair
+19:54:14   OK  clair : couleur passée aux widgets (clair)
+19:54:16 photo 22 demarrage_clair
+19:54:25 photo 23 appli_clair_relancee
+19:54:25   OK  couleur gardée après fermeture
+19:54:26 réglages : Ramadan, Aïd et autres dates La veille au soir et le matin même Oui | Voir un exemple de notification | Voir un exemple pour une date
+19:54:26   OK  réglage « Ramadan, Aïd et autres dates » présent
+19:54:27 photo 24 reglage_dates
+19:54:30 [('evenements', 'Exemple · Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
+19:54:30   OK  exemple de date
+19:54:31 photo 25 exemple
+19:54:33 photo 26 exemple_volet
+19:54:34 alarmes : ['1798212780000 whenElapsed', '1798228339151 whenElapsed', '21600000 whenElapsed', '1799085600000 whenElapsed']
+19:54:41 heure réglée : Sun Feb  7 18:59:44 CET 2027
+19:54:41 alarmes : ['1802023200000 whenElapsed', '1802023680000 whenElapsed', '1802029939151 whenElapsed', '11437043 whenElapsed']
+19:55:07 veille_ramadan [('evenements', 'Demain : début du Ramadan', 'Prévu lundi 8 février · à confirmer par votre mosquée  بداية رمضان')]
+19:55:07   OK  veille_ramadan : « Demain : début du Ramadan » à l’heure
+19:55:09 photo 27 veille_ramadan
+19:55:15 heure réglée : Mon Feb  8 07:59:44 CET 2027
+19:55:15 alarmes : ['1802070000000 whenElapsed', '1802087220000 whenElapsed', '1802116339151 whenElapsed']
+19:55:41 matin_ramadan [('evenements', 'Ramadan moubarak !', "Aujourd'hui : début du Ramadan · 1 Ramadan 1448  بداية رمضان")]
+19:55:41   OK  matin_ramadan : « Ramadan moubarak ! » à l’heure
+19:55:43 photo 28 matin_ramadan
+19:55:49 heure réglée : Fri Mar  5 18:59:44 CET 2027
+19:55:49 alarmes : ['1804269600000 whenElapsed', '1804272600000 whenElapsed', '1804276339151 whenElapsed', '11437043 whenElapsed']
+19:56:15 nuit_qadr [('evenements', 'Cette nuit : Laylat al-Qadr', 'Dès le coucher du soleil · 27 Ramadan 1448  ليلة القدر')]
+19:56:15   OK  nuit_qadr : « Cette nuit : Laylat al-Qadr » à l’heure
+19:56:17 photo 29 nuit_qadr
+19:56:23 heure réglée : Mon Mar  8 18:59:44 CET 2027
+19:56:23 alarmes : ['1804528800000 whenElapsed', '1804532100000 whenElapsed', '1804535539151 whenElapsed', '11437043 whenElapsed']
+19:56:49 veille_aid [('evenements', 'Demain : Aïd al-Fitr', 'Prévu mardi 9 mars · à confirmer par votre mosquée  عيد الفطر')]
+19:56:49   OK  veille_aid : « Demain : Aïd al-Fitr » à l’heure
+19:56:51 photo 30 veille_aid
+19:56:57 heure réglée : Tue Mar  9 07:59:44 CET 2027
+19:56:57 alarmes : ['1804575600000 whenElapsed', '1804592580000 whenElapsed', '1804621939151 whenElapsed']
+19:57:23 matin_aid [('evenements', 'Aïd moubarak !', "Aujourd'hui : Aïd al-Fitr · 1 Chawwal 1448  عيد الفطر")]
+19:57:23   OK  matin_aid : « Aïd moubarak ! » à l’heure
+19:57:25 photo 31 matin_aid
+19:57:37   OK  réglage coupé
+19:57:41 heure réglée : Sat May 15 18:59:44 CEST 2027
+19:58:07 coupé : []
+19:58:07   OK  réglage coupé : pas de notification la veille de l’Aïd al-Adha
+19:58:25 heure réglée : Sun May 16 18:59:44 CEST 2027
+19:58:51 décalé : [('evenements', 'Demain : Aïd al-Adha', 'Prévu lundi 17 mai · à confirmer par votre mosquée  عيد الأضحى')]
+19:58:51   OK  calendrier décalé d’un jour : la notification suit
+19:59:00 [{"kind":"remind","idx":4,"at":1810494960000},{"kind":"now","idx":4,"at":1810495560000},{"kind":"remind","idx":5,"at":1810502580000}]
+19:59:04 heure réglée : Sun May 16 21:15:44 CEST 2027
+19:59:30 prière : [('prieres', 'Maghrib dans 10 minutes', 'Prière à 21:26 · Iqama à 21:33  المغرب')]
+19:59:30   OK  les prières préviennent toujours
+19:59:31   OK  KMS Athan n'a pas planté
+
+
+
+32 contrôles, 0 à revoir
